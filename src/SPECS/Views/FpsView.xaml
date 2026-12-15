@@ -1,0 +1,161 @@
+<UserControl x:Class="Specs.Views.FpsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <DataTemplate x:Key="FontItem"><TextBlock Text="{Binding}" FontFamily="{Binding Converter={StaticResource FontPreview}}" FontSize="14"/></DataTemplate>
+        <DataTemplate x:Key="ColorItem">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="12" Height="12" CornerRadius="3" Margin="0,0,8,0" BorderThickness="1" BorderBrush="#55888888"
+                        Background="{Binding Converter={StaticResource ColorNameBrush}}"/>
+                <TextBlock Text="{Binding}"/>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,12,16" MaxWidth="980" HorizontalAlignment="Left">
+            <TextBlock Text="Contador de FPS" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Muestra los cuadros por segundo del juego o programa en primer plano, encima de todo, como overlay." Style="{StaticResource Dim}" Margin="0,2,0,16"/>
+
+            <Border Style="{StaticResource Card}" BorderBrush="{DynamicResource SevWarningBrush}"
+                    Visibility="{Binding IsNotAdmin, Converter={StaticResource BoolVis}}">
+                <Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SevWarningBrush}" Margin="0,0,230,0" VerticalAlignment="Center"
+                               Text="El contador necesita permisos de administrador: lee los eventos de video que publica Windows (ETW), igual que PresentMon."/>
+                    <Button HorizontalAlignment="Right" Content="Ejecutar como administrador"
+                            Command="{Binding DataContext.RunAsAdminCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                </Grid>
+            </Border>
+
+            <!-- Encendido + vista previa -->
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Mostrar contador de FPS" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" FontSize="15"/>
+                                <TextBlock Text="Atajo en cualquier momento, incluso dentro del juego: Ctrl + Shift + F" Style="{StaticResource Dim}"/>
+                            </StackPanel>
+                            <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Center" IsChecked="{Binding IsEnabled}" Margin="0,0,20,0"/>
+                        </Grid>
+                        <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource SevGoodBrush}" TextWrapping="Wrap" Margin="0,10,20,0"/>
+                    </StackPanel>
+                    <!-- vista previa -->
+                    <Border Grid.Column="1" Width="260" Height="130" CornerRadius="10" ClipToBounds="True">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2B3A55" Offset="0"/>
+                                <GradientStop Color="#4A2F5E" Offset="0.6"/>
+                                <GradientStop Color="#1C2333" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Grid>
+                            <TextBlock Text="Vista previa" Foreground="#88FFFFFF" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                            <Border CornerRadius="8" Padding="10,4,12,6" Margin="8"
+                                    HorizontalAlignment="{Binding Corner, Converter={StaticResource CornerAlign}}" VerticalAlignment="Top">
+                                <Border.LayoutTransform>
+                                    <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}"/>
+                                </Border.LayoutTransform>
+                                <Border.Background>
+                                    <SolidColorBrush Color="Black" Opacity="{Binding BgOpacity}"/>
+                                </Border.Background>
+                                <StackPanel Opacity="{Binding TextOpacity}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="144" FontFamily="{Binding FontFamily}" FontSize="{Binding EffectiveFontSize}" FontWeight="Bold" Foreground="{Binding TextBrush}"/>
+                                        <TextBlock Text=" FPS" FontFamily="{Binding FontFamily}" FontSize="{Binding DetailFontSize}" FontWeight="SemiBold" Foreground="{Binding TextBrush}" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                                    </StackPanel>
+                                    <TextBlock Text="6.9 ms  ·  1% 118" FontFamily="{Binding FontFamily}" FontSize="{Binding DetailFontSize}" Foreground="White"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <TextBlock Text="POSICIÓN Y TAMAÑO" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Ubicación en la pantalla" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <ComboBox Width="230" HorizontalAlignment="Right" ItemsSource="{Binding CornerNames}" SelectedItem="{Binding Corner}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Tamaño del contador" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock Text="{Binding ScaleText}" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <Slider Width="260" HorizontalAlignment="Right" VerticalAlignment="Center" Minimum="0.5" Maximum="3" SmallChange="0.05" LargeChange="0.25" Value="{Binding Scale}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="TEXTO" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Fuente" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <ComboBox Width="230" HorizontalAlignment="Right" ItemsSource="{Binding FontNames}" SelectedItem="{Binding FontName}" ItemTemplate="{StaticResource FontItem}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Tamaño de fuente" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock Style="{StaticResource Dim}"><Run Text="{Binding FontSize, Mode=OneWay}"/><Run Text=" pt"/></TextBlock>
+                        </StackPanel>
+                        <Slider Width="260" HorizontalAlignment="Right" VerticalAlignment="Center" Minimum="10" Maximum="72" SmallChange="1" LargeChange="4"
+                                IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding FontSize}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <TextBlock Text="Color" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <ComboBox Width="230" HorizontalAlignment="Right" ItemsSource="{Binding ColorNames}" SelectedItem="{Binding ColorName}" ItemTemplate="{StaticResource ColorItem}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Transparencia del texto" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock Style="{StaticResource Dim}"><Run Text="{Binding TextOpacityText, Mode=OneWay}"/><Run Text=" de opacidad"/></TextBlock>
+                        </StackPanel>
+                        <Slider Width="260" HorizontalAlignment="Right" VerticalAlignment="Center" Minimum="0.2" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding TextOpacity}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Transparencia del fondo" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock Style="{StaticResource Dim}"><Run Text="{Binding BgOpacityText, Mode=OneWay}"/><Run Text=" de opacidad (0 % = sólo texto)"/></TextBlock>
+                        </StackPanel>
+                        <Slider Width="260" HorizontalAlignment="Right" VerticalAlignment="Center" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding BgOpacity}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="DATOS ADICIONALES" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowFrameTime}" Margin="0,4">
+                        <StackPanel><TextBlock Text="Tiempo de cuadro (ms)" FontWeight="SemiBold"/><TextBlock Text="Cuánto tarda cada cuadro; cuanto más bajo, más fluido." Style="{StaticResource Dim}"/></StackPanel>
+                    </CheckBox>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowLow}" Margin="0,6">
+                        <StackPanel><TextBlock Text="1 % bajo" FontWeight="SemiBold"/><TextBlock Text="FPS del 1 % de cuadros más lentos (últimos 10 s): revela tirones aunque el promedio sea alto." Style="{StaticResource Dim}" TextWrapping="Wrap"/></StackPanel>
+                    </CheckBox>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowProcess}" Margin="0,6">
+                        <StackPanel><TextBlock Text="Nombre del juego y API" FontWeight="SemiBold"/><TextBlock Text="Muestra qué programa se está midiendo (DXGI = DirectX 10/11/12, Direct3D 9, DxgKrnl)." Style="{StaticResource Dim}"/></StackPanel>
+                    </CheckBox>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Hotkey}" Margin="0,6">
+                        <StackPanel><TextBlock Text="Atajo Ctrl + Shift + F" FontWeight="SemiBold"/><TextBlock Text="Mostrar u ocultar el contador sin salir del juego." Style="{StaticResource Dim}"/></StackPanel>
+                    </CheckBox>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="CÓMO MIDE" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextDimBrush}" LineHeight="20"
+                           Text="SPECS cuenta cada cuadro que el juego entrega a Windows, con los mismos eventos del sistema que usan PresentMon (Intel) y FrameView (NVIDIA). Por eso funciona igual con gráficos integrados y placas NVIDIA, AMD e Intel, sin inyectarse en el juego (no lo detectan los antitrampas). Se ve encima de juegos en ventana y en «pantalla completa sin bordes»; en pantalla completa exclusiva Windows no deja dibujar encima: en ese caso conviene cambiar el juego a «sin bordes»."/>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,222 @@
+<UserControl x:Class="Specs.Views.WidgetSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,12,16" MaxWidth="980" HorizontalAlignment="Left">
+            <TextBlock Text="Widget" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Qué muestra el widget de escritorio y cómo se ve. Los cambios se aplican al instante." Style="{StaticResource Dim}" Margin="0,2,0,16"/>
+            <TextBlock Text="CONTENIDO Y ASPECTO" Style="{StaticResource SectionLabel}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Mostrar widget flotante" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Arrastralo a donde quieras · clic derecho sobre el widget para elegir qué mostrar" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right" IsChecked="{Binding IsEnabled}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <TextBlock Text="Qué mostrar" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Options}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="5"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsOn}" Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding Name}"/>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,6,0,10"/>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Orden en el widget" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Arrastrá cada fila o usá las flechas: lo de arriba aparece primero. Si movés una unidad, el orden de las unidades pasa a «Personalizado»." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,180,8"/>
+                        </StackPanel>
+                        <Button HorizontalAlignment="Right" VerticalAlignment="Top" Content="Restablecer orden" Command="{Binding ResetOrderCommand}"/>
+                    </Grid>
+                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="6" Padding="4" MaxWidth="520" HorizontalAlignment="Left" MinWidth="380">
+                        <ItemsControl ItemsSource="{Binding ShownOptions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="Transparent" BorderBrush="Transparent" BorderThickness="0,2,0,2" CornerRadius="4" Padding="6,3" AllowDrop="True"
+                                            PreviewMouseLeftButtonDown="OrderRow_MouseDown" MouseMove="OrderRow_MouseMove"
+                                            DragEnter="OrderRow_DragEnter" DragOver="OrderRow_DragOver" DragLeave="OrderRow_DragLeave" Drop="OrderRow_Drop">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE700;" Style="{StaticResource Icon}" FontSize="12" Foreground="{DynamicResource TextDimBrush}" Margin="0,0,10,0" Cursor="SizeAll" ToolTip="Arrastrar para mover"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="13" Foreground="{DynamicResource AccentBrush}" Margin="0,0,10,0"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                                <Button Style="{StaticResource WidgetIconButton}" Content="&#xE70E;" FontSize="11" Cursor="Hand" ToolTip="Subir"
+                                                        Command="{Binding DataContext.MoveUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                <Button Style="{StaticResource WidgetIconButton}" Content="&#xE70D;" FontSize="11" Cursor="Hand" ToolTip="Bajar"
+                                                        Command="{Binding DataContext.MoveDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,6,0,10"/>
+                    <TextBlock Text="Color de cada gráfico" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                    <TextBlock Text="«Automático» usa el color de acento y se pone naranja o rojo cuando la carga es alta" Style="{StaticResource Dim}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Options}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,24,8">
+                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                    <ComboBox Width="150" HorizontalAlignment="Right" ItemsSource="{Binding ColorNames}" SelectedItem="{Binding ColorName}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Border Width="12" Height="12" CornerRadius="3" Margin="0,0,8,0" BorderThickness="1" BorderBrush="#55888888"
+                                                            Background="{Binding Converter={StaticResource ColorNameBrush}}"/>
+                                                    <TextBlock Text="{Binding}"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,6,0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Fuente de los valores" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Números y porcentajes" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <ComboBox Width="230" HorizontalAlignment="Right" ItemsSource="{Binding FontNames}" SelectedItem="{Binding FontName}">
+                            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" FontFamily="{Binding Converter={StaticResource FontPreview}}" FontSize="14"/></DataTemplate></ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Fuente de las etiquetas" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="CPU, RAM, GPU, Disco…" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <ComboBox Width="230" HorizontalAlignment="Right" ItemsSource="{Binding FontNames}" SelectedItem="{Binding LabelFontName}">
+                            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" FontFamily="{Binding Converter={StaticResource FontPreview}}" FontSize="14"/></DataTemplate></ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Color del texto" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Valores y etiquetas del widget" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <ComboBox Width="200" HorizontalAlignment="Right" ItemsSource="{Binding TextColorNames}" SelectedItem="{Binding TextColorName}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="12" Height="12" CornerRadius="3" Margin="0,0,8,0" BorderThickness="1" BorderBrush="#55888888"
+                                                Background="{Binding Converter={StaticResource ColorNameBrush}}"/>
+                                        <TextBlock Text="{Binding}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Contraste" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Suave, normal, alto o máximo (agrega sombra al texto para leerlo sobre cualquier fondo)" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <ComboBox Width="200" HorizontalAlignment="Right" ItemsSource="{Binding ContrastNames}" SelectedItem="{Binding Contrast}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <TextBlock Text="Encabezado" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <WrapPanel>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowIcon}" Margin="0,0,24,8"><TextBlock Text="Ícono"/></CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowName}" Margin="0,0,24,8"><TextBlock Text="Nombre «SPECS»"/></CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowSignature}" Margin="0,0,24,8"><TextBlock Text="«Dj Sonic»"/></CheckBox>
+                    </WrapPanel>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Mostrar además" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Nombre de la PC o del usuario en el encabezado" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <ComboBox Width="200" HorizontalAlignment="Right" ItemsSource="{Binding ExtraNames}" SelectedItem="{Binding Extra}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Fuente del nombre de PC / usuario" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Tipografía del texto extra del encabezado" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <ComboBox Width="230" HorizontalAlignment="Right" ItemsSource="{Binding FontNames}" SelectedItem="{Binding ExtraFontName}">
+                            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" FontFamily="{Binding Converter={StaticResource FontPreview}}" FontSize="14"/></DataTemplate></ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Tamaño del nombre de PC / usuario" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Dim}"><Run Text="{Binding ExtraFontSize, Mode=OneWay}"/><Run Text=" pt"/></TextBlock>
+                        </StackPanel>
+                        <Slider Width="260" HorizontalAlignment="Right" VerticalAlignment="Center" Minimum="8" Maximum="28"
+                                SmallChange="1" LargeChange="2" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding ExtraFontSize}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Tipo de gráfico" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="11 formas de mostrar las estadísticas" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <ComboBox Width="220" HorizontalAlignment="Right" ItemsSource="{Binding ChartStyleNames}" SelectedItem="{Binding ChartStyle}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Orden de las unidades" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Cómo se ordenan las filas «Disco C:», «Disco D:»… dentro del widget" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <ComboBox Width="230" HorizontalAlignment="Right" ItemsSource="{Binding DiskSortOptions}" SelectedItem="{Binding DiskSort}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Tamaño" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Dim}"><Run Text="{Binding ScaleText, Mode=OneWay}"/><Run Text=" · también podés arrastrar la esquina inferior derecha del widget"/></TextBlock>
+                        </StackPanel>
+                        <Slider Width="260" HorizontalAlignment="Right" VerticalAlignment="Center" Minimum="0.5" Maximum="3"
+                                SmallChange="0.05" LargeChange="0.25" Value="{Binding Scale}" IsEnabled="{Binding CanResize}"
+                                ToolTip="Desbloqueá la posición del widget para cambiar su tamaño"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Transparencia del fondo" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding OpacityText}" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <Slider Width="260" HorizontalAlignment="Right" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
+                                Value="{Binding WidgetOpacity}" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel>
+                            <TextBlock Text="Bordes" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Dim}"><Run Text="Radio de las esquinas: "/><Run Text="{Binding CornerValue, Mode=OneWay, StringFormat={}{0:0} px}"/></TextBlock>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <ComboBox Width="160" ItemsSource="{Binding CornerNames}" SelectedItem="{Binding CornerName}" Margin="0,0,10,0"/>
+                            <Slider Width="140" Minimum="0" Maximum="40" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True" TickFrequency="1"
+                                    Value="{Binding CornerValue}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

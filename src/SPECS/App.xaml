@@ -1,0 +1,49 @@
+<Application x:Class="Specs.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Specs.ViewModels"
+             xmlns:views="clr-namespace:Specs.Views"
+             xmlns:core="clr-namespace:Specs.Core"
+             ShutdownMode="OnExplicitShutdown"
+             Startup="OnStartup">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Dark.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <core:SeverityToBrushConverter x:Key="SevBrush"/>
+            <core:SeverityToDimBrushConverter x:Key="SevDimBrush"/>
+            <core:BoolToVisibilityConverter x:Key="BoolVis"/>
+            <core:BoolToVisibilityConverter x:Key="InvBoolVis" Invert="True"/>
+            <core:NullToVisibilityConverter x:Key="NullVis"/>
+            <core:HexToBrushConverter x:Key="HexBrush"/>
+            <core:LoadToBrushConverter x:Key="LoadBrush"/>
+            <core:ScoreToBrushConverter x:Key="ScoreBrush"/>
+            <core:ResourceKeyToBrushConverter x:Key="ResKeyBrush"/>
+            <core:ZeroToVisibilityConverter x:Key="ZeroVis"/>
+            <core:EqualsToBoolConverter x:Key="EqBool"/>
+            <core:RowBrushConverter x:Key="RowBrush"/>
+            <core:MultiplyConverter x:Key="Mul"/>
+            <core:ColorNameToBrushConverter x:Key="ColorNameBrush"/>
+            <core:FontNamePreviewConverter x:Key="FontPreview"/>
+            <core:EqualsToVisibilityConverter x:Key="EqVis"/>
+            <core:CornerToAlignmentConverter x:Key="CornerAlign"/>
+            <core:ChartRowVisibilityConverter x:Key="ChartRowVis"/>
+            <core:ProgressRowVisibilityConverter x:Key="ProgressRowVis"/>
+
+            <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SectionViewModel}"><views:SectionView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:StorageViewModel}"><views:StorageView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:BenchmarkViewModel}"><views:BenchmarkView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:LiveMonitorViewModel}"><views:LiveMonitorView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ScoreViewModel}"><views:ScoreView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AboutViewModel}"><views:AboutView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ConfigViewModel}"><views:ConfigView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:WidgetViewModel}"><views:WidgetSettingsView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:OptimizationViewModel}"><views:OptimizationView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:FpsViewModel}"><views:FpsView/></DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

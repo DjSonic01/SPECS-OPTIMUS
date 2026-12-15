@@ -1,0 +1,141 @@
+<UserControl x:Class="Specs.Views.StorageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Specs.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,12,16">
+            <Grid Margin="0,0,12,14">
+                <StackPanel>
+                    <TextBlock Text="Almacenamiento y salud SMART" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Estado, desgaste, vida útil y actividad de cada unidad" Style="{StaticResource Dim}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="&#xE8CB;" Style="{StaticResource Icon}" Margin="0,0,8,0" Foreground="{DynamicResource TextDimBrush}"/>
+                    <TextBlock Text="Ordenar por" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox Width="210" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SortMode}"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="ACTIVIDAD EN VIVO POR UNIDAD" Style="{StaticResource SectionLabel}"/>
+            <ItemsControl ItemsSource="{Binding Live.DriveSeries}" Margin="0,0,0,8">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Padding="12,8">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource H2}"/>
+                                    <TextBlock Text="{Binding Current}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                </Grid>
+                                <ctl:LineChart Height="38" Margin="0,6,0,0" ShowAxis="False" Series="{Binding SingleList}" Version="{Binding Version}" MaxValue="100"/>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Detectando unidades…" Style="{StaticResource Dim}"
+                       Visibility="{Binding IsLoading, Converter={StaticResource BoolVis}}"/>
+
+            <Border Style="{StaticResource Card}" BorderBrush="{DynamicResource SevWarningBrush}"
+                    Visibility="{Binding HasAccessNote, Converter={StaticResource BoolVis}}">
+                <TextBlock Text="{Binding AccessNote}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource SevWarningBrush}" FontSize="12.5"/>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Devices}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <!-- Header + health -->
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Header}" Style="{StaticResource H2}" FontSize="15"/>
+                                        <TextBlock Text="{Binding Notes}" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" Width="140">
+                                        <ctl:RadialGauge Height="120" Value="{Binding HealthValue, Mode=OneWay}" ValueText="{Binding HealthDisplay, Mode=OneWay}"
+                                                         Caption="SALUD" Thickness="11" ShowTicks="False"
+                                                         Stroke="{Binding HealthSeverity, Converter={StaticResource SevBrush}}"/>
+                                        <TextBlock Text="{Binding HealthLabel}" HorizontalAlignment="Center" FontWeight="SemiBold"
+                                                   Foreground="{Binding HealthSeverity, Converter={StaticResource SevBrush}}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Details grid -->
+                                <ItemsControl ItemsSource="{Binding Details.Items}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="2"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2,18,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="215"/>
+                                                    <ColumnDefinition/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Dim}" FontSize="12"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" TextWrapping="Wrap"
+                                                           Foreground="{Binding Severity, Converter={StaticResource SevBrush}}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- SMART attribute table -->
+                                <StackPanel Visibility="{Binding HasSmart, Converter={StaticResource BoolVis}}" Margin="0,12,0,0">
+                                    <TextBlock Text="ATRIBUTOS SMART" Style="{StaticResource Dim}" FontSize="10.5" Margin="0,0,0,6"/>
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="46"/>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition Width="70"/>
+                                            <ColumnDefinition Width="70"/>
+                                            <ColumnDefinition Width="130"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="ID" Style="{StaticResource Dim}" FontSize="11"/>
+                                        <TextBlock Grid.Column="1" Text="Atributo" Style="{StaticResource Dim}" FontSize="11"/>
+                                        <TextBlock Grid.Column="2" Text="Actual" Style="{StaticResource Dim}" FontSize="11"/>
+                                        <TextBlock Grid.Column="3" Text="Peor" Style="{StaticResource Dim}" FontSize="11"/>
+                                        <TextBlock Grid.Column="4" Text="Valor bruto" Style="{StaticResource Dim}" FontSize="11"/>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding SmartAttributes}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,1.5">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="46"/>
+                                                        <ColumnDefinition/>
+                                                        <ColumnDefinition Width="70"/>
+                                                        <ColumnDefinition Width="70"/>
+                                                        <ColumnDefinition Width="130"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding IdHex}" FontFamily="Consolas" FontSize="12"
+                                                               Foreground="{DynamicResource TextDimBrush}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12"
+                                                               Foreground="{Binding Severity, Converter={StaticResource SevBrush}}"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding Current}" FontFamily="Consolas" FontSize="12"
+                                                               Foreground="{DynamicResource TextBrush}"/>
+                                                    <TextBlock Grid.Column="3" Text="{Binding Worst}" FontFamily="Consolas" FontSize="12"
+                                                               Foreground="{DynamicResource TextDimBrush}"/>
+                                                    <TextBlock Grid.Column="4" Text="{Binding RawDisplay}" FontFamily="Consolas" FontSize="12"
+                                                               Foreground="{DynamicResource TextBrush}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

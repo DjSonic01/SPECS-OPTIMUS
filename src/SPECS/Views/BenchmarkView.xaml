@@ -1,0 +1,105 @@
+<UserControl x:Class="Specs.Views.BenchmarkView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,12,16">
+            <TextBlock Text="Pruebas de rendimiento" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Pruebas cortas y seguras para SSD (≈0,5 GB escritos por cada prueba de almacenamiento)"
+                       Style="{StaticResource Dim}" Margin="0,0,0,14"/>
+
+            <!-- Storage benchmark -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Prueba de almacenamiento" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <ComboBox Width="120" ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}"/>
+                        <Button Content="▶  Probar almacenamiento" Style="{StaticResource AccentButton}"
+                                Command="{Binding RunDiskCommand}" Margin="10,0,0,0"/>
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding DiskBars}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="170"/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="120"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Dim}" VerticalAlignment="Center"/>
+                                    <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Height="14"
+                                                 Value="{Binding Fraction, Mode=OneWay}" Maximum="1" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding ValueText}" HorizontalAlignment="Right"
+                                               FontFamily="Consolas" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl ItemsSource="{Binding DiskFacts}" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Dim}" FontSize="11"/>
+                                    <TextBlock Text="{Binding Value}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextBrush}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- CPU benchmark -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Prueba de CPU" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                    <Button Content="▶  Probar CPU" Style="{StaticResource AccentButton}"
+                            Command="{Binding RunCpuCommand}" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+                    <ItemsControl ItemsSource="{Binding CpuFacts}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,16,0">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Dim}" FontSize="11"/>
+                                    <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                                               Foreground="{Binding Severity, Converter={StaticResource SevBrush}}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- RAM benchmark -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Prueba de RAM" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                    <Button Content="▶  Probar RAM" Style="{StaticResource AccentButton}"
+                            Command="{Binding RunRamCommand}" HorizontalAlignment="Left" Margin="0,0,0,12"/>
+                    <ItemsControl ItemsSource="{Binding RamFacts}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,16,8">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Dim}" FontSize="11"/>
+                                    <TextBlock Text="{Binding Value}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                                               Foreground="{Binding Severity, Converter={StaticResource SevBrush}}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding Progress}" Style="{StaticResource Dim}" Margin="4,2,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

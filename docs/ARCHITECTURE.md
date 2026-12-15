@@ -1,0 +1,77 @@
+# SPECS Architecture
+
+## Layout
+
+```
+SPECS.sln
+└── src/SPECS/                 WPF app, .NET 8, MVVM
+    ├── App.xaml(.cs)          startup, theme, VM→View DataTemplates, global exception guard
+    ├── app.manifest           asInvoker, PerMonitorV2 DPI, Win10/11
+    ├── Core/                  ObservableObject, RelayCommand/AsyncRelayCommand, Log, value converters
+    ├── Models/                InfoItem/InfoGroup (generic fact cards), StorageDevice + SmartAttribute,
+    │                          benchmark results, score models
+    ├── Services/              all data collection & processing (no UI dependencies)
+    ├── ViewModels/            MainViewModel (nav/search/export) + one VM per page
+    ├── Views/                 MainWindow + one UserControl per page
+    ├── Controls/Sparkline.cs  custom-drawn realtime chart
+    ├── Themes/Dark.xaml       palette + control templates (buttons, combo, meter, nav, scrollbar)
+    └── Assets/djsonic.ico
+```
+
+## Design decisions
+
+**Generic fact model.** Almost every page renders `InfoGroup` cards containing `InfoItem`
+(name/value/severity) rows. Collectors return these directly, which gives three things for free:
+one shared `SectionView`, trivial global search (iterate all items), and uniform report export.
+
+**Everything is fail-safe.** `Wmi.Query` never throws; every collector catches per-device errors and
+returns partial data; missing sensors render as "n/a" or are omitted. The app must never crash
+because a machine lacks a battery, TPM, or SMART access.
+
+**Async-first loading.** `App.OnStartup` shows the window immediately, then `MainViewModel.LoadAsync`
+fans out all collectors on the thread pool (`Task.Run`) and awaits them; slow items (LibreHardwareMonitor
+open, score) run after the first paint. Startup < 2 s is the window, not the scan.
+
+## Storage / SMART pipeline
+
+1. `StorageService` enumerates `Win32_DiskDrive`, joins `MSFT_PhysicalDisk` (media/bus type),
+   maps partitions → volumes via ASSOCIATORS, reads partition style from `MSFT_Disk`,
+   TRIM via `fsutil behavior query`.
+2. `SmartService` enriches from two WMI sources:
+   - `MSFT_StorageReliabilityCounter` — temperature, power-on hours, wear (Win10+, often user-readable)
+   - `MSStorageDriver_FailurePredictData/Status` (`root\wmi`) — raw ATA SMART 12-byte attribute entries,
+     parsed into the SMART table (usually needs admin)
+3. `SensorService` (LibreHardwareMonitor) fills gaps: NVMe temperature, percentage used, spare,
+   data read/written.
+4. `HealthAnalyzer` converts the merged data into Health % (reallocated/pending/uncorrectable/media
+   errors, wear, SMART verdict, HDD age), Remaining Life %, Performance % (temp, TRIM, pending),
+   a severity rating, and human-readable notes. `EstimateLifespan` projects SSD life from wear rate.
+
+## Benchmarks
+
+- **Disk** (`DiskBenchmarkService`): 256 MB test file. Sequential write (write-through) → sequential read
+  (FILE_FLAG_NO_BUFFERING so the OS cache can't fake results) → random 4K read → random 4K write,
+  ~2 s per phase. Reports MB/s, IOPS, µs latency. Total ≈ 0.5 GB written per run — negligible TBW.
+- **CPU** (`CpuBenchmarkService`): SHA-256 hash loops; 3 s single-core, 4 s all-cores. Score normalized
+  to ≈1000 per mid-range 2020 core. Throttling = second half of the single-core run >8 % slower than the first.
+- **RAM** (`RamBenchmarkService`): 256 MB block copy / strided read / fill for bandwidth; latency from a
+  4M-hop dependent pointer chase over a 32 MB shuffled chain (defeats prefetching).
+
+## Scoring
+
+`ScoreService` computes CPU / RAM / Storage / GPU / Windows-config sub-scores (0–100, benchmark results
+sharpen them when available) and emits recommendations: XMP disabled, HDD system drive, volume > 90 % full,
+degraded SMART health, power-saver plan, outdated build, old BIOS, CPU throttling, < 16 GB RAM.
+
+## Reports
+
+`ReportService` serializes one `ReportData` snapshot to TXT, CSV, JSON (System.Text.Json), styled dark
+HTML with CSS bar charts, and PDF via `PdfWriter` — a ~150-line dependency-free PDF 1.4 generator
+(Helvetica text, severity dots, auto page breaks) so no PDF library ships in the exe.
+
+## Live monitoring
+
+`LiveMonitorService` samples once per second on a background task: performance counters (CPU, disk,
+available RAM), `NetworkInterface` byte deltas, GPU load from LHM or the `GPU Engine` counter category,
+temperatures from LHM. `LiveMonitorViewModel` keeps 60-sample ring buffers rendered by the `Sparkline`
+control (custom `OnRender`, no chart library). The timer only runs while the page is visible.

@@ -1,0 +1,348 @@
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using Specs.Core;
+using Specs.Models;
+
+namespace Specs.Services;
+
+/// <summary>
+/// Un elemento a limpiar (al estilo de los "cleaners" de BleachBit): un conjunto de carpetas/archivos
+/// con su descripción, si necesita administrador y si conviene que venga tildado.
+/// </summary>
+public sealed class CleanTarget : ObservableObject
+{
+    private bool _isChecked;
+    private long _bytes = -1;
+    private int _files;
+    private string _status = "";
+
+    public string Category { get; init; } = "";
+    public string Name { get; init; } = "";
+    public string Description { get; init; } = "";
+    public string Glyph { get; init; } = "";
+    public bool RequiresAdmin { get; init; }
+    public string? Warning { get; init; }
+    /// <summary>Procesos que deben estar cerrados (navegadores).</summary>
+    public string[] BlockingProcesses { get; init; } = Array.Empty<string>();
+    /// <summary>Devuelve (carpeta, patrón, recursivo). Para archivos sueltos: (carpeta, "nombre", false).</summary>
+    public Func<IEnumerable<(string Dir, string Pattern, bool Recursive)>> Locations { get; init; } = () => Array.Empty<(string, string, bool)>();
+    /// <summary>Acción especial en lugar de borrar archivos (p. ej. vaciar la papelera).</summary>
+    public Func<long>? MeasureSpecial { get; init; }
+    public Func<(long freed, string msg)>? CleanSpecial { get; init; }
+
+    public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }
+    public long Bytes { get => _bytes; set { Set(ref _bytes, value); OnPropertyChanged(nameof(SizeText)); } }
+    public int Files { get => _files; set { Set(ref _files, value); OnPropertyChanged(nameof(SizeText)); } }
+    public string Status { get => _status; set => Set(ref _status, value); }
+    public string SizeText => Bytes < 0 ? "—" : Bytes == 0 ? "Vacío" : $"{Format.Bytes((ulong)Bytes)} · {Files:N0} archivos";
+    public bool HasWarning => !string.IsNullOrEmpty(Warning);
+}
+
+/// <summary>Análisis y limpieza de archivos basura, cachés de navegadores, cookies y papelera.</summary>
+public static class CleanupService
+{
+    private static string Env(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
+    private static readonly string Local = Env(Environment.SpecialFolder.LocalApplicationData);
+    private static readonly string Roaming = Env(Environment.SpecialFolder.ApplicationData);
+    private static readonly string WinDir = Env(Environment.SpecialFolder.Windows);
+    private static readonly string ProgData = Env(Environment.SpecialFolder.CommonApplicationData);
+
+    /// <summary>Los archivos modificados en la última hora no se tocan (pueden estar en uso).</summary>
+    private static readonly TimeSpan SafetyAge = TimeSpan.FromHours(1);
+
+    // ---------------- catálogo ----------------
+
+    public static List<CleanTarget> BuildTargets()
+    {
+        var list = new List<CleanTarget>
+        {
+            new() { Category = "Sistema", Name = "Archivos temporales del usuario", Glyph = "", IsChecked = true,
+                    Description = "Carpeta %TEMP%: restos que dejan instaladores y programas.",
+                    Locations = () => new[] { (Path.GetTempPath(), "*", true) } },
+            new() { Category = "Sistema", Name = "Archivos temporales de Windows", Glyph = "", IsChecked = true, RequiresAdmin = true,
+                    Description = "Carpeta Windows\\Temp.",
+                    Locations = () => new[] { (Path.Combine(WinDir, "Temp"), "*", true) } },
+            new() { Category = "Sistema", Name = "Papelera de reciclaje", Glyph = "", IsChecked = true,
+                    Description = "Vacía la papelera de todas las unidades.",
+                    MeasureSpecial = RecycleBinSize, CleanSpecial = EmptyRecycleBin },
+            new() { Category = "Sistema", Name = "Caché de miniaturas", Glyph = "", IsChecked = true,
+                    Description = "Miniaturas de imágenes y videos del Explorador (se regeneran solas).",
+                    Locations = () => new[] { (Path.Combine(Local, @"Microsoft\Windows\Explorer"), "thumbcache_*.db", false) } },
+            new() { Category = "Sistema", Name = "Informes de errores de Windows", Glyph = "", IsChecked = true,
+                    Description = "Reportes de fallas ya enviados o en cola.",
+                    Locations = () => new[]
+                    {
+                        (Path.Combine(Local, @"Microsoft\Windows\WER"), "*", true),
+                        (Path.Combine(ProgData, @"Microsoft\Windows\WER\ReportArchive"), "*", true),
+                        (Path.Combine(ProgData, @"Microsoft\Windows\WER\ReportQueue"), "*", true),
+                    } },
+            new() { Category = "Sistema", Name = "Volcados de memoria por fallas", Glyph = "", IsChecked = true,
+                    Description = "Archivos .dmp que crean los programas y Windows al colgarse.",
+                    Locations = () => new[]
+                    {
+                        (Path.Combine(Local, "CrashDumps"), "*.dmp", false),
+                        (Path.Combine(WinDir, "Minidump"), "*.dmp", false),
+                        (WinDir, "MEMORY.DMP", false),
+                    } },
+            new() { Category = "Sistema", Name = "Caché de sombreadores (DirectX, NVIDIA, AMD)", Glyph = "", IsChecked = false,
+                    Description = "Se regenera al abrir juegos; el primer arranque puede tardar un poco más.",
+                    Locations = () => new[]
+                    {
+                        (Path.Combine(Local, "D3DSCache"), "*", true),
+                        (Path.Combine(Local, @"NVIDIA\DXCache"), "*", true),
+                        (Path.Combine(Local, @"NVIDIA\GLCache"), "*", true),
+                        (Path.Combine(Local, @"AMD\DxCache"), "*", true),
+                        (Path.Combine(Local, @"AMD\DxcCache"), "*", true),
+                        (Path.Combine(Local, @"AMD\VkCache"), "*", true),
+                    } },
+            new() { Category = "Sistema", Name = "Descargas de Windows Update", Glyph = "", IsChecked = false, RequiresAdmin = true,
+                    Description = "Instaladores de actualizaciones ya aplicadas (SoftwareDistribution\\Download).",
+                    Locations = () => new[] { (Path.Combine(WinDir, @"SoftwareDistribution\Download"), "*", true) } },
+            new() { Category = "Sistema", Name = "Caché de Optimización de distribución", Glyph = "", IsChecked = false, RequiresAdmin = true,
+                    Description = "Partes de actualizaciones compartidas con otras PC.",
+                    Locations = () => new[] { (Path.Combine(WinDir, @"ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache"), "*", true) } },
+            new() { Category = "Sistema", Name = "Registros (logs) de Windows", Glyph = "", IsChecked = false, RequiresAdmin = true,
+                    Description = "Archivos .log de Windows\\Logs (CBS, DISM, etc.).",
+                    Locations = () => new[] { (Path.Combine(WinDir, "Logs"), "*.log", true) } },
+            new() { Category = "Privacidad", Name = "Documentos recientes", Glyph = "", IsChecked = false,
+                    Description = "Lista de archivos abiertos recientemente (sólo los accesos directos, no los archivos).",
+                    Locations = () => new[] { (Path.Combine(Roaming, @"Microsoft\Windows\Recent"), "*.lnk", false) } },
+        };
+
+        list.AddRange(BrowserTargets());
+        return list;
+    }
+
+    // ---------------- navegadores ----------------
+
+    private sealed record Browser(string Name, string UserData, string? CacheRoot, string[] Processes, bool Firefox = false);
+
+    private static IEnumerable<Browser> KnownBrowsers() => new[]
+    {
+        new Browser("Google Chrome", Path.Combine(Local, @"Google\Chrome\User Data"), null, new[] { "chrome" }),
+        new Browser("Microsoft Edge", Path.Combine(Local, @"Microsoft\Edge\User Data"), null, new[] { "msedge" }),
+        new Browser("Brave", Path.Combine(Local, @"BraveSoftware\Brave-Browser\User Data"), null, new[] { "brave" }),
+        new Browser("Vivaldi", Path.Combine(Local, @"Vivaldi\User Data"), null, new[] { "vivaldi" }),
+        new Browser("Chromium", Path.Combine(Local, @"Chromium\User Data"), null, new[] { "chrome", "chromium" }),
+        new Browser("Opera", Path.Combine(Roaming, @"Opera Software\Opera Stable"), Path.Combine(Local, @"Opera Software\Opera Stable"), new[] { "opera" }),
+        new Browser("Opera GX", Path.Combine(Roaming, @"Opera Software\Opera GX Stable"), Path.Combine(Local, @"Opera Software\Opera GX Stable"), new[] { "opera" }),
+        new Browser("Mozilla Firefox", Path.Combine(Roaming, @"Mozilla\Firefox\Profiles"), Path.Combine(Local, @"Mozilla\Firefox\Profiles"), new[] { "firefox" }, Firefox: true),
+    };
+
+    /// <summary>Carpetas de perfil de un navegador Chromium (Default, Profile 1, …). Opera usa la raíz como perfil.</summary>
+    private static IEnumerable<string> ChromiumProfiles(Browser b)
+    {
+        if (!Directory.Exists(b.UserData)) yield break;
+        if (b.CacheRoot is not null) { yield return b.UserData; yield break; }   // Opera
+        foreach (var d in SafeDirs(b.UserData))
+        {
+            var n = Path.GetFileName(d);
+            if (n == "Default" || n.StartsWith("Profile ") || n == "Guest Profile") yield return d;
+        }
+    }
+
+    private static IEnumerable<CleanTarget> BrowserTargets()
+    {
+        foreach (var b in KnownBrowsers())
+        {
+            if (!Directory.Exists(b.UserData)) continue;
+            string cat = $"Navegador · {b.Name}";
+
+            if (b.Firefox)
+            {
+                yield return new CleanTarget
+                {
+                    Category = cat, Name = $"Caché de {b.Name}", Glyph = "", IsChecked = true, BlockingProcesses = b.Processes,
+                    Description = "Páginas e imágenes guardadas para cargar más rápido (se vuelven a descargar).",
+                    Locations = () => SafeDirs(b.CacheRoot!).SelectMany(p => new[]
+                    {
+                        (Path.Combine(p, "cache2"), "*", true), (Path.Combine(p, "startupCache"), "*", true), (Path.Combine(p, "thumbnails"), "*", true),
+                    }),
+                };
+                yield return new CleanTarget
+                {
+                    Category = cat, Name = $"Cookies de {b.Name}", Glyph = "", IsChecked = false, BlockingProcesses = b.Processes,
+                    Description = "Datos que guardan los sitios (sesiones, preferencias).",
+                    Warning = "Vas a tener que volver a iniciar sesión en los sitios web.",
+                    Locations = () => SafeDirs(b.UserData).SelectMany(p => new[] { (p, "cookies.sqlite", false), (p, "cookies.sqlite-wal", false), (p, "cookies.sqlite-shm", false) }),
+                };
+                continue;
+            }
+
+            yield return new CleanTarget
+            {
+                Category = cat, Name = $"Caché de {b.Name}", Glyph = "", IsChecked = true, BlockingProcesses = b.Processes,
+                Description = "Páginas, imágenes, código y sombreadores guardados (se vuelven a descargar).",
+                Locations = () =>
+                {
+                    var locs = new List<(string, string, bool)>();
+                    foreach (var p in ChromiumProfiles(b))
+                    {
+                        string baseDir = b.CacheRoot ?? p;   // Opera guarda la caché en AppData\Local
+                        foreach (var sub in new[] { "Cache", "Code Cache", "GPUCache", @"Service Worker\CacheStorage", @"Service Worker\ScriptCache", "DawnCache", "DawnGraphiteCache", "DawnWebGPUCache" })
+                            locs.Add((Path.Combine(baseDir, sub), "*", true));
+                    }
+                    foreach (var sub in new[] { "ShaderCache", "GrShaderCache", "GraphiteDawnCache" })
+                        locs.Add((Path.Combine(b.UserData, sub), "*", true));
+                    return locs;
+                },
+            };
+            yield return new CleanTarget
+            {
+                Category = cat, Name = $"Cookies de {b.Name}", Glyph = "", IsChecked = false, BlockingProcesses = b.Processes,
+                Description = "Datos que guardan los sitios (sesiones, preferencias).",
+                Warning = "Vas a tener que volver a iniciar sesión en los sitios web.",
+                Locations = () => ChromiumProfiles(b).SelectMany(p => new[]
+                {
+                    (Path.Combine(p, "Network"), "Cookies", false), (Path.Combine(p, "Network"), "Cookies-journal", false),
+                    (p, "Cookies", false), (p, "Cookies-journal", false),
+                }),
+            };
+        }
+    }
+
+    // ---------------- análisis y limpieza ----------------
+
+    public static bool IsAdmin()
+    {
+        try
+        {
+            using var id = System.Security.Principal.WindowsIdentity.GetCurrent();
+            return new System.Security.Principal.WindowsPrincipal(id).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+        }
+        catch { return false; }
+    }
+
+    public static string? RunningBlocker(CleanTarget t)
+    {
+        foreach (var p in t.BlockingProcesses)
+            try { if (Process.GetProcessesByName(p).Length > 0) return p; } catch { }
+        return null;
+    }
+
+    public static void Measure(CleanTarget t)
+    {
+        if (t.MeasureSpecial is not null) { t.Bytes = t.MeasureSpecial(); t.Files = 0; return; }
+        long bytes = 0; int files = 0;
+        foreach (var f in EnumerateFiles(t))
+        {
+            try { bytes += new FileInfo(f).Length; files++; } catch { }
+        }
+        t.Bytes = bytes;
+        t.Files = files;
+    }
+
+    /// <summary>Borra los archivos del elemento. Devuelve bytes liberados y un mensaje.</summary>
+    public static (long freed, int deleted, int skipped) Clean(CleanTarget t)
+    {
+        if (t.CleanSpecial is not null)
+        {
+            var (fr, msg) = t.CleanSpecial();
+            t.Status = msg;
+            return (fr, 0, 0);
+        }
+        long freed = 0; int deleted = 0, skipped = 0;
+        var now = DateTime.Now;
+        foreach (var f in EnumerateFiles(t).ToList())
+        {
+            try
+            {
+                var fi = new FileInfo(f);
+                if (now - fi.LastWriteTime < SafetyAge && !t.Name.StartsWith("Cookies")) { skipped++; continue; }
+                long len = fi.Length;
+                if (fi.IsReadOnly) fi.IsReadOnly = false;
+                fi.Delete();
+                freed += len; deleted++;
+            }
+            catch { skipped++; }   // en uso o sin permiso: se saltea, como hacen los limpiadores conocidos
+        }
+        // carpetas que quedaron vacías
+        foreach (var (dir, _, recursive) in t.Locations())
+        {
+            if (!recursive || !Directory.Exists(dir)) continue;
+            foreach (var d in SafeAllDirs(dir).OrderByDescending(x => x.Length))
+                try { if (!Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d); } catch { }
+        }
+        t.Status = skipped > 0 ? $"Liberado {Format.Bytes((ulong)freed)} · {skipped:N0} en uso o protegidos" : $"Liberado {Format.Bytes((ulong)freed)}";
+        return (freed, deleted, skipped);
+    }
+
+    private static IEnumerable<string> EnumerateFiles(CleanTarget t)
+    {
+        foreach (var (dir, pattern, recursive) in t.Locations())
+        {
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
+            IEnumerable<string> files;
+            try
+            {
+                files = Directory.EnumerateFiles(dir, pattern, new EnumerationOptions
+                {
+                    RecurseSubdirectories = recursive, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint,
+                });
+            }
+            catch { continue; }
+            foreach (var f in files) yield return f;
+        }
+    }
+
+    private static IEnumerable<string> SafeDirs(string dir)
+    {
+        try { return Directory.Exists(dir) ? Directory.GetDirectories(dir) : Array.Empty<string>(); }
+        catch { return Array.Empty<string>(); }
+    }
+
+    private static IEnumerable<string> SafeAllDirs(string dir)
+    {
+        try
+        {
+            return Directory.EnumerateDirectories(dir, "*", new EnumerationOptions
+            { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint });
+        }
+        catch { return Array.Empty<string>(); }
+    }
+
+    // ---------------- papelera ----------------
+
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    private struct SHQUERYRBINFO { public int cbSize; public long i64Size; public long i64NumItems; }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] private static extern int SHQueryRecycleBin(string? root, ref SHQUERYRBINFO info);
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] private static extern int SHEmptyRecycleBin(IntPtr hwnd, string? root, uint flags);
+
+    private static long RecycleBinSize()
+    {
+        var info = new SHQUERYRBINFO { cbSize = Marshal.SizeOf<SHQUERYRBINFO>() };
+        return SHQueryRecycleBin(null, ref info) == 0 ? info.i64Size : 0;
+    }
+
+    private static (long, string) EmptyRecycleBin()
+    {
+        long before = RecycleBinSize();
+        const uint SHERB_NOCONFIRMATION = 1, SHERB_NOPROGRESSUI = 2, SHERB_NOSOUND = 4;
+        int hr = SHEmptyRecycleBin(IntPtr.Zero, null, SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND);
+        return hr == 0 || before == 0 ? (before, $"Liberado {Format.Bytes((ulong)before)}") : (0, "No se pudo vaciar la papelera");
+    }
+
+    // ---------------- herramientas de Windows ----------------
+
+    public static void OpenDiskCleanup() => Start("cleanmgr.exe");
+    public static void OpenStorageSense() => Start("ms-settings:storagesense");
+    public static void OpenAppsSettings() => Start("ms-settings:appsfeatures");
+
+    /// <summary>Limpieza de componentes de Windows (WinSxS) con DISM. Requiere administrador y puede tardar varios minutos.</summary>
+    public static Task<int> RunComponentCleanupAsync() => Task.Run(() =>
+    {
+        var psi = new ProcessStartInfo("dism.exe", "/Online /Cleanup-Image /StartComponentCleanup")
+        { UseShellExecute = false, CreateNoWindow = true };
+        using var p = Process.Start(psi);
+        p?.WaitForExit();
+        return p?.ExitCode ?? -1;
+    });
+
+    private static void Start(string target)
+    {
+        try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
+        catch (Exception ex) { Log.Warn($"Start {target}: {ex.Message}"); }
+    }
+}

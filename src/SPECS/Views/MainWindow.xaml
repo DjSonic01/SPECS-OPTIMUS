@@ -1,0 +1,285 @@
+<Window x:Class="Specs.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Specs.ViewModels"
+        xmlns:core="clr-namespace:Specs.Core"
+        xmlns:ctl="clr-namespace:Specs.Controls"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="SPECS — Diagnóstico del sistema · Edición Dj Sonic"
+        Width="1320" Height="840" MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="True" ResizeMode="CanResize"
+        Background="Transparent"
+        Icon="/Assets/djsonic.ico"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="{DynamicResource UiFont}">
+    <Window.Resources>
+        <CollectionViewSource x:Key="NavView" Source="{Binding NavItems}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group"/>
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+        <core:BoolToGridLengthConverter x:Key="NavWidth" TrueValue="72" FalseValue="236"/>
+        <core:BoolToThicknessConverter x:Key="IconGap" TrueValue="0" FalseValue="0,0,12,0"/>
+        <core:BoolToThicknessConverter x:Key="ItemPad" TrueValue="0,9" FalseValue="14,9"/>
+        <core:BoolToScrollVisibilityConverter x:Key="CompactScroll"/>
+        <core:BoolToAlignmentConverter x:Key="CompactAlign"/>
+    </Window.Resources>
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="34" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Window.InputBindings>
+        <KeyBinding Key="F5" Command="{Binding RefreshCommand}"/>
+        <KeyBinding Key="E" Modifiers="Ctrl" Command="{Binding ExportCommand}"/>
+        <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}"/>
+    </Window.InputBindings>
+
+    <Border x:Name="RootFrame" Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+    <DockPanel>
+        <!-- Barra de título propia (necesaria para la transparencia) -->
+        <Grid DockPanel.Dock="Top" Height="34" Background="{DynamicResource PanelBrush}">
+            <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center">
+                <Image Source="/Assets/logo.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="SPECS — Diagnóstico del sistema" Foreground="{DynamicResource TextBrush}" FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock Text="  ·  Edición Dj Sonic" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontStyle="Italic" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Min_Click" ToolTip="Minimizar"/>
+                <Button Style="{StaticResource CaptionButton}" x:Name="MaxButton" Content="&#xE922;" Click="Max_Click" ToolTip="Maximizar"/>
+                <Button Style="{StaticResource CaptionCloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Cerrar"/>
+            </StackPanel>
+        </Grid>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{Binding Settings.CompactNav, Converter={StaticResource NavWidth}}"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Fondo decorativo de los skins -->
+        <ctl:SkinBackdrop Grid.RowSpan="3" Grid.ColumnSpan="2"/>
+
+        <!-- ============ Barra lateral ============ -->
+        <Border Grid.RowSpan="2" Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- Logo -->
+                <Grid DockPanel.Dock="Top" Margin="16,18,12,10">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="38" Height="38" CornerRadius="9">
+                            <Border.Background>
+                                <ImageBrush ImageSource="/Assets/logo.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Border.Background>
+                        </Border>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center"
+                                    Visibility="{Binding Settings.CompactNav, Converter={StaticResource InvBoolVis}}">
+                            <TextBlock Text="SPECS" FontSize="20" FontWeight="Black" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock Text="DIAGNÓSTICO DEL SISTEMA" FontSize="8.5" Foreground="{DynamicResource TextDimBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Pie: firma + compactar -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="12,6,12,14">
+                    <Button Style="{StaticResource IconButton}" HorizontalAlignment="Left" Margin="0,0,0,10"
+                            ToolTip="Compactar / expandir el menú"
+                            Click="ToggleCompact_Click" Content="&#xE700;"/>
+                    <Border CornerRadius="8" Padding="10,7" Background="{DynamicResource AccentDimBrush}"
+                            Visibility="{Binding Settings.CompactNav, Converter={StaticResource InvBoolVis}}">
+                        <StackPanel>
+                            <TextBlock Text="EDICIÓN" FontSize="8.5" Foreground="{DynamicResource TextDimBrush}"/>
+                            <TextBlock Text="Dj Sonic" FontSize="14" FontWeight="Bold" FontStyle="Italic"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Navegación agrupada -->
+                <ListBox Style="{StaticResource NavList}" ItemsSource="{Binding Source={StaticResource NavView}}"
+                         SelectedItem="{Binding SelectedNav}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="{Binding Settings.CompactNav, Converter={StaticResource CompactScroll}}">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
+                            <Setter Property="Padding" Value="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ItemPad}}"/>
+                            <Setter Property="Margin" Value="8,1"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="bd" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="Stretch"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource CardBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                <Setter Property="TextBlock.FontWeight" Value="SemiBold"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource SectionLabel}" Margin="22,12,0,4"
+                                               Visibility="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolVis}}"/>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" ToolTip="{Binding Tip}"
+                                        HorizontalAlignment="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactAlign}}">
+                                <TextBlock Text="{Binding Glyph}" Visibility="{Binding HasGlyph, Converter={StaticResource BoolVis}}" Style="{StaticResource Icon}" FontSize="16"
+                                           Margin="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource IconGap}}"/>
+                                <Viewbox Width="16" Height="16" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}"
+                                         Margin="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource IconGap}}">
+                                    <Path Data="{Binding Icon}" Width="16" Height="16" Stretch="None"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                                </Viewbox>
+                                <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center"
+                                           Visibility="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolVis}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- ============ Barra superior ============ -->
+        <Border Grid.Column="1" Padding="22,12" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid MaxWidth="460" HorizontalAlignment="Left" Width="460">
+                    <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             VerticalContentAlignment="Center" Padding="34,7,10,7"/>
+                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" Foreground="{DynamicResource TextDimBrush}"
+                               Margin="12,0" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                    <TextBlock Text="Buscar: SSD, BIOS, RAM, número de serie…  (Ctrl+F)" IsHitTestVisible="False"
+                               Style="{StaticResource Dim}" Margin="36,0" VerticalAlignment="Center"
+                               Visibility="{Binding IsSearchActive, Converter={StaticResource InvBoolVis}}"/>
+                </Grid>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Command="{Binding RunAsAdminCommand}" Margin="0,0,10,0"
+                            ToolTip="Reinicia SPECS con permisos de administrador para ver SMART completo, temperaturas y ventiladores"
+                            Visibility="{Binding IsNotAdministrator, Converter={StaticResource BoolVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7EF;" Style="{StaticResource Icon}" Margin="0,0,8,0" Foreground="{DynamicResource SevWarningBrush}"/>
+                            <TextBlock Text="Ejecutar como administrador"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding Widget.ToggleCommand}" Margin="0,0,10,0"
+                            ToolTip="Muestra u oculta el widget flotante en el escritorio (se configura en Apariencia)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE737;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding Widget.ToggleText}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding RefreshCommand}" Margin="0,0,10,0" ToolTip="Volver a analizar (F5)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                            <TextBlock Text="Actualizar"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource AccentButton}" Command="{Binding ExportCommand}" ToolTip="Exportar a HTML, PDF, JSON, CSV o TXT (Ctrl+E)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEDE1;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                            <TextBlock Text="Exportar informe"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <ProgressBar Grid.Column="1" Style="{StaticResource BusyBar}" VerticalAlignment="Bottom"
+                     Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}"/>
+
+        <!-- ============ Contenido / resultados de búsqueda ============ -->
+        <Grid Grid.Column="1" Grid.Row="1">
+            <ContentControl x:Name="PageHost" Content="{Binding CurrentViewModel}" Margin="22,18,8,0"
+                            Visibility="{Binding IsSearchActive, Converter={StaticResource InvBoolVis}}"/>
+
+            <ScrollViewer Visibility="{Binding IsSearchActive, Converter={StaticResource BoolVis}}"
+                          VerticalScrollBarVisibility="Auto" Margin="22,18,8,0">
+                <StackPanel Margin="0,0,12,16">
+                    <TextBlock Style="{StaticResource PageTitle}" Margin="0,0,0,4">
+                        <Run Text="Resultados para "/><Run Text="{Binding SearchText, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}"/>
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource Dim}" Margin="0,0,0,14">
+                        <Run Text="{Binding SearchResults.Count, Mode=OneWay}"/><Run Text=" coincidencias · Esc para cerrar"/>
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding SearchResults}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,12,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="230"/>
+                                            <ColumnDefinition Width="260"/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Dim}" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Section, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}"/><Run Text=" › "/><Run Text="{Binding Group, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="1" Text="{Binding Item.Name}" Foreground="{DynamicResource TextBrush}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Item.Value}" TextWrapping="Wrap"
+                                                   Foreground="{Binding Item.Severity, Converter={StaticResource SevBrush}}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Aviso flotante -->
+            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,18"
+                    Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+                    CornerRadius="10" Padding="16,10"
+                    Visibility="{Binding HasToast, Converter={StaticResource BoolVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding Toast}" Foreground="{DynamicResource TextBrush}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ============ Barra de estado ============ -->
+        <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,6">
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource SevExcellentBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Dim}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding PrivilegeNote}" Style="{StaticResource Dim}"/>
+                    <TextBlock Text="  ·  " Style="{StaticResource Dim}"/>
+                    <TextBlock Text="{Binding Signature}" Style="{StaticResource Dim}" FontStyle="Italic"
+                               Foreground="{DynamicResource AccentBrush}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+    </DockPanel>
+    </Border>
+</Window>

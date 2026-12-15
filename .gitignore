@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+publish/
+build/
+dist/
+
+# Binaries are shipped as release assets, never committed
+*.exe
+*.dll
+*.pdb
+
+# Runtime
+logs/
+cache/
+
+# IDE / OS
+.vs/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+desktop.ini

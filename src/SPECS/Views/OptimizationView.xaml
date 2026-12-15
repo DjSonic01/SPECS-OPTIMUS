@@ -1,0 +1,289 @@
+<UserControl x:Class="Specs.Views.OptimizationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Specs.Controls">
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="TargetsView" Source="{Binding Targets}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Category"/>
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,12,16">
+            <Grid Margin="0,0,12,10">
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="52" Height="52" CornerRadius="14" Background="{DynamicResource AccentDimBrush}" Margin="0,0,14,0">
+                        <Viewbox Width="28" Height="28">
+                            <Path Data="{StaticResource OptimizeIconGeometry}" Fill="{DynamicResource AccentBrush}"/>
+                        </Viewbox>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Optimización del sistema" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Limpieza de archivos basura y navegadores, espacio en disco y memoria RAM" Style="{StaticResource Dim}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- Aviso de administrador -->
+            <Border Style="{StaticResource Card}" BorderBrush="{DynamicResource SevWarningBrush}"
+                    Visibility="{Binding IsNotAdmin, Converter={StaticResource BoolVis}}">
+                <Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource SevWarningBrush}" Margin="0,0,230,0" VerticalAlignment="Center"
+                               Text="Algunas limpiezas (Windows\Temp, Windows Update, registros) y casi todas las optimizaciones de RAM necesitan permisos de administrador."/>
+                    <Button HorizontalAlignment="Right" Content="Ejecutar como administrador"
+                            Command="{Binding DataContext.RunAsAdminCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                </Grid>
+            </Border>
+
+            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}" Margin="0,0,0,6">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="16,8" CornerRadius="10" Background="{DynamicResource CardBrush}">
+                            <TextBlock Text="{Binding}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <ProgressBar Style="{StaticResource BusyBar}" Margin="0,0,12,8" Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}"/>
+
+            <!-- ============ LIMPIEZA ============ -->
+            <StackPanel Visibility="{Binding Tab, Converter={StaticResource EqVis}, ConverterParameter=Limpieza}">
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <StackPanel Margin="0,0,420,0">
+                            <TextBlock Text="{Binding Summary}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding BrowsersFound}" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="Tildar todo" Command="{Binding SelectAllCommand}" Margin="0,0,8,0" ToolTip="Tilda todo excepto lo que tiene advertencia (cookies)"/>
+                            <Button Content="Ninguno" Command="{Binding SelectNoneCommand}" Margin="0,0,8,0"/>
+                            <Button Content="🔍  Analizar" Command="{Binding AnalyzeCommand}" Margin="0,0,8,0"/>
+                            <Button Style="{StaticResource AccentButton}" Content="🧹  Limpiar seleccionados" Command="{Binding CleanCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Source={StaticResource TargetsView}}">
+                    <ItemsControl.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource SectionLabel}" Margin="2,10,0,6"/>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ItemsControl.GroupStyle>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,12,6">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="18" Margin="0,0,12,0"
+                                               Foreground="{DynamicResource AccentBrush}"/>
+                                    <StackPanel Grid.Column="2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                            <Border CornerRadius="4" Padding="5,0" Margin="8,0,0,0" Background="{DynamicResource AccentDimBrush}"
+                                                    Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolVis}}">
+                                                <TextBlock Text="ADMIN" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource SevWarningBrush}"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Warning}" Foreground="{DynamicResource SevWarningBrush}" FontSize="11.5" TextWrapping="Wrap"
+                                                   Visibility="{Binding HasWarning, Converter={StaticResource BoolVis}}"/>
+                                        <TextBlock Text="{Binding Status}" Foreground="{DynamicResource SevGoodBrush}" FontSize="11.5"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="3" Text="{Binding SizeText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"
+                                               Foreground="{DynamicResource TextBrush}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- ============ ESPACIO EN DISCO ============ -->
+            <StackPanel Visibility="{Binding Tab, Converter={StaticResource EqVis}, ConverterParameter=Espacio en disco}">
+                <ItemsControl ItemsSource="{Binding Volumes}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="90"/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <ctl:DonutChart Width="84" Height="84" Thickness="10" Items="{Binding Slices}" CenterText="{Binding UsedPercent, StringFormat={}{0:0}%}"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding UsedText}" Style="{StaticResource Dim}"/>
+                                        <TextBlock Text="{Binding FreeText}" Style="{StaticResource Dim}" Foreground="{Binding Severity, Converter={StaticResource SevBrush}}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="HERRAMIENTAS PARA LIBERAR ESPACIO" Style="{StaticResource SectionLabel}" Margin="2,8,0,8"/>
+                <UniformGrid Columns="2">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Vaciar la papelera de reciclaje" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Borra definitivamente lo que está en la papelera de todas las unidades." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                            <Button Content="Vaciar papelera" Command="{Binding EmptyBinCommand}" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Limpieza de componentes de Windows" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Quita versiones viejas de componentes reemplazadas por actualizaciones (WinSxS). Requiere administrador." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                            <Button Content="Limpiar componentes" Command="{Binding ComponentCleanupCommand}" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Liberador de espacio de Windows" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Abre la herramienta clásica de Windows (incluye restos de instalaciones anteriores como Windows.old)." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                            <Button Content="Abrir Liberador de espacio" Command="{Binding DiskCleanupCommand}" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Sensor de almacenamiento y aplicaciones" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Limpieza automática de Windows y lista de aplicaciones instaladas para desinstalar las que no uses." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Sensor de almacenamiento" Command="{Binding StorageSenseCommand}" Margin="0,0,8,0"/>
+                                <Button Content="Aplicaciones instaladas" Command="{Binding AppsCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+                <TextBlock Text="{Binding DiskResult}" Foreground="{DynamicResource SevGoodBrush}" TextWrapping="Wrap" Margin="2,4,0,0"/>
+                <TextBlock Text="Para borrar archivos temporales, cachés y restos de navegadores usá la pestaña «Limpieza»." Style="{StaticResource Dim}" Margin="2,8,0,0"/>
+            </StackPanel>
+
+            <!-- ============ MEMORIA RAM ============ -->
+            <StackPanel Visibility="{Binding Tab, Converter={StaticResource EqVis}, ConverterParameter=Memoria RAM}">
+                <Border Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="170"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ctl:RadialGauge Height="150" Value="{Binding UsedPercent}" ValueText="{Binding UsedPercent, StringFormat={}{0:0} %}"
+                                         Caption="RAM EN USO" Stroke="{Binding UsedPercent, Converter={StaticResource LoadBrush}}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding MemText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="16,0"
+                                   Foreground="{DynamicResource TextBrush}" LineHeight="22"/>
+                        <Button Grid.Column="2" Style="{StaticResource AccentButton}" VerticalAlignment="Center" Padding="18,12"
+                                Command="{Binding FreeRamCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE945;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                                <TextBlock Text="Liberar memoria ahora" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}" Visibility="{Binding RamResult, Converter={StaticResource NullVis}}">
+                    <TextBlock Text="{Binding RamResult}" TextWrapping="Wrap" Foreground="{DynamicResource SevGoodBrush}" LineHeight="20"/>
+                </Border>
+
+                <TextBlock Text="QUÉ LIBERAR" Style="{StaticResource SectionLabel}" Margin="2,8,0,8"/>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OptWorkingSets}" Margin="0,4">
+                            <StackPanel><TextBlock Text="Working set de los procesos" FontWeight="SemiBold"/>
+                                <TextBlock Text="Devuelve a Windows la memoria que los programas no están usando activamente." Style="{StaticResource Dim}"/></StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OptSystemCache}" Margin="0,6">
+                            <StackPanel><TextBlock Text="Caché de archivos del sistema (working set del sistema)" FontWeight="SemiBold"/>
+                                <TextBlock Text="Libera la caché de archivos del sistema. Requiere administrador." Style="{StaticResource Dim}"/></StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OptStandbyLow}" Margin="0,6">
+                            <StackPanel><TextBlock Text="Lista en espera de baja prioridad" FontWeight="SemiBold"/>
+                                <TextBlock Text="Datos en caché que Windows casi no usa. Seguro. Requiere administrador." Style="{StaticResource Dim}"/></StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OptStandby}" Margin="0,6">
+                            <StackPanel><TextBlock Text="Lista en espera completa" FontWeight="SemiBold"/>
+                                <TextBlock Text="Toda la caché de memoria. Libera mucho, pero programas y juegos pueden tardar un poco más en volver a cargar datos. Requiere administrador." Style="{StaticResource Dim}" TextWrapping="Wrap"/></StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OptModified}" Margin="0,6">
+                            <StackPanel><TextBlock Text="Lista de páginas modificadas" FontWeight="SemiBold"/>
+                                <TextBlock Text="Escribe a disco la memoria pendiente; puede causar una breve pausa. Requiere administrador." Style="{StaticResource Dim}"/></StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding OptCombine}" Margin="0,6">
+                            <StackPanel><TextBlock Text="Combinar páginas idénticas" FontWeight="SemiBold"/>
+                                <TextBlock Text="Une páginas de memoria repetidas (Windows 10/11). Requiere administrador." Style="{StaticResource Dim}"/></StackPanel>
+                        </CheckBox>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="LIBERACIÓN AUTOMÁTICA" Style="{StaticResource SectionLabel}" Margin="2,8,0,8"/>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid Margin="0,4">
+                            <StackPanel>
+                                <TextBlock Text="Liberar automáticamente" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock Text="Mientras SPECS esté abierto (también en la bandeja)" Style="{StaticResource Dim}"/>
+                            </StackPanel>
+                            <CheckBox Style="{StaticResource Switch}" HorizontalAlignment="Right" IsChecked="{Binding AutoEnabled}"/>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                        <Grid Margin="0,4">
+                            <StackPanel>
+                                <TextBlock Text="Cuando el uso supere" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock Style="{StaticResource Dim}"><Run Text="{Binding AutoThreshold, Mode=OneWay}"/><Run Text=" % de RAM en uso"/></TextBlock>
+                            </StackPanel>
+                            <Slider Width="260" HorizontalAlignment="Right" VerticalAlignment="Center" Minimum="50" Maximum="95" SmallChange="1" LargeChange="5"
+                                    IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding AutoThreshold}"/>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                        <Grid Margin="0,4">
+                            <StackPanel>
+                                <TextBlock Text="Además, cada" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock Text="Minutos entre liberaciones periódicas (0 = sólo por umbral)" Style="{StaticResource Dim}"/>
+                            </StackPanel>
+                            <ComboBox Width="120" HorizontalAlignment="Right" ItemsSource="{Binding IntervalOptions}" SelectedItem="{Binding AutoInterval}"
+                                      ItemStringFormat="{}{0} min"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Grid Margin="2,8,12,8">
+                    <TextBlock Text="PROGRAMAS QUE MÁS MEMORIA USAN" Style="{StaticResource SectionLabel}" Margin="0"/>
+                    <Button HorizontalAlignment="Right" Content="Actualizar" Command="{Binding RefreshProcessesCommand}"/>
+                </Grid>
+                <Border Style="{StaticResource Card}">
+                    <ItemsControl ItemsSource="{Binding Processes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="220"/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Height="8" Maximum="25" Value="{Binding Percent, Mode=OneWay}" VerticalAlignment="Center" Margin="8,0"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Memory}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                                    <Button Grid.Column="3" Content="Cerrar" Margin="10,0,0,0" Padding="10,3"
+                                            Command="{Binding DataContext.KillCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
