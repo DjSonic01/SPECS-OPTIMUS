@@ -2,12 +2,99 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ctl="clr-namespace:Specs.Controls"
-        Title="SPECS · Widget" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Title="SPECS OPTIMUS · Widget" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" SizeToContent="WidthAndHeight"
         FontFamily="{Binding WidgetFontFamily}" Foreground="{Binding ValueBrush}"
         MouseLeftButtonDown="Window_MouseLeftButtonDown" MouseEnter="Window_MouseEnter" MouseLeave="Window_MouseLeave">
     <Window.Resources>
         <DropShadowEffect x:Key="TextShadow" BlurRadius="4" ShadowDepth="1" Color="Black" Opacity="0.35"/>
+
+        <!-- Núcleos de la CPU, desglosados: nombre corto, barra y temperatura (o uso) de cada uno -->
+        <DataTemplate x:Key="CoresDetail">
+            <ItemsControl ItemsSource="{Binding Cores}" Margin="0,4,0,0">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding DataContext.CoreColumns, RelativeSource={RelativeSource AncestorType=Window}}"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,1,8,1" ToolTip="{Binding Tip}" Background="Transparent">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="22"/><ColumnDefinition/><ColumnDefinition Width="Auto" MinWidth="28"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Short}" VerticalAlignment="Center" Effect="{StaticResource TextShadow}"
+                                       FontSize="{Binding DataContext.CoreLabelSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       FontFamily="{Binding DataContext.LabelFontFamily, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <ctl:LevelBar Grid.Column="1" Orientation="Horizontal" Segments="10" Height="6" Margin="4,0" VerticalAlignment="Center" Maximum="105"
+                                          Value="{Binding Temp}" Fill="{Binding Temp, Converter={StaticResource LoadBrush}, ConverterParameter=temp}"
+                                          Visibility="{Binding DataContext.ShowCoreTemps, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVis}}"/>
+                            <ctl:LevelBar Grid.Column="1" Orientation="Horizontal" Segments="10" Height="6" Margin="4,0" VerticalAlignment="Center" Maximum="100"
+                                          Value="{Binding Load}" Fill="{Binding Load, Converter={StaticResource LoadBrush}}"
+                                          Visibility="{Binding DataContext.ShowCoreTemps, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolVis}}"/>
+                            <TextBlock Grid.Column="2" Text="{Binding TempShort}" TextAlignment="Right" VerticalAlignment="Center" FontWeight="Bold" Effect="{StaticResource TextShadow}"
+                                       FontSize="{Binding DataContext.CoreValueSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       Visibility="{Binding DataContext.ShowCoreTemps, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVis}}"/>
+                            <TextBlock Grid.Column="2" Text="{Binding LoadText}" TextAlignment="Right" VerticalAlignment="Center" FontWeight="Bold" Effect="{StaticResource TextShadow}"
+                                       FontSize="{Binding DataContext.CoreValueSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       Visibility="{Binding DataContext.ShowCoreTemps, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolVis}}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <!-- Núcleos en poco espacio: una barrita vertical por núcleo -->
+        <DataTemplate x:Key="CoresHistogram">
+            <ItemsControl ItemsSource="{Binding Cores}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="1,0" ToolTip="{Binding Tip}" Background="Transparent">
+                            <ctl:LevelBar Orientation="Vertical" Segments="0" Maximum="105" Value="{Binding Temp}"
+                                          Fill="{Binding Temp, Converter={StaticResource LoadBrush}, ConverterParameter=temp}"
+                                          Visibility="{Binding DataContext.ShowCoreTemps, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVis}}"/>
+                            <ctl:LevelBar Orientation="Vertical" Segments="0" Maximum="100" Value="{Binding Load}"
+                                          Fill="{Binding Load, Converter={StaticResource LoadBrush}}"
+                                          Visibility="{Binding DataContext.ShowCoreTemps, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolVis}}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+        <!-- Zonas de la placa de video: nombre corto, barra y temperatura (o uso de cada motor) -->
+        <DataTemplate x:Key="ZonesDetail">
+            <ItemsControl ItemsSource="{Binding Zones}" Margin="0,4,0,0">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding DataContext.ZoneColumns, RelativeSource={RelativeSource AncestorType=Window}}"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,1,8,1" ToolTip="{Binding Tip}" Background="Transparent">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="34"/><ColumnDefinition/><ColumnDefinition Width="Auto" MinWidth="30"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Short}" VerticalAlignment="Center" Effect="{StaticResource TextShadow}" TextTrimming="CharacterEllipsis" MaxWidth="96"
+                                       FontSize="{Binding DataContext.ZoneLabelSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       FontFamily="{Binding DataContext.LabelFontFamily, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <ctl:LevelBar Grid.Column="1" Orientation="Horizontal" Segments="10" Height="6" Margin="4,0" VerticalAlignment="Center"
+                                          Maximum="{Binding Maximum}" Value="{Binding Value}" Fill="{Binding Brush}"/>
+                            <TextBlock Grid.Column="2" Text="{Binding ShortText}" TextAlignment="Right" VerticalAlignment="Center" FontWeight="Bold" Effect="{StaticResource TextShadow}"
+                                       FontSize="{Binding DataContext.ZoneValueSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                       Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <!-- Zonas de la GPU en poco espacio: una barrita vertical por zona -->
+        <DataTemplate x:Key="ZonesHistogram">
+            <ItemsControl ItemsSource="{Binding Zones}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="1,0" ToolTip="{Binding Tip}" Background="Transparent">
+                            <ctl:LevelBar Orientation="Vertical" Segments="0" Maximum="{Binding Maximum}" Value="{Binding Value}" Fill="{Binding Brush}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
     </Window.Resources>
     <Window.ContextMenu>
         <ContextMenu x:Name="Menu">
@@ -23,6 +110,8 @@
             <MenuItem Header="Batería" Tag="Batería" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
             <MenuItem Header="Puntaje" Tag="Puntaje" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
             <MenuItem Header="Hora" Tag="Hora" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
+            <MenuItem Header="Núcleos de la CPU" Tag="Núcleos CPU" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
+            <MenuItem Header="Zonas de la placa de video" Tag="Zonas GPU" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
             <Separator/>
             <MenuItem Header="Tipo de gráfico">
                 <MenuItem Header="Línea" Tag="Línea" Click="Style_Click"/>
@@ -72,7 +161,7 @@
             <MenuItem x:Name="MiLock" Header="Bloquear posición y tamaño" IsCheckable="True" Click="Lock_Click"/>
             <Separator/>
             <MenuItem Header="Más opciones (fuente, colores, encabezado)…" Click="MoreOptions_Click"/>
-            <MenuItem Header="Abrir SPECS" Command="{Binding OpenMainCommand}"/>
+            <MenuItem Header="Abrir SPECS OPTIMUS" Command="{Binding OpenMainCommand}"/>
             <MenuItem Header="Ocultar widget" Command="{Binding CloseCommand}"/>
         </ContextMenu>
     </Window.ContextMenu>
@@ -97,11 +186,9 @@
                         <StackPanel Orientation="Horizontal" Effect="{StaticResource TextShadow}">
                             <Image Source="/Assets/logo.png" Width="16" Height="16" Margin="0,0,6,0" RenderOptions.BitmapScalingMode="HighQuality"
                                    Visibility="{Binding ShowIcon, Converter={StaticResource BoolVis}}"/>
-                            <TextBlock Text="SPECS" FontWeight="Black" FontFamily="{DynamicResource HeadFont}" FontSize="12" Margin="0,0,8,0"
+                            <TextBlock Text="SPECS OPTIMUS" FontWeight="Black" FontFamily="{DynamicResource HeadFont}" FontSize="12" Margin="0,0,8,0"
                                        Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
                                        Visibility="{Binding ShowName, Converter={StaticResource BoolVis}}"/>
-                            <TextBlock Text="Dj Sonic" FontStyle="Italic" FontSize="11" Foreground="{Binding LabelBrush}" Margin="0,0,8,0"
-                                       VerticalAlignment="Center" Visibility="{Binding ShowSignature, Converter={StaticResource BoolVis}}"/>
                             <TextBlock Text="{Binding ExtraText}" FontSize="{Binding ExtraEffectiveSize}" FontFamily="{Binding ExtraFontFamily}" FontWeight="SemiBold" Foreground="{Binding ValueBrush}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="150"
                                        Visibility="{Binding ShowExtra, Converter={StaticResource BoolVis}}"/>
@@ -120,17 +207,20 @@
                                TextWrapping="Wrap" Visibility="{Binding Rows.Count, Converter={StaticResource ZeroVis}}"/>
 
                     <!-- Lista (línea, área, barras, progreso, números) -->
-                    <ItemsControl ItemsSource="{Binding Rows}" Visibility="{Binding IsListStyle, Converter={StaticResource BoolVis}}">
+                    <ItemsControl ItemsSource="{Binding Rows}" Visibility="{Binding IsListStyle, Converter={StaticResource BoolVis}}" Grid.IsSharedSizeScope="True">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,4">
+                                <Grid Margin="0,4" ToolTip="{Binding Hint}" Background="Transparent">
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="22"/>
-                                        <ColumnDefinition Width="72"/>
+                                        <ColumnDefinition Width="Auto" MinWidth="22"/>
+                                        <!-- etiquetas alineadas entre filas; el valor de cada fila ocupa sólo lo suyo (si se compartiera,
+                                             el valor largo de la red dejaba sin lugar a los gráficos de las demás filas) -->
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Lbl" MinWidth="72"/>
                                         <ColumnDefinition/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="13">
+                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=13}" VerticalAlignment="Center" Margin="0,0,6,0">
                                         <TextBlock.Foreground>
                                             <MultiBinding Converter="{StaticResource RowBrush}">
                                                 <Binding Path="CustomBrush"/>
@@ -142,12 +232,12 @@
                                     </TextBlock>
                                     <TextBlock Grid.Column="1" Text="{Binding Key}" VerticalAlignment="Center"
                                                FontFamily="{Binding DataContext.LabelFontFamily, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontSize="{Binding DataContext.LabelFontSize, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=12}"
                                                Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"
                                                Opacity="{Binding DataContext.LabelOpacity, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               Effect="{StaticResource TextShadow}" TextTrimming="CharacterEllipsis"/>
-                                    <Grid Grid.Column="2" Margin="4,0,8,0" Height="22">
-                                        <ctl:LineChart ShowAxis="False" ShowGrid="False"
+                                               Effect="{StaticResource TextShadow}" TextTrimming="CharacterEllipsis" MaxWidth="110"/>
+                                    <Grid Grid.Column="2" Margin="4,0,8,0" MinHeight="22">
+                                        <ctl:LineChart ShowAxis="False" ShowGrid="False" FillTopOpacity="0.8" FillBottomOpacity="0.3"
                                                        Series="{Binding Series.SingleList}" Version="{Binding Series.Version}"
                                                        MaxValue="{Binding Series.Max}" AutoScale="{Binding Series.AutoScale}"
                                                        StrokeOverride="{Binding CustomBrush}"
@@ -157,12 +247,26 @@
                                                 <MultiBinding Converter="{StaticResource ChartRowVis}">
                                                     <Binding Path="HasChart"/>
                                                     <Binding Path="DataContext.ChartStyle" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                    <Binding Path="HasPercent"/>
                                                 </MultiBinding>
                                             </ctl:LineChart.Visibility>
                                         </ctl:LineChart>
                                         <ctl:LevelBar Orientation="Horizontal" Segments="16" Height="10" VerticalAlignment="Center"
-                                                      Value="{Binding Percent}" Maximum="{Binding GaugeMax}" Fill="{Binding ResolvedBrush}"
-                                                      Visibility="{Binding DataContext.ChartStyle, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource EqVis}, ConverterParameter=LED}"/>
+                                                      Value="{Binding Percent}" Maximum="{Binding GaugeMax}" Fill="{Binding ResolvedBrush}">
+                                            <ctl:LevelBar.Visibility>
+                                                <MultiBinding Converter="{StaticResource LedRowVis}">
+                                                    <Binding Path="HasPercent"/>
+                                                    <Binding Path="DataContext.ChartStyle" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                </MultiBinding>
+                                            </ctl:LevelBar.Visibility>
+                                        </ctl:LevelBar>
+                                        <!-- la hora no lleva barra: en su lugar, la fecha -->
+                                        <TextBlock Text="{Binding DateText}" VerticalAlignment="Center" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding IsClock, Converter={StaticResource BoolVis}}"
+                                                   FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=11}"
+                                                   FontFamily="{Binding DataContext.LabelFontFamily, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   Effect="{StaticResource TextShadow}"/>
                                         <ProgressBar Style="{StaticResource Meter}" Height="8" VerticalAlignment="Center" Maximum="100"
                                                      Value="{Binding Percent, Mode=OneWay}">
                                             <ProgressBar.Foreground>
@@ -183,9 +287,13 @@
                                     <TextBlock Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center"
                                                FontWeight="{Binding DataContext.ValueWeight, RelativeSource={RelativeSource AncestorType=Window}}"
                                                Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               FontSize="{Binding DataContext.FontScale, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Mul}, ConverterParameter=12}"
+                                               FontSize="{Binding ValueFactor, Converter={StaticResource Mul}, ConverterParameter=12}"
                                                Effect="{StaticResource TextShadow}"
                                                HorizontalAlignment="Right" MinWidth="58" TextAlignment="Right"/>
+                                    <ContentControl Grid.Row="1" Grid.ColumnSpan="4" Content="{Binding}" ContentTemplate="{StaticResource CoresDetail}"
+                                                    Visibility="{Binding IsCores, Converter={StaticResource BoolVis}}"/>
+                                    <ContentControl Grid.Row="1" Grid.ColumnSpan="4" Content="{Binding}" ContentTemplate="{StaticResource ZonesDetail}"
+                                                    Visibility="{Binding IsZones, Converter={StaticResource BoolVis}}"/>
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -198,8 +306,11 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
+                                <Grid>
                                 <ctl:RadialGauge Height="80" Margin="2" Thickness="7" ShowTicks="False"
                                                  Value="{Binding Percent}" Maximum="{Binding GaugeMax}" ValueText="{Binding ShortValue}" Caption="{Binding Key}"
+                                                 ValueScale="{Binding ValueFactor}" CaptionScale="{Binding LabelFactor}"
+                                                 Visibility="{Binding ShowGauge, Converter={StaticResource BoolVis}}"
                                                  Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"
                                                  DimForeground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}">
                                     <ctl:RadialGauge.Stroke>
@@ -210,6 +321,34 @@
                                         </MultiBinding>
                                     </ctl:RadialGauge.Stroke>
                                 </ctl:RadialGauge>
+                                <StackPanel Visibility="{Binding IsZones, Converter={StaticResource BoolVis}}" VerticalAlignment="Center" Margin="4">
+                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ZonesHistogram}" Height="44"/>
+                                    <TextBlock Text="{Binding Value}" HorizontalAlignment="Center" FontWeight="Bold" Effect="{StaticResource TextShadow}" Margin="0,3,0,0"
+                                               FontSize="{Binding ValueFactor, Converter={StaticResource Mul}, ConverterParameter=10.5}"
+                                               Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <TextBlock Text="{Binding Key}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=9.5}"
+                                               Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </StackPanel>
+                                <StackPanel Visibility="{Binding IsCores, Converter={StaticResource BoolVis}}" VerticalAlignment="Center" Margin="4">
+                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CoresHistogram}" Height="44"/>
+                                    <TextBlock Text="{Binding Value}" HorizontalAlignment="Center" FontWeight="Bold" Effect="{StaticResource TextShadow}" Margin="0,3,0,0"
+                                               FontSize="{Binding ValueFactor, Converter={StaticResource Mul}, ConverterParameter=10.5}"
+                                               Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <TextBlock Text="{Binding Key}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=9.5}"
+                                               Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </StackPanel>
+                                <!-- la hora: reloj de agujas en lugar de medidor -->
+                                <StackPanel Visibility="{Binding IsClock, Converter={StaticResource BoolVis}}" VerticalAlignment="Center" Margin="2">
+                                    <ctl:AnalogClock Width="52" Height="52" Accent="{Binding CustomBrush}"
+                                                     HandBrush="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                     DimForeground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <TextBlock Text="{Binding Value}" HorizontalAlignment="Center" FontWeight="Bold" Effect="{StaticResource TextShadow}"
+                                               FontSize="{Binding ValueFactor, Converter={StaticResource Mul}, ConverterParameter=11}"
+                                               Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </StackPanel>
+                                </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -219,11 +358,47 @@
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <ctl:RadialGauge Height="78" Margin="2,2,2,6" Thickness="8" SweepAngle="180" ShowNeedle="True" ShowTicks="True"
-                                                 Value="{Binding Percent}" Maximum="{Binding GaugeMax}" ValueText="{Binding ShortValue}" Caption="{Binding Key}"
-                                                 Stroke="{Binding ResolvedBrush}"
-                                                 Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                 DimForeground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                <Grid>
+                                    <ctl:RadialGauge Height="78" Margin="2,2,2,6" Thickness="8" SweepAngle="180" ShowNeedle="True" ShowTicks="True"
+                                                     Value="{Binding Percent}" Maximum="{Binding GaugeMax}" ValueText="{Binding ShortValue}" Caption="{Binding Key}"
+                                                     ValueScale="{Binding ValueFactor}" CaptionScale="{Binding LabelFactor}"
+                                                     Visibility="{Binding ShowGauge, Converter={StaticResource BoolVis}}"
+                                                     Stroke="{Binding ResolvedBrush}"
+                                                     Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                     DimForeground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <StackPanel Visibility="{Binding IsZones, Converter={StaticResource BoolVis}}" VerticalAlignment="Center" Margin="4,2,4,6">
+                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ZonesHistogram}" Height="46"/>
+                                        <TextBlock HorizontalAlignment="Center" Effect="{StaticResource TextShadow}" Margin="0,3,0,0"
+                                                   FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=10}"
+                                                   Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}">
+                                            <Run Text="{Binding Key, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Value, Mode=OneWay}" FontWeight="Bold"
+                                                 Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel Visibility="{Binding IsCores, Converter={StaticResource BoolVis}}" VerticalAlignment="Center" Margin="4,2,4,6">
+                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CoresHistogram}" Height="46"/>
+                                        <TextBlock HorizontalAlignment="Center" Effect="{StaticResource TextShadow}" Margin="0,3,0,0"
+                                                   FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=10}"
+                                                   Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}">
+                                            <Run Text="{Binding Key, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Value, Mode=OneWay}" FontWeight="Bold"
+                                                 Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <Grid Visibility="{Binding IsClock, Converter={StaticResource BoolVis}}" Height="78" Margin="2,2,2,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <ctl:AnalogClock Width="56" Height="56" VerticalAlignment="Center" Accent="{Binding CustomBrush}"
+                                                         HandBrush="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                         DimForeground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding Value}" FontWeight="Bold" Effect="{StaticResource TextShadow}"
+                                                       FontSize="{Binding ValueFactor, Converter={StaticResource Mul}, ConverterParameter=16}"
+                                                       Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                            <TextBlock Text="{Binding DateText}" TextTrimming="CharacterEllipsis"
+                                                       FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=10}"
+                                                       Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -236,16 +411,24 @@
                                 <Border Margin="3" Padding="8,6" CornerRadius="8" Background="{DynamicResource CardBrush}" BorderThickness="0,0,0,3"
                                         BorderBrush="{Binding ResolvedBrush}">
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Key}" FontSize="10.5" TextTrimming="CharacterEllipsis"
+                                        <TextBlock Text="{Binding Key}" FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=10.5}" TextTrimming="CharacterEllipsis"
                                                    FontFamily="{Binding DataContext.LabelFontFamily, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                        <TextBlock Text="{Binding Value}" FontSize="{Binding DataContext.FontScale, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Mul}, ConverterParameter=17}"
+                                        <TextBlock Text="{Binding Value}" FontSize="{Binding ValueFactor, Converter={StaticResource Mul}, ConverterParameter=17}"
                                                    FontWeight="Bold" TextTrimming="CharacterEllipsis" Effect="{StaticResource TextShadow}"
                                                    Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                         <ctl:LineChart Height="18" Margin="0,3,0,0" ShowAxis="False" ShowGrid="False"
                                                        Series="{Binding Series.SingleList}" Version="{Binding Series.Version}"
                                                        MaxValue="{Binding Series.Max}" AutoScale="{Binding Series.AutoScale}" StrokeOverride="{Binding ResolvedBrush}"
                                                        Visibility="{Binding HasChart, Converter={StaticResource BoolVis}}"/>
+                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CoresHistogram}" Height="22" Margin="0,3,0,0"
+                                                        Visibility="{Binding IsCores, Converter={StaticResource BoolVis}}"/>
+                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ZonesHistogram}" Height="22" Margin="0,3,0,0"
+                                                        Visibility="{Binding IsZones, Converter={StaticResource BoolVis}}"/>
+                                        <TextBlock Text="{Binding DateText}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding IsClock, Converter={StaticResource BoolVis}}"
+                                                   FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=10}"
+                                                   Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -258,12 +441,22 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="3,0">
-                                    <TextBlock Text="{Binding ShortValue}" HorizontalAlignment="Center" FontSize="10.5" FontWeight="Bold"
+                                    <TextBlock Text="{Binding ShortValue}" HorizontalAlignment="Center" FontSize="{Binding ValueFactor, Converter={StaticResource Mul}, ConverterParameter=10.5}" FontWeight="Bold"
                                                Effect="{StaticResource TextShadow}"
                                                Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                    <ctl:LevelBar Height="90" Width="18" Margin="0,4" Value="{Binding Percent}" Maximum="{Binding GaugeMax}"
-                                                  Fill="{Binding ResolvedBrush}" Segments="0"/>
-                                    <TextBlock Text="{Binding Key}" HorizontalAlignment="Center" FontSize="9.5" TextTrimming="CharacterEllipsis"
+                                    <Grid Height="90" Margin="0,4">
+                                        <ctl:LevelBar Width="18" Value="{Binding Percent}" Maximum="{Binding GaugeMax}"
+                                                      Fill="{Binding ResolvedBrush}" Segments="0" Visibility="{Binding HasPercent, Converter={StaticResource BoolVis}}"/>
+                                        <ctl:AnalogClock Width="38" Height="38" VerticalAlignment="Center" Accent="{Binding CustomBrush}" ShowSeconds="False"
+                                                         Visibility="{Binding IsClock, Converter={StaticResource BoolVis}}"
+                                                         HandBrush="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                         DimForeground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CoresHistogram}"
+                                                        Visibility="{Binding IsCores, Converter={StaticResource BoolVis}}"/>
+                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ZonesHistogram}"
+                                                        Visibility="{Binding IsZones, Converter={StaticResource BoolVis}}"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding Key}" HorizontalAlignment="Center" FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=9.5}" TextTrimming="CharacterEllipsis"
                                                FontFamily="{Binding DataContext.LabelFontFamily, RelativeSource={RelativeSource AncestorType=Window}}"
                                                Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                 </StackPanel>
@@ -287,11 +480,14 @@
                                             <ColumnDefinition/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{Binding ResolvedBrush}"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding Key}" FontSize="10.5" TextTrimming="CharacterEllipsis"
+                                        <Ellipse Width="8" Height="8" Margin="0,0,6,0" Fill="{Binding ResolvedBrush}" Visibility="{Binding HasPercent, Converter={StaticResource BoolVis}}"/>
+                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="9" Margin="0,0,5,0" VerticalAlignment="Center"
+                                                   Visibility="{Binding HasPercent, Converter={StaticResource InvBoolVis}}"
+                                                   Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Key}" FontSize="{Binding LabelFactor, Converter={StaticResource Mul}, ConverterParameter=10.5}" TextTrimming="CharacterEllipsis"
                                                    FontFamily="{Binding DataContext.LabelFontFamily, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    Foreground="{Binding DataContext.LabelBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding ShortValue}" FontSize="10.5" FontWeight="Bold" Margin="6,0,0,0"
+                                        <TextBlock Grid.Column="2" Text="{Binding ShortValue}" FontSize="{Binding ValueFactor, Converter={StaticResource Mul}, ConverterParameter=10.5}" FontWeight="Bold" Margin="6,0,0,0"
                                                    Effect="{StaticResource TextShadow}"
                                                    Foreground="{Binding DataContext.ValueBrush, RelativeSource={RelativeSource AncestorType=Window}}"/>
                                     </Grid>

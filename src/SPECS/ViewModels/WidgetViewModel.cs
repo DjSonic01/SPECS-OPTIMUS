@@ -22,7 +22,29 @@ public sealed class WidgetRow : ObservableObject, Specs.Controls.IRingItem
     public System.Windows.Media.Brush? ResolvedBrush { get => _resolved; set => Set(ref _resolved, value); }
     public double Percent { get => _percent; set => Set(ref _percent, value); }
     public bool HasChart => Series is not null;
-    public bool HasPercent => Key is not ("Red" or "Hora");
+    /// <summary>La hora se dibuja como reloj: sin barras ni medidores de porcentaje.</summary>
+    public bool IsClock => Key == "Hora";
+    private string? _hint;
+    /// <summary>Explicación al pasar el mouse (por ejemplo, qué falta para leer la temperatura real).</summary>
+    public string? Hint { get => _hint; set => Set(ref _hint, value); }
+    private string _date = "";
+    /// <summary>Fecha corta que acompaña a la hora («mié 16/12»).</summary>
+    public string DateText { get => _date; set => Set(ref _date, value); }
+    private double _valueFactor = 1, _labelFactor = 1;
+    /// <summary>Multiplicador del tamaño del texto (fuente elegida × tamaño general × tamaño de este elemento).</summary>
+    public double ValueFactor { get => _valueFactor; set => Set(ref _valueFactor, value); }
+    public double LabelFactor { get => _labelFactor; set => Set(ref _labelFactor, value); }
+    public bool HasPercent => Key is not ("Red" or "Hora" or "Núcleos CPU" or "Zonas GPU");
+    /// <summary>Desglose de los núcleos de la CPU (uso y temperatura de cada uno).</summary>
+    public bool IsCores => Key == "Núcleos CPU";
+    /// <summary>Se dibuja un medidor (la hora y los núcleos tienen su propia vista).</summary>
+    public bool ShowGauge => !IsClock && !IsCores && !IsZones;
+    /// <summary>Temperatura por zona de la placa de video (o uso de cada motor de la GPU).</summary>
+    public bool IsZones => Key == "Zonas GPU";
+    private System.Collections.ObjectModel.ObservableCollection<GpuZoneItem>? _zones;
+    /// <summary>Zonas (o motores) de la placa principal; cambia si se elige otro modo o aparece la placa.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<GpuZoneItem>? Zones { get => _zones; set => Set(ref _zones, value); }
+    public System.Collections.ObjectModel.ObservableCollection<CoreItem>? Cores { get; init; }
     public double GaugeMax => IsTemp ? 105 : 100;
     /// <summary>Valor corto para dentro del medidor circular.</summary>
     public string ShortValue => Key switch
@@ -38,7 +60,26 @@ public sealed class WidgetOption : ObservableObject
 {
     private bool _isOn;
     private readonly Action _changed;
-    public WidgetOption(string name, string glyph, bool on, Action changed) { Name = name; Glyph = glyph; _isOn = on; _changed = changed; }
+    private readonly IWidgetConfig Cfg;
+    private readonly Action? _sizeChanged;
+    public WidgetOption(string name, string glyph, bool on, Action changed, IWidgetConfig cfg, Action? sizeChanged = null)
+    { Name = name; Glyph = glyph; _isOn = on; _changed = changed; Cfg = cfg; _sizeChanged = sizeChanged; }
+
+    /// <summary>Tamaño del texto de este elemento en el widget (50 a 250 %).</summary>
+    public double SizePercent
+    {
+        get => (Cfg.WidgetItemSizes ??= new()).TryGetValue(Name, out var v) ? Math.Clamp(v, 50, 250) : 100;
+        set
+        {
+            double v = Math.Round(Math.Clamp(value, 50, 250) / 5) * 5;
+            Cfg.WidgetItemSizes ??= new();
+            if (v == 100) Cfg.WidgetItemSizes.Remove(Name); else Cfg.WidgetItemSizes[Name] = v;
+            AppSettings.Current.Save();
+            OnPropertyChanged(); OnPropertyChanged(nameof(SizeText));
+            _sizeChanged?.Invoke();
+        }
+    }
+    public string SizeText => $"{SizePercent:0} %";
     public string Name { get; }
     public string Glyph { get; }
     public bool IsOn { get => _isOn; set { if (Set(ref _isOn, value)) _changed(); } }
@@ -47,11 +88,11 @@ public sealed class WidgetOption : ObservableObject
 
     public string ColorName
     {
-        get => AppSettings.Current.WidgetColors.TryGetValue(Name, out var c) ? c : "Automático";
+        get => Cfg.WidgetColors.TryGetValue(Name, out var c) ? c : "Automático";
         set
         {
-            if (value == "Automático") AppSettings.Current.WidgetColors.Remove(Name);
-            else AppSettings.Current.WidgetColors[Name] = value;
+            if (value == "Automático") Cfg.WidgetColors.Remove(Name);
+            else Cfg.WidgetColors[Name] = value;
             AppSettings.Current.Save();
             OnPropertyChanged();
             _changed();
@@ -71,16 +112,29 @@ public sealed class WidgetViewModel : ObservableObject
         ("CPU", ""), ("RAM", ""), ("GPU", ""), ("Disco", ""),
         ("Temp. CPU", ""), ("Temp. GPU", ""), ("Red", ""),
         ("Batería", ""), ("Puntaje", ""), ("Hora", ""),
+        ("Núcleos CPU", ""), ("Zonas GPU", ""),
     };
 
     public ObservableCollection<WidgetOption> Options { get; } = new();
     public ObservableCollection<WidgetRow> Rows { get; } = new();
 
-    public WidgetViewModel(LiveMonitorViewModel live, DashboardViewModel dash)
+    /// <summary>Configuración de este widget: la del principal (AppSettings) o la de un widget adicional.</summary>
+    public IWidgetConfig Cfg { get; }
+
+    /// <summary>Nombre para mostrar en el selector de widgets.</summary>
+    public string Title
     {
+        get => Cfg is WidgetConfig w ? w.Name : "Widget principal";
+        set { if (Cfg is WidgetConfig w && !string.IsNullOrWhiteSpace(value)) { w.Name = value.Trim(); AppSettings.Current.Save(); OnPropertyChanged(); } }
+    }
+    public bool IsExtra => Cfg is WidgetConfig;
+
+    public WidgetViewModel(LiveMonitorViewModel live, DashboardViewModel dash, IWidgetConfig? cfg = null)
+    {
+        Cfg = cfg ?? AppSettings.Current;
         _live = live;
         _dash = dash;
-        foreach (var o in ApplyOrder(DefaultOptions(), AppSettings.Current.WidgetOrder)) Options.Add(o);
+        foreach (var o in ApplyOrder(DefaultOptions(), Cfg.WidgetOrder)) Options.Add(o);
         MoveUpCommand = new RelayCommand<WidgetOption>(o => { if (o is not null) Move(o, -1); });
         MoveDownCommand = new RelayCommand<WidgetOption>(o => { if (o is not null) Move(o, +1); });
         ResetOrderCommand = new RelayCommand(ResetOrder);
@@ -108,10 +162,10 @@ public sealed class WidgetViewModel : ObservableObject
         var list = new List<WidgetOption>();
         foreach (var (n, g) in AllItems)
         {
-            list.Add(new WidgetOption(n, g, AppSettings.Current.WidgetItems.Contains(n), OnOptionsChanged));
+            list.Add(new WidgetOption(n, g, Cfg.WidgetItems.Contains(n), OnOptionsChanged, Cfg, ApplyFontFactors));
             if (n == "Disco")
                 foreach (var ds in _live.DriveSeries.OrderBy(d => d.Letter))
-                    list.Add(new WidgetOption(ds.Name, "\uEDA2", AppSettings.Current.WidgetItems.Contains(ds.Name), OnOptionsChanged));
+                    list.Add(new WidgetOption(ds.Name, "\uEDA2", Cfg.WidgetItems.Contains(ds.Name), OnOptionsChanged, Cfg, ApplyFontFactors));
         }
         return list;
     }
@@ -143,7 +197,7 @@ public sealed class WidgetViewModel : ObservableObject
         Options.Move(from, to);
         if ((IsDrive(source) || IsDrive(target)) && DiskSort != ManualDiskSort)
         {
-            AppSettings.Current.WidgetDiskSort = ManualDiskSort;   // ordenar a mano una unidad pasa al orden personalizado
+            Cfg.WidgetDiskSort = ManualDiskSort;   // ordenar a mano una unidad pasa al orden personalizado
             OnPropertyChanged(nameof(DiskSort));
         }
         SaveOrder();
@@ -160,16 +214,16 @@ public sealed class WidgetViewModel : ObservableObject
             if (cur < 0) Options.Insert(i, defaults[i]);
             else if (cur != i) Options.Move(cur, i);
         }
-        AppSettings.Current.WidgetOrder = new List<string>();
-        if (DiskSort == ManualDiskSort) { AppSettings.Current.WidgetDiskSort = DriveSort.Options[0]; OnPropertyChanged(nameof(DiskSort)); }
+        Cfg.WidgetOrder = new List<string>();
+        if (DiskSort == ManualDiskSort) { Cfg.WidgetDiskSort = DriveSort.Options[0]; OnPropertyChanged(nameof(DiskSort)); }
         AppSettings.Current.Save();
         RebuildRows();
     }
 
     private void SaveOrder()
     {
-        AppSettings.Current.WidgetOrder = Options.Select(o => o.Name).ToList();
-        AppSettings.Current.WidgetItems = Options.Where(o => o.IsOn).Select(o => o.Name).ToList();
+        Cfg.WidgetOrder = Options.Select(o => o.Name).ToList();
+        Cfg.WidgetItems = Options.Where(o => o.IsOn).Select(o => o.Name).ToList();
         AppSettings.Current.Save();
     }
 
@@ -187,10 +241,10 @@ public sealed class WidgetViewModel : ObservableObject
 
     public bool IsEnabled
     {
-        get => AppSettings.Current.WidgetEnabled;
+        get => Cfg.WidgetEnabled;
         set
         {
-            AppSettings.Current.WidgetEnabled = value;
+            Cfg.WidgetEnabled = value;
             AppSettings.Current.Save();
             OnPropertyChanged();
             OnPropertyChanged(nameof(ToggleText));
@@ -203,10 +257,10 @@ public sealed class WidgetViewModel : ObservableObject
     /// <summary>true = siempre encima de las ventanas; false = sólo sobre el escritorio (detrás de todo).</summary>
     public bool IsTopmost
     {
-        get => AppSettings.Current.WidgetMode == "encima";
+        get => Cfg.WidgetMode == "encima";
         set
         {
-            AppSettings.Current.WidgetMode = value ? "encima" : "escritorio";
+            Cfg.WidgetMode = value ? "encima" : "escritorio";
             AppSettings.Current.Save();
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsDesktopMode));
@@ -230,8 +284,8 @@ public sealed class WidgetViewModel : ObservableObject
 
     public bool IsLocked
     {
-        get => AppSettings.Current.WidgetLocked;
-        set { AppSettings.Current.WidgetLocked = value; AppSettings.Current.Save(); OnPropertyChanged(); OnPropertyChanged(nameof(LockGlyph)); OnPropertyChanged(nameof(CanResize)); }
+        get => Cfg.WidgetLocked;
+        set { Cfg.WidgetLocked = value; AppSettings.Current.Save(); OnPropertyChanged(); OnPropertyChanged(nameof(LockGlyph)); OnPropertyChanged(nameof(CanResize)); }
     }
 
     /// <summary>Con la posición bloqueada tampoco se puede cambiar el tamaño.</summary>
@@ -241,11 +295,11 @@ public sealed class WidgetViewModel : ObservableObject
 
     public double WidgetOpacity
     {
-        get => AppSettings.Current.WidgetOpacity;
-        set { AppSettings.Current.WidgetOpacity = Math.Clamp(value, 0, 1); AppSettings.Current.Save(); OnPropertyChanged(); OnPropertyChanged(nameof(OpacityText)); }
+        get => Cfg.WidgetOpacity;
+        set { Cfg.WidgetOpacity = Math.Clamp(value, 0, 1); AppSettings.Current.Save(); OnPropertyChanged(); OnPropertyChanged(nameof(OpacityText)); }
     }
 
-    public string OpacityText => $"{WidgetOpacity * 100:0} % de opacidad del fondo";
+    public string OpacityText => L.F("{0:0} % de opacidad del fondo", WidgetOpacity * 100);
 
     public static readonly (string Name, string Hex)[] ColorPalette =
     {
@@ -274,28 +328,72 @@ public sealed class WidgetViewModel : ObservableObject
     /// <summary>Fuente de los valores.</summary>
     public string FontName
     {
-        get => FontCatalog.IsKnown(AppSettings.Current.WidgetFont) ? AppSettings.Current.WidgetFont : FontCatalog.ThemeDefault;
-        set { AppSettings.Current.WidgetFont = value; AppSettings.Current.Save(); RaiseFonts(); }
+        get => FontCatalog.IsKnown(Cfg.WidgetFont) ? Cfg.WidgetFont : FontCatalog.ThemeDefault;
+        set { Cfg.WidgetFont = value; AppSettings.Current.Save(); RaiseFonts(); }
     }
 
     /// <summary>Fuente de las etiquetas (CPU, RAM…).</summary>
     public string LabelFontName
     {
-        get => FontCatalog.IsKnown(AppSettings.Current.WidgetLabelFont) ? AppSettings.Current.WidgetLabelFont : FontCatalog.ThemeDefault;
-        set { AppSettings.Current.WidgetLabelFont = value; AppSettings.Current.Save(); RaiseFonts(); }
+        get => FontCatalog.IsKnown(Cfg.WidgetLabelFont) ? Cfg.WidgetLabelFont : FontCatalog.ThemeDefault;
+        set { Cfg.WidgetLabelFont = value; AppSettings.Current.Save(); RaiseFonts(); }
     }
 
     /// <summary>Fuente del nombre de PC / usuario del encabezado.</summary>
     public string ExtraFontName
     {
-        get => FontCatalog.IsKnown(AppSettings.Current.WidgetExtraFont) ? AppSettings.Current.WidgetExtraFont : FontCatalog.ThemeDefault;
-        set { AppSettings.Current.WidgetExtraFont = value; AppSettings.Current.Save(); RaiseFonts(); }
+        get => FontCatalog.IsKnown(Cfg.WidgetExtraFont) ? Cfg.WidgetExtraFont : FontCatalog.ThemeDefault;
+        set { Cfg.WidgetExtraFont = value; AppSettings.Current.Save(); RaiseFonts(); }
     }
 
     public double ExtraFontSize
     {
-        get => Math.Clamp(AppSettings.Current.WidgetExtraSize, 8, 28);
-        set { AppSettings.Current.WidgetExtraSize = Math.Round(Math.Clamp(value, 8, 28)); AppSettings.Current.Save(); RaiseFonts(); }
+        get => Math.Clamp(Cfg.WidgetExtraSize, 8, 28);
+        set { Cfg.WidgetExtraSize = Math.Round(Math.Clamp(value, 8, 28)); AppSettings.Current.Save(); RaiseFonts(); }
+    }
+
+    /// <summary>Tamaño general del texto de los valores (50 a 250 %).</summary>
+    public double ValueSizePercent
+    {
+        get => Cfg.WidgetValueSize <= 0 ? 100 : Math.Clamp(Cfg.WidgetValueSize, 50, 250);
+        set { Cfg.WidgetValueSize = Math.Round(Math.Clamp(value, 50, 250) / 5) * 5; AppSettings.Current.Save(); OnPropertyChanged(); OnPropertyChanged(nameof(ValueSizeText)); ApplyFontFactors(); }
+    }
+    /// <summary>Tamaño general del texto de las etiquetas (50 a 250 %).</summary>
+    public double LabelSizePercent
+    {
+        get => Cfg.WidgetLabelSize <= 0 ? 100 : Math.Clamp(Cfg.WidgetLabelSize, 50, 250);
+        set { Cfg.WidgetLabelSize = Math.Round(Math.Clamp(value, 50, 250) / 5) * 5; AppSettings.Current.Save(); OnPropertyChanged(); OnPropertyChanged(nameof(LabelSizeText)); ApplyFontFactors(); }
+    }
+    public string ValueSizeText => $"{ValueSizePercent:0} %";
+    public string LabelSizeText => $"{LabelSizePercent:0} %";
+    public RelayCommand ResetSizesCommand => new(() =>
+    {
+        Cfg.WidgetItemSizes?.Clear();
+        ValueSizePercent = 100; LabelSizePercent = 100;
+        foreach (var o in Options) o.SizePercent = 100;
+    });
+
+    /// <summary>
+    /// Calcula el tamaño del texto de cada fila. Todo está medido sobre el widget al 100 %: si el widget se agranda o achica,
+    /// el texto lo acompaña en la misma proporción.
+    /// </summary>
+    private void ApplyFontFactors()
+    {
+        double vf = FontCatalog.Scale(FontName) * ValueSizePercent / 100, lf = FontCatalog.Scale(LabelFontName) * LabelSizePercent / 100;
+        var sizes = Options.ToDictionary(o => o.Name, o => o.SizePercent / 100);
+        foreach (var r in Rows)
+        {
+            double item = sizes.TryGetValue(r.Key, out var s) ? s : 1;
+            r.ValueFactor = vf * item;
+            r.LabelFactor = lf * item;
+        }
+        double cores = sizes.TryGetValue("Núcleos CPU", out var cs) ? cs : 1;
+        CoreLabelSize = 9.5 * lf * cores;
+        CoreValueSize = 9.5 * vf * cores;
+        double zones = sizes.TryGetValue("Zonas GPU", out var zs) ? zs : 1;
+        ZoneLabelSize = 9.5 * lf * zones;
+        ZoneValueSize = 9.5 * vf * zones;
+        RingVersion++;
     }
 
     public System.Windows.Media.FontFamily WidgetFontFamily => Resolve(FontName);
@@ -311,6 +409,7 @@ public sealed class WidgetViewModel : ObservableObject
                                   nameof(WidgetFontFamily), nameof(LabelFontFamily), nameof(ExtraFontFamily),
                                   nameof(FontScale), nameof(LabelFontSize), nameof(ExtraEffectiveSize) })
             OnPropertyChanged(n);
+        ApplyFontFactors();
     }
 
     // ---------- Color de texto y contraste ----------
@@ -318,8 +417,8 @@ public sealed class WidgetViewModel : ObservableObject
 
     public string TextColorName
     {
-        get => AppSettings.Current.WidgetTextColor;
-        set { AppSettings.Current.WidgetTextColor = value; AppSettings.Current.Save(); RaiseTextBrushes(); }
+        get => Cfg.WidgetTextColor;
+        set { Cfg.WidgetTextColor = value; AppSettings.Current.Save(); RaiseTextBrushes(); }
     }
 
     public static readonly string[] ContrastOptions = { "Suave", "Normal", "Alto", "Máximo" };
@@ -327,8 +426,8 @@ public sealed class WidgetViewModel : ObservableObject
 
     public string Contrast
     {
-        get => ContrastOptions.Contains(AppSettings.Current.WidgetContrast) ? AppSettings.Current.WidgetContrast : "Normal";
-        set { AppSettings.Current.WidgetContrast = value; AppSettings.Current.Save(); RaiseTextBrushes(); }
+        get => ContrastOptions.Contains(Cfg.WidgetContrast) ? Cfg.WidgetContrast : "Normal";
+        set { Cfg.WidgetContrast = value; AppSettings.Current.Save(); RaiseTextBrushes(); }
     }
 
     private System.Windows.Media.Brush ThemeBrush(string key)
@@ -357,12 +456,12 @@ public sealed class WidgetViewModel : ObservableObject
     }
 
     // ---------- Encabezado ----------
-    public bool ShowIcon { get => AppSettings.Current.WidgetShowIcon; set { AppSettings.Current.WidgetShowIcon = value; AppSettings.Current.Save(); RaiseHeader(); } }
-    public bool ShowName { get => AppSettings.Current.WidgetShowName; set { AppSettings.Current.WidgetShowName = value; AppSettings.Current.Save(); RaiseHeader(); } }
-    public bool ShowSignature { get => AppSettings.Current.WidgetShowSignature; set { AppSettings.Current.WidgetShowSignature = value; AppSettings.Current.Save(); RaiseHeader(); } }
+    public bool ShowIcon { get => Cfg.WidgetShowIcon; set { Cfg.WidgetShowIcon = value; AppSettings.Current.Save(); RaiseHeader(); } }
+    public bool ShowName { get => Cfg.WidgetShowName; set { Cfg.WidgetShowName = value; AppSettings.Current.Save(); RaiseHeader(); } }
+    public bool ShowSignature { get => Cfg.WidgetShowSignature; set { Cfg.WidgetShowSignature = value; AppSettings.Current.Save(); RaiseHeader(); } }
     public static readonly string[] ExtraOptions = { "Nada", "Nombre de la PC", "Usuario" };
     public string[] ExtraNames => ExtraOptions;
-    public string Extra { get => ExtraOptions.Contains(AppSettings.Current.WidgetExtra) ? AppSettings.Current.WidgetExtra : "Nada"; set { AppSettings.Current.WidgetExtra = value; AppSettings.Current.Save(); RaiseHeader(); } }
+    public string Extra { get => ExtraOptions.Contains(Cfg.WidgetExtra) ? Cfg.WidgetExtra : "Nada"; set { Cfg.WidgetExtra = value; AppSettings.Current.Save(); RaiseHeader(); } }
     public string ExtraText => Extra switch { "Nombre de la PC" => Environment.MachineName, "Usuario" => Environment.UserName, _ => "" };
     public bool ShowExtra => Extra != "Nada";
 
@@ -379,13 +478,45 @@ public sealed class WidgetViewModel : ObservableObject
     };
     public string[] ChartStyleNames => ChartStyles;
 
+    // ------------------------------------------------------------ núcleos de la CPU
+    public static readonly string[] CoreModeNames = { "Temperatura", "Uso" };
+    public string[] CoreModes => CoreModeNames;
+    /// <summary>Qué muestran los núcleos: temperatura (si el procesador la informa por núcleo) o uso.</summary>
+    public string CoreMode
+    {
+        get => CoreModeNames.Contains(Cfg.WidgetCoreMode) ? Cfg.WidgetCoreMode : "Temperatura";
+        set { if (!CoreModeNames.Contains(value)) return; Cfg.WidgetCoreMode = value; AppSettings.Current.Save(); OnPropertyChanged(); OnPropertyChanged(nameof(ShowCoreTemps)); Refresh(); }
+    }
+    /// <summary>true si se muestran temperaturas (los AMD Ryzen y los equipos sin driver muestran el uso).</summary>
+    public bool ShowCoreTemps => CoreMode == "Temperatura" && _live.HasPerCoreTemps;
+    /// <summary>Columnas del desglose: más núcleos, más columnas.</summary>
+    public int CoreColumns => _live.Cores.Count switch { <= 4 => 2, <= 8 => 2, <= 16 => 3, _ => 4 };
+    private double _coreLabelSize = 9.5, _coreValueSize = 9.5;
+    public double CoreLabelSize { get => _coreLabelSize; private set => Set(ref _coreLabelSize, value); }
+    public double CoreValueSize { get => _coreValueSize; private set => Set(ref _coreValueSize, value); }
+
+    // ------------------------------------------------------------ zonas de la placa de video
+    public static readonly string[] GpuModeNames = { "Temperatura", "Uso" };
+    public string[] GpuModes => GpuModeNames;
+    /// <summary>Qué muestran las zonas de la GPU: la temperatura de cada zona o el uso de cada motor.</summary>
+    public string GpuMode
+    {
+        get => GpuModeNames.Contains(Cfg.WidgetGpuMode) ? Cfg.WidgetGpuMode : "Temperatura";
+        set { if (!GpuModeNames.Contains(value)) return; Cfg.WidgetGpuMode = value; AppSettings.Current.Save(); OnPropertyChanged(); Refresh(); }
+    }
+    /// <summary>Columnas del desglose de la GPU: con pocas zonas, una sola.</summary>
+    public int ZoneColumns => (_live.PrimaryGpu is { } g ? (GpuMode == "Uso" ? g.Engines.Count : g.Zones.Count) : 0) > 3 ? 2 : 1;
+    private double _zoneLabelSize = 9.5, _zoneValueSize = 9.5;
+    public double ZoneLabelSize { get => _zoneLabelSize; private set => Set(ref _zoneLabelSize, value); }
+    public double ZoneValueSize { get => _zoneValueSize; private set => Set(ref _zoneValueSize, value); }
+
     public string ChartStyle
     {
-        get => ChartStyles.Contains(AppSettings.Current.WidgetStyle) ? AppSettings.Current.WidgetStyle : "Línea";
+        get => ChartStyles.Contains(Cfg.WidgetStyle) ? Cfg.WidgetStyle : "Línea";
         set
         {
             if (!ChartStyles.Contains(value)) return;
-            AppSettings.Current.WidgetStyle = value;
+            Cfg.WidgetStyle = value;
             AppSettings.Current.Save();
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsGaugeStyle));
@@ -398,11 +529,11 @@ public sealed class WidgetViewModel : ObservableObject
 
     public string DiskSort
     {
-        get => DiskSortOptions.Contains(AppSettings.Current.WidgetDiskSort) ? AppSettings.Current.WidgetDiskSort : DriveSort.Options[0];
+        get => DiskSortOptions.Contains(Cfg.WidgetDiskSort) ? Cfg.WidgetDiskSort : DriveSort.Options[0];
         set
         {
             if (!DiskSortOptions.Contains(value)) return;
-            AppSettings.Current.WidgetDiskSort = value;
+            Cfg.WidgetDiskSort = value;
             AppSettings.Current.Save();
             OnPropertyChanged();
             RebuildRows();
@@ -425,11 +556,11 @@ public sealed class WidgetViewModel : ObservableObject
     /// <summary>Escala del widget (0,5 a 3). Todo el contenido crece/achica manteniendo proporciones.</summary>
     public double Scale
     {
-        get => Math.Clamp(AppSettings.Current.WidgetScale, 0.5, 3);
+        get => Math.Clamp(Cfg.WidgetScale, 0.5, 3);
         set
         {
             if (IsLocked) { OnPropertyChanged(); return; }
-            AppSettings.Current.WidgetScale = Math.Round(Math.Clamp(value, 0.5, 3), 2);
+            Cfg.WidgetScale = Math.Round(Math.Clamp(value, 0.5, 3), 2);
             AppSettings.Current.Save();
             OnPropertyChanged();
             OnPropertyChanged(nameof(ScaleText));
@@ -445,10 +576,10 @@ public sealed class WidgetViewModel : ObservableObject
 
     public double CornerValue
     {
-        get => AppSettings.Current.WidgetCorner;
+        get => Cfg.WidgetCorner;
         set
         {
-            AppSettings.Current.WidgetCorner = Math.Clamp(value, 0, 40);
+            Cfg.WidgetCorner = Math.Clamp(value, 0, 40);
             AppSettings.Current.Save();
             OnPropertyChanged();
             OnPropertyChanged(nameof(Corner));
@@ -472,7 +603,7 @@ public sealed class WidgetViewModel : ObservableObject
     {
         if (IsEnabled && _window is null)
         {
-            _window = new Views.DesktopWidget { DataContext = this };
+            _window = new Views.DesktopWidget(Cfg) { DataContext = this };
             _window.Closed += (_, _) =>
             {
                 _window = null;
@@ -506,10 +637,20 @@ public sealed class WidgetViewModel : ObservableObject
         }
     }
 
+    /// <summary>Desconecta el widget (al quitar un widget adicional).</summary>
+    public void Detach()
+    {
+        _watchdog?.Stop();
+        _watchdog = null;
+        _live.PropertyChanged -= OnLiveChanged;
+        _live.Unsubscribe(this);
+        Services.ThemeService.ThemeChanged -= RaiseTextBrushes;
+    }
+
     public void SavePosition(double left, double top)
     {
-        AppSettings.Current.WidgetLeft = left;
-        AppSettings.Current.WidgetTop = top;
+        Cfg.WidgetLeft = left;
+        Cfg.WidgetTop = top;
         AppSettings.Current.Save();
     }
 
@@ -528,6 +669,7 @@ public sealed class WidgetViewModel : ObservableObject
         {
             // Orden personalizado: cada fila (unidades incluidas) va exactamente donde el usuario la puso.
             foreach (var o in on) Rows.Add(MakeRow(o));
+            ApplyFontFactors();
             Refresh();
             return;
         }
@@ -548,6 +690,7 @@ public sealed class WidgetViewModel : ObservableObject
             }
             Rows.Add(MakeRow(o));
         }
+        ApplyFontFactors();
         Refresh();
     }
 
@@ -557,6 +700,7 @@ public sealed class WidgetViewModel : ObservableObject
         Glyph = o.Glyph,
         IsTemp = o.Name.StartsWith("Temp"),
         CustomBrush = BrushFor(o.ColorName),
+        Cores = o.Name == "Núcleos CPU" ? _live.Cores : null,
         Series = o.Name switch
         {
             "CPU" => _live.Cpu, "RAM" => _live.Ram, "GPU" => _live.Gpu, "Disco" => _live.Disk,
@@ -569,6 +713,8 @@ public sealed class WidgetViewModel : ObservableObject
     private void OnLiveChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(LiveMonitorViewModel.Version)) Refresh();
+        else if (e.PropertyName == nameof(LiveMonitorViewModel.HasPerCoreTemps)) OnPropertyChanged(nameof(ShowCoreTemps));
+        else if (e.PropertyName == nameof(LiveMonitorViewModel.HasCores)) OnPropertyChanged(nameof(CoreColumns));
     }
 
     private static readonly Core.RowBrushConverter BrushLogic = new();
@@ -585,12 +731,40 @@ public sealed class WidgetViewModel : ObservableObject
                 case "RAM": r.Value = $"{_live.Ram.CurrentValue:0} %"; r.Percent = _live.Ram.CurrentValue; break;
                 case "GPU": r.Value = _live.HasGpu ? _live.Gpu.Current : "n/d"; r.Percent = _live.Gpu.CurrentValue; break;
                 case "Disco": r.Value = _live.Disk.Current; r.Percent = _live.Disk.CurrentValue; break;
-                case "Temp. CPU": r.Value = _live.CpuTemp; r.Percent = _live.CpuTempValue; break;
+                case "Núcleos CPU":
+                    if (_live.Cores.Count == 0) { r.Value = "n/d"; r.Hint = L.T("El desglose por núcleo se lee con el motor de sensores (LibreHardwareMonitor)."); }
+                    else if (ShowCoreTemps) { r.Value = L.F("máx. {0:0} °C", _live.Cores.Where(c => c.HasTemp).Select(c => c.Temp).DefaultIfEmpty(0).Max()); r.Hint = null; }
+                    else { r.Value = L.F("uso {0:0} %", _live.Cores.Average(c => c.Load)); r.Hint = _live.HasPerCoreTemps ? null : (_live.CpuTempHint.Length > 0 ? _live.CpuTempHint : null); }
+                    r.Percent = 0; break;
+                case "Zonas GPU":
+                {
+                    var g = _live.PrimaryGpu;
+                    bool usage = GpuMode == "Uso";
+                    r.Zones = g is null ? null : usage ? g.Engines : g.Zones;
+                    if (g is null) { r.Value = "n/d"; r.Hint = L.T("No se encontró ninguna placa de video con sensores."); }
+                    else if (usage)
+                    {
+                        r.Value = g.Engines.Count == 0 ? "n/d" : L.F("uso {0:0} %", g.Engines.FirstOrDefault(e => e.Key == "Uso total")?.Value ?? g.Engines.Max(e => e.Value));
+                        r.Hint = g.Name;
+                    }
+                    else
+                    {
+                        r.Value = g.Zones.Count == 0 ? "n/d" : L.F("máx. {0:0} °C", g.Zones.Max(z => z.Value));
+                        r.Hint = g.Name + "\n" + g.Note;
+                    }
+                    r.Percent = 0;
+                    OnPropertyChanged(nameof(ZoneColumns));
+                    break;
+                }
+                case "Temp. CPU": r.Value = _live.CpuTemp; r.Percent = _live.CpuTempValue; r.Hint = _live.CpuTempHint.Length > 0 ? _live.CpuTempHint : null; break;
                 case "Temp. GPU": r.Value = _live.GpuTemp; r.Percent = _live.GpuTempValue; break;
                 case "Red": r.Value = $"↓ {_live.NetDown.CurrentValue:0.0}  ↑ {_live.NetUp.CurrentValue:0.0} Mbps"; r.Percent = 0; break;
                 case "Batería": r.Value = _live.Battery; r.Percent = _live.BatteryValue; break;
                 case "Puntaje": r.Value = _dash.HasScore ? $"{_dash.Score:0} / 100" : "…"; r.Percent = _dash.Score; break;
-                case "Hora": r.Value = DateTime.Now.ToString("HH:mm"); r.Percent = 0; break;
+                case "Hora":
+                    r.Value = DateTime.Now.ToString("HH:mm");
+                    r.DateText = DateTime.Now.ToString("ddd dd/MM", L.Culture).TrimEnd('.');
+                    r.Percent = 0; break;
                 case var k when k.StartsWith("Disco ") && r.Series is { } ds:
                     r.Value = ds.Current; r.Percent = ds.CurrentValue; break;
             }

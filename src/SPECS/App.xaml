@@ -31,6 +31,9 @@
             <core:CornerToAlignmentConverter x:Key="CornerAlign"/>
             <core:ChartRowVisibilityConverter x:Key="ChartRowVis"/>
             <core:ProgressRowVisibilityConverter x:Key="ProgressRowVis"/>
+            <core:LedRowVisibilityConverter x:Key="LedRowVis"/>
+            <core:AllTrueVisibilityConverter x:Key="AllTrueVis"/>
+            <core:TranslateConverter x:Key="Tr"/>
 
             <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SectionViewModel}"><views:SectionView/></DataTemplate>
@@ -44,6 +47,11 @@
             <DataTemplate DataType="{x:Type vm:WidgetViewModel}"><views:WidgetSettingsView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:OptimizationViewModel}"><views:OptimizationView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:FpsViewModel}"><views:FpsView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:WidgetsViewModel}"><views:WidgetsView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DriversViewModel}"><views:DriversView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:WindowsHubViewModel}"><views:WindowsHubView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SpeedTestViewModel}"><views:SpeedTestView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:NetworkHubViewModel}"><views:NetworkHubView/></DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

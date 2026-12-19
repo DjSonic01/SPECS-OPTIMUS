@@ -21,7 +21,7 @@ public static class ThemeService
 {
     public static readonly ThemePalette[] Themes =
     {
-        new("Medianoche", "Oscuro azulado, el diseño clásico de SPECS", false,
+        new("Medianoche", "Oscuro azulado, el diseño clásico de SPECS OPTIMUS", false,
             "#0F1115", "#141821", "#1A1F2A", "#242C3B", "#E6EAF0", "#8A93A0",
             "#34D399", "#60A5FA", "#FBBF24", "#F87171", "#3A4356"),
         new("Grafito", "Gris neutro, sobrio y sin tintes", false,
@@ -48,6 +48,22 @@ public static class ThemeService
             "#0B0620", "#E0120A2E", "#C21A0F3D", "#6A3FD0", "#F3EAFF", "#B49CE0",
             "#4CF2C8", "#4FC3FF", "#FFD166", "#FF4FA3", "#6A3FD0", "#1A0B3A", 16,
             "Segoe UI", "Audiowide", "eq", true, "#C04CFF"),
+        new("DJ Neón Negro", "Negro puro con vúmetro de barras LED animadas en verde, amarillo y rojo", false,
+            "#000000", "#EB050505", "#D90B0B0B", "#2A2A2A", "#F2F2F2", "#9A9A9A",
+            "#2BFF5A", "#3FC3FF", "#FFE11A", "#FF2B2B", "#3A3A3A", "#050505", 12,
+            "Segoe UI", "Audiowide", "eqled", true, "#2BFF5A"),
+        new("DJ Neón Láser", "Show de láseres verdes, celestes y fucsias que barren la pista al ritmo del bombo, con humo y ecualizador", false,
+            "#05010F", "#E0080418", "#C20E0726", "#2F7A55", "#EFFFF6", "#8FB8A4",
+            "#39FF8C", "#3CD6FF", "#FFD23C", "#FF3C6E", "#2F7A55", "#14052E", 14,
+            "Segoe UI", "Audiowide", "djlaser", true, "#39FF8C"),
+        new("DJ Neón Vinilo", "Dos bandejas con discos de vinilo que giran, aros de luz que laten y el mezclador con vúmetros", false,
+            "#0E0618", "#E0140A22", "#C21C0F30", "#7A4B2A", "#FFF4E6", "#C9A98A",
+            "#4CF2C8", "#4FC3FF", "#FFC24C", "#FF5C7A", "#7A4B2A", "#07030D", 16,
+            "Segoe UI", "Audiowide", "djvinyl", true, "#FFB547"),
+        new("DJ Neón Pulso", "Visualizador circular: barras de espectro alrededor de un aro que late, chispas y onda de sonido", false,
+            "#06020F", "#E00A0618", "#C2120C26", "#4B2E8C", "#F4F0FF", "#A79BD6",
+            "#4CFFB0", "#4CC3FF", "#FFD34C", "#FF4C8A", "#4B2E8C", "#020106", 18,
+            "Segoe UI", "Audiowide", "djpulse", true, "#FF4CD2"),
         new("Arcade 16 bits", "Consola retro: letras pixeladas, esquinas rectas y cuadrícula", false,
             "#0A0F3C", "#E6111A5C", "#D9182473", "#3F5BFF", "#FFFFFF", "#9FB0FF",
             "#36E05A", "#36C7FF", "#FFD400", "#FF3B3B", "#3F5BFF", "#1B0B4D", 0,
@@ -80,6 +96,34 @@ public static class ThemeService
             "#0A0620", "#E8120C2C", "#D9180F38", "#4B2E8C", "#F4F0FF", "#A79BD6",
             "#4CFF7A", "#4CC3FF", "#FFD34C", "#FF4C6A", "#4B2E8C", "#1A0E3A", 0,
             "Consolas", "Silkscreen", "pixelcity", true, "#FF4CA0"),
+        new("Escritorio Clásico 98", "Al estilo de Windows 98: grises con relieve, barra de título azul marino y protector de pantalla animado sobre el escritorio verde azulado", true,
+            "#008080", "#C0C0C0", "#C0C0C0", "#808080", "#000000", "#404040",
+            "#008000", "#0000A8", "#A06000", "#C00000", "#A0A0A0", null, 0,
+            "Microsoft Sans Serif, Tahoma", "Tahoma, Microsoft Sans Serif", "w98", true, "#000080"),
+        new("Escritorio Clásico XP", "Inspirado en Windows XP: barra de título azul, ventanas claras y un escritorio de colinas verdes con nubes que se mueven", true,
+            "#5A8FD8", "#D6DFF7", "#F2ECE9D8", "#7F9DB9", "#000000", "#4D4D4D",
+            "#2E8B24", "#1F5FBF", "#C07A00", "#C42B1C", "#B4C8F0", null, 6,
+            "Tahoma", "Trebuchet MS", "xp", true, "#316AC5"),
+        new("Frutiger Aero Acuático", "Estilo Frutiger Aero: vidrio brillante, agua, rayos de sol y burbujas que suben", true,
+            "#7FD3F2", "#9EFFFFFF", "#B8FFFFFF", "#664FA8D8", "#0B2E4F", "#3D6584",
+            "#16A34A", "#0284C7", "#D97706", "#DC2626", "#7FBFE3", null, 16,
+            "Segoe UI", "Segoe UI", "aerowater", true, "#0A9BD8"),
+        new("Frutiger Aero Naturaleza", "Estilo Frutiger Aero: colinas verdes brillantes, sol con rayos que giran y luces que flotan", true,
+            "#9FE07A", "#A6FFFFFF", "#BFFFFFFF", "#6684C26A", "#123B1A", "#3F6B47",
+            "#15803D", "#0EA5E9", "#CA8A04", "#DC2626", "#8CCB78", null, 16,
+            "Segoe UI", "Segoe UI", "aeronature", true, "#22A845"),
+        new("Frutiger Aero Aurora", "Estilo Frutiger Aero nocturno: aurora que ondula, estrellas que titilan y burbujas de vidrio", false,
+            "#04203A", "#B3082440", "#99103456", "#554FD1FF", "#EAFBFF", "#9CC8DA",
+            "#4ADE80", "#38BDF8", "#FACC15", "#F87171", "#3B82A6", "#0A4A5E", 16,
+            "Segoe UI", "Segoe UI", "aeroaurora", true, "#3EE6C1"),
+        new("Ciudad Abisal", "Ciudad submarina con cúpulas de vidrio y túneles, rayos de luz, un submarino de exploración, cardúmenes y burbujas", false,
+            "#03141E", "#D9051C29", "#C20A2636", "#1F5A6E", "#E6FAFF", "#86B6C6",
+            "#3CF0C0", "#3CC8FF", "#FFC857", "#FF6B6B", "#1F5A6E", "#010B12", 12,
+            "Segoe UI", "Exo 2", "abyss", true, "#3CD8FF"),
+        new("Fosa Bioluminiscente", "Lo más profundo del mar: medusas que brillan y laten, plancton que titila, algas y una manta raya", false,
+            "#01060C", "#E0030A14", "#C2071220", "#2A3F7A", "#EAF6FF", "#8FA8C8",
+            "#5CFFC8", "#5CC8FF", "#FFD86B", "#FF6B9A", "#2A3F7A", "#000306", 16,
+            "Segoe UI", "Oxanium", "biolum", true, "#4CE8FF"),
         new("Terminal hacker", "Negro y verde fósforo con efecto de monitor CRT", false,
             "#000000", "#F0000000", "#E6020D04", "#0F5F25", "#33FF66", "#1FA845",
             "#33FF66", "#7CFFB0", "#E8FF33", "#FF4D4D", "#0F7F30", null, 2,
@@ -107,6 +151,26 @@ public static class ThemeService
     };
 
     public static ThemePalette CurrentTheme { get; private set; } = Themes[0];
+
+    // ---------- Tema personalizado (editor de apariencia) ----------
+    public const string CustomName = "Personalizado";
+    public static ThemePalette CustomPalette { get; private set; } = BuildCustom();
+
+    public static void RebuildCustom() => CustomPalette = BuildCustom();
+
+    private static ThemePalette BuildCustom()
+    {
+        var s = Core.AppSettings.Current;
+        string Hex(string v, string fb) { try { ColorConverter.ConvertFromString(v); return v; } catch { return fb; } }
+        string bg = Hex(s.CustomBg, "#101418");
+        var c = C(bg);
+        bool light = 0.299 * c.R + 0.587 * c.G + 0.114 * c.B > 150;
+        bool img = !string.IsNullOrWhiteSpace(s.CustomImage) && System.IO.File.Exists(s.CustomImage);
+        return new ThemePalette(CustomName, "Tus propios colores, esquinas e imagen de fondo", light,
+            bg, Hex(s.CustomPanel, "#161B22"), Hex(s.CustomCard, "#1C232D"), Hex(s.CustomLine, "#2A3442"), Hex(s.CustomText, "#E8EDF3"), Hex(s.CustomTextDim, "#8D97A5"),
+            light ? "#059669" : "#34D399", light ? "#2563EB" : "#60A5FA", light ? "#B45309" : "#FBBF24", light ? "#DC2626" : "#F87171",
+            Hex(s.CustomLine, "#2A3442"), null, Math.Clamp(s.CustomCorner, 0, 24), "Segoe UI", "Segoe UI", img ? "image" : "", false, Hex(s.CustomAccent, "#22C3E6"));
+    }
     public static AccentOption CurrentAccent { get; private set; } = Accents[0];
 
     public static event Action? ThemeChanged;
@@ -122,10 +186,11 @@ public static class ThemeService
 
     public static void Apply(string themeName, string accentName)
     {
-        var t = Themes.FirstOrDefault(x => x.Name == themeName) ?? Themes[0];
+        var t = themeName == CustomName ? CustomPalette : Themes.FirstOrDefault(x => x.Name == themeName) ?? Themes[0];
         var a = Accents.FirstOrDefault(x => x.Name == accentName) ?? Accents[0];
-        // Los skins traen su propio color de acento (salvo que el usuario elija otro distinto del predeterminado).
-        if (t.FixedAccent is { } fa && accentName == Accents[0].Name) a = new AccentOption(t.Name, fa, Darken(fa), Lighten(fa));
+        // Los skins traen su propio color de acento (salvo que el usuario elija otro distinto del predeterminado);
+        // el tema personalizado usa siempre el acento elegido en el editor.
+        if (t.FixedAccent is { } fa && (accentName == Accents[0].Name || t.Name == CustomName)) a = new AccentOption(t.Name, fa, Darken(fa), Lighten(fa));
         CurrentTheme = t;
         CurrentAccent = a;
 
@@ -186,6 +251,18 @@ public static class ThemeService
         res["AccentDimBrush"] = B(t.IsLight ? a.DimLight : a.DimDark);
         res["OnAccentBrush"] = B("#FFFFFF");
 
+        // Relieve clásico (tarjetas y botones), esquinas y barra de título
+        bool w98 = t.Decoration == "w98", xp = t.Decoration == "xp", aero = t.Decoration?.StartsWith("aero") == true;
+        res["CardBorderBrush"] = w98 ? Bevel() : xp ? B("#7F9DB9") : aero ? B(t.IsLight ? "#CCFFFFFF" : "#664FD1FF") : (Brush)res["LineBrush"];
+        res["CardBorderThickness"] = new Thickness(w98 ? 2 : 1);
+        res["ButtonCorner"] = new CornerRadius(w98 ? 0 : xp ? 3 : aero ? 12 : 8);
+        res["TitleBarBrush"] = w98 ? Frozen(new LinearGradientBrush(C("#000080"), C("#1084D0"), 0))
+                             : xp ? LunaTitle()
+                             : aero ? Frozen(new LinearGradientBrush(C(t.IsLight ? "#F2FFFFFF" : "#CC0E3A5C"), C(t.IsLight ? "#80D8F3FF" : "#990A2338"), 90))
+                             : (Brush)res["PanelBrush"];
+        res["TitleTextBrush"] = w98 || xp ? B("#FFFFFF") : B(t.Text);
+        res["TitleAccentBrush"] = w98 || xp ? B("#FFFFFF") : B(a.Main);
+
         // Paleta de series para gráficos: acento + colores complementarios del tema.
         res["Chart1Brush"] = B(a.Main);
         res["Chart2Brush"] = B(t.Excellent);
@@ -194,6 +271,34 @@ public static class ThemeService
         res["Chart5Brush"] = B(t.Good);
 
         ThemeChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Borde en relieve de una sola pieza: con el degradado en diagonal cortado al 50 %, los lados de arriba y la
+    /// izquierda quedan claros y los de abajo y la derecha oscuros (como los botones y ventanas de 1998).
+    /// </summary>
+    /// <summary>Barra de título azul con brillo arriba, al estilo «Luna» de Windows XP.</summary>
+    private static Brush LunaTitle()
+    {
+        var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+        g.GradientStops.Add(new GradientStop(C("#3D95FF"), 0));
+        g.GradientStops.Add(new GradientStop(C("#0A5FE0"), 0.12));
+        g.GradientStops.Add(new GradientStop(C("#0054E3"), 0.5));
+        g.GradientStops.Add(new GradientStop(C("#0046C8"), 0.9));
+        g.GradientStops.Add(new GradientStop(C("#003EB5"), 1));
+        g.Freeze();
+        return g;
+    }
+
+    private static Brush Bevel()
+    {
+        var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+        g.GradientStops.Add(new GradientStop(C("#FFFFFF"), 0));
+        g.GradientStops.Add(new GradientStop(C("#FFFFFF"), 0.5));
+        g.GradientStops.Add(new GradientStop(C("#404040"), 0.5));
+        g.GradientStops.Add(new GradientStop(C("#404040"), 1));
+        g.Freeze();
+        return g;
     }
 
     private static System.Windows.Media.Animation.AnimationClock? _rgbClock;

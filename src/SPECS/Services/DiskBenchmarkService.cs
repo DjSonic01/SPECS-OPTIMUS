@@ -131,7 +131,7 @@ public static class DiskBenchmarkService
         catch (Exception ex)
         {
             Log.Error("Disk benchmark failed", ex);
-            progress?.Report($"La prueba falló: {ex.Message}");
+            progress?.Report(L.F("La prueba falló: {0}", ex.Message));
         }
         finally
         {

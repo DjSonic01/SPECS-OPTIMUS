@@ -1,0 +1,53 @@
+SPECS OPTIMUS — Diagnóstico e Otimização do Sistema (versão 3.0)
+
+O SPECS OPTIMUS é uma edição redesenhada, disponível em espanhol, inglês e
+português, com gráficos, aparências, widget, contador de FPS, otimização do
+sistema e instalador, baseada no projeto de código aberto SPECS — System Insight
+(https://github.com/unupunct/SPECS).
+
+Créditos: edição assinada por Dj Sonic. Contribuições desta edição:
+instalador próprio e nome SPECS OPTIMUS; tradução para inglês e português;
+interface com gráficos, temas, skins animadas e editor de temas; widgets de
+área de trabalho; monitor ao vivo com temperatura real e detalhe por núcleo;
+temperatura por zona da placa de vídeo (NVIDIA, AMD e Intel); teste de
+velocidade da internet (Cloudflare);
+contador de FPS e histórico de partidas; otimização e limpeza; gerenciador de
+inicialização automática; desinstalador com busca de restos; atualização de
+drivers; testes de desempenho, alertas, pontuação do sistema e relatórios
+(detalhe completo em Sobre -> Créditos e licenças).
+
+É distribuído sob a mesma licença MIT do projeto original, cujo texto completo
+é reproduzido a seguir (deve ser mantido em todas as cópias; o texto legal
+válido é o original em inglês):
+
+------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2026 unupunct
+Modificaciones (c) 2026 Dj Sonic
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+------------------------------------------------------------------------
+
+Componentes de terceiros: LibreHardwareMonitorLib (MPL-2.0).
+
+Fontes incluídas (SIL Open Font License 1.1): Press Start 2P, VT323, Orbitron,
+Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium,
+Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots
+e Chakra Petch (cada uma © de seus autores, distribuídas via Fontsource).

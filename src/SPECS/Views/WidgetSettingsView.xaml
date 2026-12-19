@@ -3,8 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,12,16" MaxWidth="980" HorizontalAlignment="Left">
-            <TextBlock Text="Widget" Style="{StaticResource PageTitle}"/>
-            <TextBlock Text="Qué muestra el widget de escritorio y cómo se ve. Los cambios se aplican al instante." Style="{StaticResource Dim}" Margin="0,2,0,16"/>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" FontSize="18" Margin="0,4,0,0"/>
+            <TextBlock Text="Qué muestra este widget y cómo se ve. Los cambios se aplican al instante." Style="{StaticResource Dim}" Margin="0,2,0,14"/>
             <TextBlock Text="CONTENIDO Y ASPECTO" Style="{StaticResource SectionLabel}"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -109,6 +109,45 @@
                         </ComboBox>
                     </Grid>
                     <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Tamaño del texto" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Agrandá o achicá las letras sin cambiar el tamaño del widget. Todo se mide sobre el widget al 100 %: si después lo agrandás o lo achicás, el texto lo acompaña en la misma proporción." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,180,8"/>
+                        </StackPanel>
+                        <Button HorizontalAlignment="Right" VerticalAlignment="Top" Content="Restablecer tamaños" Command="{Binding ResetSizesCommand}"/>
+                    </Grid>
+                    <Grid Margin="0,2">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="260"/><ColumnDefinition Width="60"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Valores (números y porcentajes)" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <Slider Grid.Column="1" Minimum="50" Maximum="250" SmallChange="5" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="5"
+                                Value="{Binding ValueSizePercent}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding ValueSizeText}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </Grid>
+                    <Grid Margin="0,2,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="260"/><ColumnDefinition Width="60"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Etiquetas (CPU, RAM, Hora…)" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <Slider Grid.Column="1" Minimum="50" Maximum="250" SmallChange="5" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="5"
+                                Value="{Binding LabelSizePercent}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding LabelSizeText}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </Grid>
+                    <TextBlock Text="Cada elemento por separado" Foreground="{DynamicResource TextDimBrush}" Margin="0,0,0,4"/>
+                    <ItemsControl ItemsSource="{Binding ShownOptions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,1">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="192"/><ColumnDefinition Width="260"/><ColumnDefinition Width="60"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <Slider Grid.Column="2" Minimum="50" Maximum="250" SmallChange="5" LargeChange="10" IsSnapToTickEnabled="True" TickFrequency="5"
+                                            Value="{Binding SizePercent}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding SizeText}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="Encendé elementos en «Qué mostrar» para ajustar su tamaño." Style="{StaticResource Dim}"
+                               Visibility="{Binding ShownOptions.Count, Converter={StaticResource ZeroVis}}"/>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
                     <Grid Margin="0,4">
                         <StackPanel>
                             <TextBlock Text="Color del texto" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
@@ -138,8 +177,7 @@
                     <TextBlock Text="Encabezado" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                     <WrapPanel>
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowIcon}" Margin="0,0,24,8"><TextBlock Text="Ícono"/></CheckBox>
-                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowName}" Margin="0,0,24,8"><TextBlock Text="Nombre «SPECS»"/></CheckBox>
-                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowSignature}" Margin="0,0,24,8"><TextBlock Text="«Dj Sonic»"/></CheckBox>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowName}" Margin="0,0,24,8"><TextBlock Text="Nombre «SPECS OPTIMUS»"/></CheckBox>
                     </WrapPanel>
                     <Grid Margin="0,4">
                         <StackPanel>
@@ -182,6 +220,24 @@
                             <TextBlock Text="Cómo se ordenan las filas «Disco C:», «Disco D:»… dentro del widget" Style="{StaticResource Dim}"/>
                         </StackPanel>
                         <ComboBox Width="230" HorizontalAlignment="Right" ItemsSource="{Binding DiskSortOptions}" SelectedItem="{Binding DiskSort}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel Margin="0,0,250,0">
+                            <TextBlock Text="Núcleos de la CPU" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Encendé «Núcleos CPU» en «Qué mostrar» para ver cada núcleo desglosado. Muestran la temperatura de cada uno (Intel, con el driver PawnIO y como administrador) o su uso; los AMD Ryzen y los equipos sin el driver muestran el uso."
+                                       Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ComboBox Width="230" HorizontalAlignment="Right" VerticalAlignment="Top" ItemsSource="{Binding CoreModes}" SelectedItem="{Binding CoreMode}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid Margin="0,4">
+                        <StackPanel Margin="0,0,250,0">
+                            <TextBlock Text="Zonas de la placa de video" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Encendé «Zonas GPU» en «Qué mostrar» para ver la temperatura de cada zona de la placa (chip, punto caliente, memoria y reguladores, según el modelo) o el uso de cada motor de la GPU. En los gráficos integrados se muestra sólo la temperatura general."
+                                       Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ComboBox Width="230" HorizontalAlignment="Right" VerticalAlignment="Top" ItemsSource="{Binding GpuModes}" SelectedItem="{Binding GpuMode}"/>
                     </Grid>
                     <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
                     <Grid Margin="0,4">

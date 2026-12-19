@@ -1,0 +1,94 @@
+<UserControl x:Class="Specs.Views.ConfigExtrasView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <!-- ============ ALERTAS ============ -->
+        <TextBlock Text="ALERTAS" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <Grid>
+                    <StackPanel Margin="0,0,80,0">
+                        <TextBlock Text="Avisarme si algo anda mal" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock Text="Notificaciones de Windows junto al reloj (cada alerta se repite como mucho cada 15 minutos). Las temperaturas necesitan los sensores, que dan más datos con SPECS OPTIMUS abierto como administrador." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AlertsEnabled}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+                <StackPanel Margin="0,8,0,0" IsEnabled="{Binding AlertsEnabled}">
+                    <Grid Margin="0,6">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AlertCpu}"><TextBlock Text="Temperatura del procesador mayor a" FontWeight="SemiBold"/></CheckBox>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Slider Width="200" Minimum="60" Maximum="105" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding AlertCpuLimit}" VerticalAlignment="Center"/>
+                            <TextBlock Width="50" TextAlignment="Right" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"><Run Text="{Binding AlertCpuLimit, Mode=OneWay}"/><Run Text=" °C"/></TextBlock>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,6">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AlertGpu}"><TextBlock Text="Temperatura de la placa de video mayor a" FontWeight="SemiBold"/></CheckBox>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Slider Width="200" Minimum="60" Maximum="105" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding AlertGpuLimit}" VerticalAlignment="Center"/>
+                            <TextBlock Width="50" TextAlignment="Right" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"><Run Text="{Binding AlertGpuLimit, Mode=OneWay}"/><Run Text=" °C"/></TextBlock>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,6">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AlertSpace}"><TextBlock Text="Espacio libre en un disco menor a" FontWeight="SemiBold"/></CheckBox>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Slider Width="200" Minimum="2" Maximum="30" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding AlertSpacePercent}" VerticalAlignment="Center"/>
+                            <TextBlock Width="50" TextAlignment="Right" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"><Run Text="{Binding AlertSpacePercent, Mode=OneWay}"/><Run Text=" %"/></TextBlock>
+                        </StackPanel>
+                    </Grid>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AlertDisk}" Margin="0,6">
+                        <StackPanel><TextBlock Text="Un disco pierde salud (SMART)" FontWeight="SemiBold"/><TextBlock Text="Se revisa cada 6 horas; avisa si la salud baja 5 puntos o más, o si está por debajo del 50 %." Style="{StaticResource Dim}"/></StackPanel>
+                    </CheckBox>
+                    <Button Content="Probar una notificación" Command="{Binding TestAlertCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ ATAJOS ============ -->
+        <TextBlock Text="ATAJOS DE TECLADO" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Funcionan en cualquier momento, incluso dentro de un juego. Hacé clic en el recuadro y apretá la combinación (por ejemplo Ctrl + Shift + una letra). Retroceso o Supr lo dejan sin atajo." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <ItemsControl ItemsSource="{Binding Hotkeys}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,4">
+                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <TextBox Width="190" IsReadOnly="True" Text="{Binding Display, Mode=OneWay}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                             Cursor="Hand" IsReadOnlyCaretVisible="False" ToolTip="Hacé clic y apretá la combinación"
+                                             PreviewKeyDown="Hotkey_PreviewKeyDown" GotKeyboardFocus="Hotkey_GotFocus" LostKeyboardFocus="Hotkey_LostFocus"/>
+                                    <Button Style="{StaticResource WidgetIconButton}" Content="&#xE711;" FontSize="11" Margin="6,0,0,0" ToolTip="Sin atajo" Command="{Binding ClearCommand}"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding HotkeyMessage}" Foreground="{DynamicResource SevWarningBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Visibility="{Binding HotkeyMessage, Converter={StaticResource NullVis}}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ============ ACTUALIZACIONES ============ -->
+        <TextBlock Text="ACTUALIZACIONES" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="{Binding CurrentVersion}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                <TextBlock Text="SPECS OPTIMUS avisa cuando hay una versión nueva publicada en GitHub («Releases»). Escribí el repositorio donde se publican las versiones; sin repositorio no se conecta a internet." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="github.com/" VerticalAlignment="Center" Style="{StaticResource Dim}"/>
+                        <TextBox Width="240" Text="{Binding UpdateRepo, UpdateSourceTrigger=LostFocus}" VerticalContentAlignment="Center" ToolTip="usuario/repositorio"/>
+                        <Button Content="Buscar ahora" Command="{Binding CheckUpdateCommand}" Margin="10,0,0,0"/>
+                        <Button Style="{StaticResource AccentButton}" Content="Descargar la versión nueva" Command="{Binding OpenUpdateCommand}" Margin="10,0,0,0"
+                                Visibility="{Binding HasUpdate, Converter={StaticResource BoolVis}}"/>
+                    </StackPanel>
+                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding UpdateAuto}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock Text="Revisar una vez por día"/>
+                    </CheckBox>
+                </Grid>
+                <TextBlock Text="{Binding UpdateMessage}" Foreground="{DynamicResource SevGoodBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Visibility="{Binding UpdateMessage, Converter={StaticResource NullVis}}"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

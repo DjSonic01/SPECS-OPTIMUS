@@ -23,7 +23,10 @@ public class SectionViewModel : ObservableObject
 
     public bool IsLoading { get => _isLoading; set => Set(ref _isLoading, value); }
 
-    public string CountText => $"{Groups.Sum(g => g.Items.Count)} datos en {Groups.Count} grupo(s) · doble clic en un valor para copiarlo";
+    /// <summary>Contenido propio de la sección que va arriba de las tarjetas (por ejemplo, la prueba de velocidad en Red).</summary>
+    public virtual object? Extra => null;
+
+    public string CountText => L.F("{0} datos en {1} grupo(s) · doble clic en un valor para copiarlo", Groups.Sum(g => g.Items.Count), Groups.Count);
 
     public void SetGroups(IEnumerable<InfoGroup> groups)
     {

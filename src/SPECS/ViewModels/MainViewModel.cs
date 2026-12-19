@@ -38,19 +38,28 @@ public sealed class MainViewModel : ObservableObject
     public SectionViewModel MemorySection { get; } = new("Memoria", "", "Módulos instalados, velocidad y uso");
     public SectionViewModel GpuSection { get; } = new("Gráficos", "", "Placa de video, controladores y monitores");
     public SectionViewModel OsSection { get; } = new("Sistema operativo", "", "Windows, activación, energía y seguridad");
+    public WindowsHubViewModel WindowsHub { get; }
+    public NetworkHubViewModel NetworkHub { get; }
     public StorageViewModel Storage { get; }
     public BenchmarkViewModel Benchmarks { get; } = new();
     public SectionViewModel SensorsSection { get; } = new("Sensores", "", "Temperaturas, ventiladores, voltajes y consumo");
     public LiveMonitorViewModel LiveMonitor { get; } = new();
-    public SectionViewModel NetworkSection { get; } = new("Red", "", "Adaptadores, IP, DNS y Wi-Fi");
+    public SectionViewModel NetworkSection { get; } = new NetworkSectionViewModel("Red", "", "Adaptadores, IP, DNS, Wi-Fi y prueba de velocidad");
     public SectionViewModel PeripheralsSection { get; } = new("USB y audio", "", "Dispositivos USB, audio y batería");
     public ScoreViewModel Score { get; } = new();
     public SettingsViewModel Settings { get; }
     public AboutViewModel About { get; } = new();
     public WidgetViewModel Widget { get; }
+    public WidgetsViewModel Widgets { get; }
+    public AlertService Alerts { get; }
+    public GameModeService GameMode { get; }
+    public ScheduledCleanupService CleanupScheduler { get; }
+    public HotkeyService Hotkeys { get; }
+    public ConfigExtrasViewModel ConfigExtras { get; }
+    public DriversViewModel Drivers { get; } = new();
     public ConfigViewModel Config { get; }
     public OptimizationViewModel Optimization { get; }
-    public FpsViewModel Fps { get; } = new();
+    public FpsViewModel Fps { get; }
 
     public ObservableCollection<NavItem> NavItems { get; } = new();
     public ObservableCollection<SearchHit> SearchResults { get; } = new();
@@ -67,10 +76,28 @@ public sealed class MainViewModel : ObservableObject
         Dashboard = new DashboardViewModel(LiveMonitor);
         Storage = new StorageViewModel(LiveMonitor);
         Settings = new SettingsViewModel();
+        WindowsHub = new WindowsHubViewModel(OsSection);
+        NetworkHub = new NetworkHubViewModel(NetworkSection);
         Widget = new WidgetViewModel(LiveMonitor, Dashboard);
+        Widgets = new WidgetsViewModel(Widget, LiveMonitor, Dashboard);
+        Fps = new FpsViewModel(LiveMonitor);
         Settings.Widget = Widget;
-        Config = new ConfigViewModel(Settings, Widget);
-        Optimization = new OptimizationViewModel(Dashboard);
+        Alerts = new AlertService(LiveMonitor);
+        GameMode = new GameModeService();
+        CleanupScheduler = new ScheduledCleanupService();
+        Hotkeys = new HotkeyService(new HotkeyAction[]
+        {
+            new("fps", "Mostrar u ocultar el contador de FPS", "Ctrl+Shift+F", () => Fps.IsEnabled = !Fps.IsEnabled),
+            new("widget", "Mostrar u ocultar los widgets", "", () => Widgets.ToggleAll()),
+            new("ram", "Liberar memoria RAM", "", () => Optimization.FreeRamCommand.Execute(null)),
+            new("clean", "Limpieza rápida (categorías de la limpieza programada)", "", () => _ = CleanupScheduler.RunAsync(scheduled: false)),
+            new("gamemode", "Activar o desactivar el modo juego", "", () => Optimization.GameMode.Enabled = !Optimization.GameMode.Enabled),
+            new("open", "Abrir SPECS OPTIMUS", "", () => App.Tray?.ShowWindow()),
+        });
+        ConfigExtras = new ConfigExtrasViewModel(Alerts, Hotkeys);
+        ConfigExtras.HotkeysChanged += () => Fps.RefreshHotkey();
+        Config = new ConfigViewModel(Settings, Widget, ConfigExtras);
+        Optimization = new OptimizationViewModel(Dashboard, GameMode);
 
         void Nav(string group, string name, string glyph, object vm, string tip)
             => NavItems.Add(new NavItem { Group = group, Name = name, Glyph = glyph, ViewModel = vm, Tip = tip });
@@ -85,19 +112,21 @@ public sealed class MainViewModel : ObservableObject
         Nav("HARDWARE", "Gráficos", "", GpuSection, GpuSection.Subtitle);
         Nav("HARDWARE", "Almacenamiento", "", Storage, "Discos, salud SMART y vida útil");
         Nav("HARDWARE", "Sensores", "", SensorsSection, SensorsSection.Subtitle);
-        Nav("SISTEMA", "Windows", "", OsSection, OsSection.Subtitle);
-        Nav("SISTEMA", "Red", "", NetworkSection, NetworkSection.Subtitle);
+        Nav("SISTEMA", "Windows", "", WindowsHub, "Información de Windows, inicio automático y desinstalador de programas");
+        Nav("SISTEMA", "Red", "", NetworkHub, NetworkSection.Subtitle);
         Nav("SISTEMA", "USB y audio", "", PeripheralsSection, PeripheralsSection.Subtitle);
+        Nav("SISTEMA", "Controladores", "\uE950", Drivers, "Versión y antigüedad de los controladores, con enlace al fabricante");
         NavItems.Add(new NavItem { Group = "HERRAMIENTAS", Name = "Optimización del sistema", ViewModel = Optimization,
             Icon = (System.Windows.Media.Geometry)System.Windows.Application.Current.FindResource("OptimizeIconGeometry"),
             Tip = "Limpiar archivos basura, caché y cookies de navegadores, liberar espacio en disco y memoria RAM" });
         Nav("HERRAMIENTAS", "Pruebas de rendimiento", "", Benchmarks, "Pruebas de disco, CPU y RAM");
         Nav("HERRAMIENTAS", "Apariencia", "", Settings, "Temas, skins, transparencia y widget");
-        Nav("HERRAMIENTAS", "Widget", "", Widget, "Contenido, gráficos, fuentes y aspecto del widget de escritorio");
+        Nav("HERRAMIENTAS", "Widget", "", Widgets, "Contenido, gráficos, fuentes y aspecto del widget de escritorio");
         Nav("HERRAMIENTAS", "Configuración", "", Config, "Inicio con Windows, bandeja del sistema y widget");
         Nav("HERRAMIENTAS", "Acerca de", "", About, "Versión, créditos y licencia");
 
-        _selectedNav = NavItems.FirstOrDefault(n => n.Name == AppSettings.Current.StartPage) ?? NavItems[0];
+        _selectedNav = (App.OpenConfigOnStart ? NavItems.FirstOrDefault(n => n.ViewModel == Config) : null)
+                       ?? NavItems.FirstOrDefault(n => n.Name == AppSettings.Current.StartPage) ?? NavItems[0];
         _currentViewModel = _selectedNav.ViewModel;
         if (_currentViewModel is DashboardViewModel or LiveMonitorViewModel or StorageViewModel) LiveMonitor.Subscribe(_currentViewModel);
 
@@ -170,7 +199,6 @@ public sealed class MainViewModel : ObservableObject
 
     public bool IsNotAdministrator => !IsAdministrator;
     public string PrivilegeNote => IsAdministrator ? "Administrador — acceso completo a sensores" : "Usuario estándar — algunos sensores limitados";
-    public string Signature => AboutViewModel.SignatureText;
 
     private void RelaunchAsAdmin()
     {
@@ -194,7 +222,7 @@ public sealed class MainViewModel : ObservableObject
         {
             App.ReacquireSingleInstance();
             Log.Error("Relaunch as admin failed", ex);
-            ShowToast($"No se pudo reiniciar como administrador: {ex.Message}");
+            ShowToast(L.F("No se pudo reiniciar como administrador: {0}", ex.Message));
         }
     }
 
@@ -244,7 +272,9 @@ public sealed class MainViewModel : ObservableObject
         MemorySection.SetGroups(await memTask);
         GpuSection.SetGroups(await gpuTask);
         OsSection.SetGroups(new[] { await osTask });
-        NetworkSection.SetGroups(await netTask);
+        var netGroups = await netTask;
+        if (SpeedTestViewModel.LastResultGroup() is { } speedGroup) netGroups.Insert(Math.Min(1, netGroups.Count), speedGroup);
+        NetworkSection.SetGroups(netGroups);
 
         var peripherals = new List<InfoGroup> { await usbTask, await audioTask };
         var battery = await batteryTask;
@@ -261,16 +291,19 @@ public sealed class MainViewModel : ObservableObject
 
         try { BuildDashboard(); }
         catch (Exception ex) { Log.Error("Dashboard build failed", ex); Dashboard.IsLoading = false; }
-        Status = $"Listo — análisis completado en {sw.Elapsed.TotalSeconds:0.0} s";
+        Status = L.F("Listo — análisis completado en {0:0.0} s", sw.Elapsed.TotalSeconds);
         IsBusy = false;
 
         var sensorGroups = await Safe(() => SensorService.Instance.CollectAll().ToList(), new List<InfoGroup>(), "sensors");
         bool pawn = SensorService.IsPawnIoInstalled();
+        SensorService.Instance.CpuTemperature();   // deja calculado el origen de la lectura
         sensorGroups.Insert(0, new InfoGroup("Driver de sensores")
             .Add("PawnIO", pawn ? "Instalado" : "No instalado — sin él no se leen temperatura de CPU, ventiladores ni voltajes",
                  pawn ? Severity.Good : Severity.Warning)
-            .AddIf(!pawn, "Cómo instalarlo", "Descargalo del sitio oficial (pawnio.eu) desde Acerca de → «Descargar driver PawnIO». Es un driver firmado que reemplaza a WinRing0, el que Windows Defender bloquea.")
-            .Add("Origen de la temperatura de CPU", SensorService.Instance.CpuTempSource)
+            .AddIf(!pawn, "Cómo instalarlo", "Descargalo del sitio oficial (pawnio.eu) desde Acerca de → «Descargar driver PawnIO». Es un driver firmado que reemplaza a WinRing0, el que Windows Defender bloquea. Si no se puede instalar, abrí Core Temp (alcpu.com) y SPECS OPTIMUS toma la temperatura de ahí.")
+            .Add("Origen de la temperatura de CPU", SensorService.Instance.CpuTempSource,
+                 SensorService.Instance.CpuTempIsReal ? Severity.Good : Severity.Warning)
+            .AddIf(!SensorService.Instance.CpuTempIsReal, "Temperatura real del procesador", SensorService.Instance.CpuTempHint)
             .Add("Permisos", IsAdministrator ? "Administrador" : "Usuario estándar — usá «Ejecutar como administrador» para todos los sensores",
                  IsAdministrator ? Severity.Good : Severity.None));
         SensorsSection.SetGroups(sensorGroups);
@@ -299,14 +332,14 @@ public sealed class MainViewModel : ObservableObject
         var gpuGroup = GpuSection.Groups.FirstOrDefault();
         var cards = new List<DashboardCard>
         {
-            new() { Title = "Equipo", Value = Environment.MachineName, Sub = $"Usuario: {Environment.UserName}", Glyph = "", Target = NavItems.First(n => n.ViewModel == OsSection) },
-            new() { Title = "Windows", Value = Get(os, "Edición").Replace("Microsoft ", ""), Sub = $"Compilación {Get(os, "Compilación")}", Glyph = "", Target = NavItems.First(n => n.ViewModel == OsSection) },
+            new() { Title = "Equipo", Value = Environment.MachineName, Sub = L.F("Usuario: {0}", Environment.UserName), Glyph = "", Target = NavItems.First(n => n.ViewModel == WindowsHub) },
+            new() { Title = "Windows", Value = Get(os, "Edición").Replace("Microsoft ", ""), Sub = L.F("Compilación {0}", Get(os, "Compilación")), Glyph = "", Target = NavItems.First(n => n.ViewModel == WindowsHub) },
             new() { Title = "Procesador", Value = Get(CpuSection, "Modelo"), Sub = Get(CpuSection, "Núcleos / Hilos"), Glyph = "", Target = NavItems.First(n => n.ViewModel == CpuSection) },
             new() { Title = "Gráficos", Value = gpuGroup?.Items.FirstOrDefault(i => i.Name == "Modelo")?.Value ?? "—", Sub = $"Controlador {gpuGroup?.Items.FirstOrDefault(i => i.Name == "Versión del controlador")?.Value ?? "—"}", Glyph = "", Target = NavItems.First(n => n.ViewModel == GpuSection) },
-            new() { Title = "Memoria", Value = Get(MemorySection, "RAM instalada"), Sub = $"En uso: {Get(MemorySection, "Uso actual")}", Glyph = "", Target = NavItems.First(n => n.ViewModel == MemorySection) },
+            new() { Title = "Memoria", Value = Get(MemorySection, "RAM instalada"), Sub = L.F("En uso: {0}", Get(MemorySection, "Uso actual")), Glyph = "", Target = NavItems.First(n => n.ViewModel == MemorySection) },
             new() { Title = "Placa madre", Value = $"{Get(BoardSection, "Fabricante")} {Get(BoardSection, "Modelo")}", Sub = $"BIOS {Get(BoardSection, "Versión del BIOS")}", Glyph = "", Target = NavItems.First(n => n.ViewModel == BoardSection) },
-            new() { Title = "Almacenamiento", Value = $"{_storageDevices.Count} unidad(es), {Format.Bytes(_storageDevices.Aggregate(0UL, (a, d) => a + d.SizeBytes))}", Sub = string.Join(" · ", _storageDevices.Take(3).Select(d => d.TypeDisplay)), Glyph = "", Target = NavItems.First(n => n.ViewModel == Storage) },
-            new() { Title = "Encendido hace", Value = Get(os, "Tiempo encendido"), Sub = $"Instalado el {Get(os, "Fecha de instalación")}", Glyph = "", Target = NavItems.First(n => n.ViewModel == OsSection) },
+            new() { Title = "Almacenamiento", Value = L.F("{0} unidad(es), {1}", _storageDevices.Count, Format.Bytes(_storageDevices.Aggregate(0UL, (a, d) => a + d.SizeBytes))), Sub = string.Join(" · ", _storageDevices.Take(3).Select(d => d.TypeDisplay)), Glyph = "", Target = NavItems.First(n => n.ViewModel == Storage) },
+            new() { Title = "Encendido hace", Value = Get(os, "Tiempo encendido"), Sub = L.F("Instalado el {0}", Get(os, "Fecha de instalación")), Glyph = "", Target = NavItems.First(n => n.ViewModel == WindowsHub) },
         };
 
         double worstHealth = _storageDevices.Where(d => d.HealthPercent >= 0).Select(d => d.HealthPercent).DefaultIfEmpty(-1).Min();
@@ -337,9 +370,9 @@ public sealed class MainViewModel : ObservableObject
         Dashboard.SetVolumes(_storageDevices.SelectMany(d => d.Volumes));
         Dashboard.Greeting = DateTime.Now.Hour switch
         {
-            < 12 => $"Buen día, {Environment.UserName}",
-            < 20 => $"Buenas tardes, {Environment.UserName}",
-            _ => $"Buenas noches, {Environment.UserName}",
+            < 12 => L.F("Buen día, {0}", Environment.UserName),
+            < 20 => L.F("Buenas tardes, {0}", Environment.UserName),
+            _ => L.F("Buenas noches, {0}", Environment.UserName),
         };
     }
 
@@ -395,8 +428,8 @@ public sealed class MainViewModel : ObservableObject
     {
         var dlg = new SaveFileDialog
         {
-            Title = "Exportar informe de SPECS",
-            FileName = $"SPECS-{Environment.MachineName}-{DateTime.Now:yyyyMMdd-HHmm}",
+            Title = "Exportar informe de SPECS OPTIMUS",
+            FileName = $"SPECS-OPTIMUS-{Environment.MachineName}-{DateTime.Now:yyyyMMdd-HHmm}",
             Filter = "Informe HTML (*.html)|*.html|Informe PDF (*.pdf)|*.pdf|JSON (*.json)|*.json|Texto (*.txt)|*.txt|CSV (*.csv)|*.csv"
         };
         if (dlg.ShowDialog() != true) return;
@@ -429,14 +462,14 @@ public sealed class MainViewModel : ObservableObject
                 },
             };
             ReportService.Export(data, dlg.FileName);
-            Status = $"Informe exportado: {dlg.FileName}";
+            Status = L.F("Informe exportado: {0}", dlg.FileName);
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
-            ShowToast($"Informe exportado: {System.IO.Path.GetFileName(dlg.FileName)}");
+            ShowToast(L.F("Informe exportado: {0}", System.IO.Path.GetFileName(dlg.FileName)));
         }
         catch (Exception ex)
         {
             Log.Error("Export failed", ex);
-            Status = $"Falló la exportación: {ex.Message}";
+            Status = L.F("Falló la exportación: {0}", ex.Message);
         }
     }
 }

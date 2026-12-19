@@ -36,14 +36,14 @@ public partial class DesktopWidget : Window
     private IntPtr _hwnd;
     private IntPtr _desktopOwner;
     private bool _resizing;
-    private readonly DispatcherTimer _gripTimer = new() { Interval = TimeSpan.FromSeconds(3) };
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out PointInt p);
+    [StructLayout(LayoutKind.Sequential)] private struct PointInt { public int X, Y; }
 
     private WidgetViewModel? Vm => DataContext as WidgetViewModel;
 
-    public DesktopWidget()
+    public DesktopWidget(IWidgetConfig s)
     {
         InitializeComponent();
-        var s = AppSettings.Current;
         WindowStartupLocation = WindowStartupLocation.Manual;
         if (!double.IsNaN(s.WidgetLeft) && !double.IsNaN(s.WidgetTop))
         {
@@ -57,9 +57,8 @@ public partial class DesktopWidget : Window
         }
         SourceInitialized += OnSourceInitialized;
         Loaded += (_, _) => ClampToScreen();
-        SizeChanged += (_, _) => { if (IsLoaded) ClampToScreen(); };
+        SizeChanged += (_, _) => { if (IsLoaded && !_resizing) ClampToScreen(); };   // al estirar, se acomoda recién al soltar
         Menu.Opened += (_, _) => SyncMenu();
-        _gripTimer.Tick += (_, _) => { _gripTimer.Stop(); if (Vm?.CanResize == true) Grip.Visibility = Visibility.Visible; };
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         Closed += (_, _) => Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         DataContextChanged += (_, e) =>
@@ -71,7 +70,7 @@ public partial class DesktopWidget : Window
                 {
                     if (p.PropertyName == nameof(WidgetViewModel.CanResize) && !vm.CanResize) Grip.Visibility = Visibility.Collapsed;
                     if (p.PropertyName == nameof(WidgetViewModel.ShadowOpacity)) ApplyShadow(vm);
-                    if (p.PropertyName == nameof(WidgetViewModel.Scale)) Dispatcher.BeginInvoke(ClampToScreen, DispatcherPriority.Background);
+                    if (p.PropertyName == nameof(WidgetViewModel.Scale) && !_resizing) Dispatcher.BeginInvoke(ClampToScreen, DispatcherPriority.Background);
                 };
             }
         };
@@ -191,7 +190,7 @@ public partial class DesktopWidget : Window
             int idx = Menu.Items.IndexOf(MiDisk);
             foreach (var o in Vm.Options.Where(o => o.Name.StartsWith("Disco ")))
             {
-                var mi = new MenuItem { Header = $"Actividad {o.Name}", Tag = o.Name, IsCheckable = true, StaysOpenOnClick = true };
+                var mi = new MenuItem { Header = L.F("Actividad {0}", L.T(o.Name)), Tag = o.Name, IsCheckable = true, StaysOpenOnClick = true };
                 mi.Click += Toggle_Click;
                 Menu.Items.Insert(++idx, mi);
             }
@@ -260,33 +259,50 @@ public partial class DesktopWidget : Window
 
     private void Window_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (Vm?.CanResize == true && Grip.Visibility != Visibility.Visible) _gripTimer.Start();
+        // la agarradera aparece apenas el cursor entra al widget
+        if (Vm?.CanResize == true) Grip.Visibility = Visibility.Visible;
     }
 
     private void Window_MouseLeave(object sender, MouseEventArgs e)
     {
-        _gripTimer.Stop();
         if (!_resizing) Grip.Visibility = Visibility.Collapsed;
     }
 
-    private double _dragScale;
+    // Estirar desde la esquina: se calcula con la posición absoluta del cursor en la pantalla (no con el desplazamiento
+    // que informa la agarradera, que se mueve junto con el widget y provocaba temblores). La esquina sigue al cursor
+    // y el widget crece o se achica en proporción, como mucho una vez por cuadro de pantalla.
+    private double _dragScale, _startScale, _startW, _startH;
+    private PointInt _startCursor;
+    private bool _applyQueued;
 
     private void Grip_DragStarted(object sender, System.Windows.Controls.Primitives.DragStartedEventArgs e)
     {
         _resizing = true;
-        _dragScale = Vm?.Scale ?? 1;
+        _dragScale = _startScale = Vm?.Scale ?? 1;
+        _startW = Math.Max(ActualWidth, 50);
+        _startH = Math.Max(ActualHeight, 50);
+        GetCursorPos(out _startCursor);
     }
 
     private void Grip_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
     {
         if (Vm is not { CanResize: true }) return;
-        double d = Math.Abs(e.HorizontalChange) > Math.Abs(e.VerticalChange) ? e.HorizontalChange : e.VerticalChange * 1.4;
-        _dragScale = Math.Clamp(_dragScale + d / 286.0, 0.5, 3);
-        Vm.Scale = _dragScale;
+        if (!GetCursorPos(out var now)) return;
+        var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(this);
+        double dx = (now.X - _startCursor.X) / dpi.DpiScaleX, dy = (now.Y - _startCursor.Y) / dpi.DpiScaleY;
+        // proyección del movimiento sobre la diagonal del widget: avanza o retrocede la esquina sin deformar
+        double factor = 1 + (dx * _startW + dy * _startH) / (_startW * _startW + _startH * _startH);
+        double target = Math.Round(Math.Clamp(_startScale * factor, 0.5, 3), 2);
+        if (Math.Abs(target - _dragScale) < 0.01) return;
+        _dragScale = target;
+        if (_applyQueued) return;
+        _applyQueued = true;
+        Dispatcher.BeginInvoke(() => { _applyQueued = false; if (Vm is { } vm) vm.Scale = _dragScale; }, DispatcherPriority.Render);
     }
 
     private void Grip_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
     {
+        if (Vm is { } vm && Math.Abs(vm.Scale - _dragScale) >= 0.005) vm.Scale = _dragScale;
         _resizing = false;
         ClampToScreen();
         if (!IsMouseOver) Grip.Visibility = Visibility.Collapsed;

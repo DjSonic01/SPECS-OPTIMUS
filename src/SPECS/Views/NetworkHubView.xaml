@@ -1,0 +1,32 @@
+<UserControl x:Class="Specs.Views.NetworkHubView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <!-- Pestañas de la sección (igual que Sistema → Windows) -->
+        <ListBox DockPanel.Dock="Top" Style="{StaticResource ChipList}" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}" Margin="0,0,12,4">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Padding="16,8" CornerRadius="10" Background="{DynamicResource CardBrush}">
+                        <TextBlock Text="{Binding}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Grid>
+            <!-- ================= INFORMACIÓN ================= -->
+            <ContentControl Content="{Binding Section}" Visibility="{Binding Tab, Converter={StaticResource EqVis}, ConverterParameter=Información}"/>
+
+            <!-- ================= SPEED TEST ================= -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding Tab, Converter={StaticResource EqVis}, ConverterParameter=Speed test}">
+                <StackPanel Margin="0,0,12,16">
+                    <TextBlock Text="Speed test" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Prueba de velocidad de internet con la red de Cloudflare: bajada, subida, latencia, jitter y latencia con la línea cargada, con calificación por uso, comparación con tu plan e historial."
+                               Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                    <ContentControl Content="{Binding SpeedTest}" Focusable="False"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

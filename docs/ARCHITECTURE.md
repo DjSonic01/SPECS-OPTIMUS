@@ -15,7 +15,7 @@ SPECS.sln
     ├── Views/                 MainWindow + one UserControl per page
     ├── Controls/Sparkline.cs  custom-drawn realtime chart
     ├── Themes/Dark.xaml       palette + control templates (buttons, combo, meter, nav, scrollbar)
-    └── Assets/djsonic.ico
+    └── Assets/optimus.ico
 ```
 
 ## Design decisions

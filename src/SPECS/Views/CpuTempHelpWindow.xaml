@@ -1,0 +1,66 @@
+<Window x:Class="Specs.Views.CpuTempHelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Temperatura del procesador" Width="680" SizeToContent="Height" MaxHeight="860"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="22,18,22,18">
+            <TextBlock Text="Temperatura del procesador" Style="{StaticResource PageTitle}"/>
+            <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,12"
+                       Text="Windows no deja leer los sensores del procesador sin un driver. Hay dos formas de que SPECS OPTIMUS muestre la temperatura real: el driver PawnIO o, si no se puede instalar, el programa gratuito Core Temp."/>
+
+            <!-- estado actual -->
+            <Border Style="{StaticResource Card}" Padding="14,10">
+                <StackPanel>
+                    <TextBlock Text="ESTADO EN ESTE EQUIPO" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
+                    <TextBlock TextWrapping="Wrap"><Run Text="{Binding PawnMark, Mode=OneWay}" Foreground="{Binding PawnBrush, Mode=OneWay}"/> <Run Text="{Binding PawnText, Mode=OneWay}"/></TextBlock>
+                    <TextBlock TextWrapping="Wrap"><Run Text="{Binding CoreTempMark, Mode=OneWay}" Foreground="{Binding CoreTempBrush, Mode=OneWay}"/> <Run Text="{Binding CoreTempText, Mode=OneWay}"/></TextBlock>
+                    <TextBlock TextWrapping="Wrap"><Run Text="{Binding AdminMark, Mode=OneWay}" Foreground="{Binding AdminBrush, Mode=OneWay}"/> <Run Text="{Binding AdminText, Mode=OneWay}"/></TextBlock>
+                    <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,6,0,0"><Run Text="Fuente actual de la temperatura:"/> <Run Text="{Binding Source, Mode=OneWay}" Foreground="{DynamicResource TextBrush}"/></TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- opción 1: PawnIO -->
+            <Border Style="{StaticResource Card}" Padding="14,12">
+                <StackPanel>
+                    <TextBlock Text="1. Driver PawnIO (recomendado)" Style="{StaticResource H2}"/>
+                    <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,8"
+                               Text="Es el driver firmado que usa SPECS OPTIMUS para leer los sensores del procesador. Después de instalarlo, cerrá SPECS OPTIMUS y volvé a abrirlo como administrador."/>
+                    <WrapPanel>
+                        <Button Style="{StaticResource AccentButton}" Content="Descargar PawnIO (pawnio.eu)" Command="{Binding OpenPawnCommand}" Margin="0,0,8,6"/>
+                        <Button Content="Copiar comando de winget" Command="{Binding CopyWingetCommand}" Margin="0,0,8,6"/>
+                    </WrapPanel>
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,0">
+                        <Run Text="Otra forma de instalarlo: con el botón derecho sobre el menú Inicio abrí «Terminal (Administrador)» o «Windows PowerShell (Administrador)», pegá este comando y apretá Enter:"/>
+                        <Run Text="winget install namazso.PawnIO -e" FontFamily="Consolas" Foreground="{DynamicResource AccentBrush}"/>
+                    </TextBlock>
+                    <TextBlock Text="{Binding CopiedText}" Foreground="{DynamicResource SevGoodBrush}" Margin="0,4,0,0"
+                               Visibility="{Binding CopiedText, Converter={StaticResource NullVis}}"/>
+                    <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="Si no se deja instalar: hace falta una cuenta con permisos de administrador; con Windows en «modo S» sólo se pueden instalar apps de la Microsoft Store; y en equipos de una empresa o escuela la organización puede bloquear los drivers. En esos casos, usá la opción 2."/>
+                </StackPanel>
+            </Border>
+
+            <!-- opción 2: Core Temp -->
+            <Border Style="{StaticResource Card}" Padding="14,12">
+                <StackPanel>
+                    <TextBlock Text="2. Core Temp (alternativa, ideal para notebooks)" Style="{StaticResource H2}"/>
+                    <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,8"
+                               Text="Programa gratuito de ALCPU que lee la temperatura de cada núcleo con su propio driver, en procesadores Intel y AMD. Mientras Core Temp esté abierto, SPECS OPTIMUS toma la temperatura de ahí automáticamente, sin configurar nada."/>
+                    <WrapPanel>
+                        <Button Style="{StaticResource AccentButton}" Content="Descargar Core Temp portable (sin instalador)" Command="{Binding OpenCoreTempZipCommand}" Margin="0,0,8,6"/>
+                        <Button Content="Página oficial de Core Temp" Command="{Binding OpenCoreTempSiteCommand}" Margin="0,0,8,6"/>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,0"
+                               Text="Conviene la versión portable de 64 bits: el instalador de la página ofrece sumar otros programas (si lo usás, destildalos). Descomprimí el ZIP, abrí «Core Temp.exe» y, para que quede siempre disponible, activá en sus opciones que se inicie con Windows y minimizado."/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                <Button Content="Volver a comprobar" Command="{Binding RefreshCommand}" Margin="0,0,8,0"/>
+                <Button Content="Cerrar" Click="Close_Click" IsCancel="True"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

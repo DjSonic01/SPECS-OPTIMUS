@@ -1,10 +1,35 @@
 <UserControl x:Class="Specs.Views.ConfigView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Specs.Views">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,12,16" MaxWidth="900" HorizontalAlignment="Left">
             <TextBlock Text="Configuración" Style="{StaticResource PageTitle}"/>
             <TextBlock Text="Tildá las opciones que quieras. Se guardan al instante." Style="{StaticResource Dim}" Margin="0,2,0,16"/>
+
+            <TextBlock Text="IDIOMA · LANGUAGE" Style="{StaticResource SectionLabel}"/>
+            <Border Style="{StaticResource Card}" DataContext="{Binding Language}">
+                <StackPanel>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Idioma del programa" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Español, inglés o portugués. Al elegir otro, SPECS OPTIMUS se reinicia y vuelve a abrirse con todos los menús en ese idioma. Al instalar se propone el idioma que ya usás (o, la primera vez, el de Windows)." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Width="220" VerticalAlignment="Center" ItemsSource="{Binding Names}" SelectedItem="{Binding Selected}">
+                            <!-- los nombres de los idiomas no se traducen -->
+                            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Mode=OneWay, StringFormat={}{0}}"/></DataTemplate></ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                    <Grid Margin="0,6,0,2" Visibility="{Binding NeedsRestart, Converter={StaticResource BoolVis}}">
+                        <TextBlock Text="{Binding RestartNote, Mode=OneWay, StringFormat={}{0}}" Foreground="{DynamicResource SevWarningBrush}" TextWrapping="Wrap" Margin="0,0,200,0" VerticalAlignment="Center"/>
+                        <Button HorizontalAlignment="Right" Style="{StaticResource AccentButton}" Content="Reiniciar ahora" Command="{Binding RestartCommand}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
 
             <TextBlock Text="INICIO CON WINDOWS" Style="{StaticResource SectionLabel}"/>
             <Border Style="{StaticResource Card}">
@@ -15,8 +40,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Arrancar SPECS con el sistema" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
-                            <TextBlock Text="Se abre automáticamente al iniciar sesión. Si lo activás con SPECS abierto como administrador, arranca con todos los permisos y sin pedir confirmación." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Arrancar SPECS OPTIMUS con el sistema" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Se abre automáticamente al iniciar sesión. Si lo activás con SPECS OPTIMUS abierto como administrador, arranca con todos los permisos y sin pedir confirmación." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                             <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,0"><Run Text="Estado: " FontWeight="SemiBold"/><Run Text="{Binding S.StartupStatus, Mode=OneWay}"/></TextBlock>
                             <TextBlock Text="{Binding S.StartupMessage}" Foreground="{DynamicResource SevGoodBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -38,7 +63,7 @@
                     <Grid Margin="0,6">
                         <StackPanel>
                             <TextBlock Text="Página de inicio" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
-                            <TextBlock Text="La sección que se muestra al abrir SPECS" Style="{StaticResource Dim}"/>
+                            <TextBlock Text="La sección que se muestra al abrir SPECS OPTIMUS" Style="{StaticResource Dim}"/>
                         </StackPanel>
                         <ComboBox Width="230" HorizontalAlignment="Right" ItemsSource="{Binding S.PageNames}" SelectedItem="{Binding S.StartPage}"/>
                     </Grid>
@@ -67,7 +92,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="Al hacer clic en la X, minimizar a la bandeja" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
-                            <TextBlock Text="La ventana se oculta y SPECS sigue funcionando; para salir usá «Salir» en el menú del ícono" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                            <TextBlock Text="La ventana se oculta y SPECS OPTIMUS sigue funcionando; para salir usá «Salir» en el menú del ícono" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                         </StackPanel>
                         <CheckBox Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Switch}" IsChecked="{Binding S.CloseToTray}"/>
                     </Grid>
@@ -90,7 +115,7 @@
             <TextBlock Text="MONITOREO EN VIVO" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="SPECS sólo lee datos del equipo: no se conecta a internet ni cambia la configuración de red. Si notás que algo anda lento mientras está abierto, apagá estas fuentes de a una para ver cuál lo provoca (los tiempos lentos quedan anotados en el registro)." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <TextBlock Text="El monitoreo sólo lee datos del equipo: no se conecta a internet ni cambia la configuración de red (la prueba de velocidad de Red se conecta sólo cuando la iniciás). Si notás que algo anda lento mientras está abierto, apagá estas fuentes de a una para ver cuál lo provoca (los tiempos lentos quedan anotados en el registro)." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                     <Grid Margin="0,6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition/>
@@ -101,6 +126,18 @@
                             <TextBlock Text="Temperaturas, carga de la GPU y salud de discos (LibreHardwareMonitor). CPU y GPU cada muestra; discos y placa madre cada 10 s." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                         </StackPanel>
                         <CheckBox Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Switch}" IsChecked="{Binding S.MonSensors}"/>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,6"/>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Gráficos integrados con placa dedicada" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Si el equipo tiene placa de video dedicada, los gráficos integrados al procesador se ocultan: casi no trabajan y su temperatura repite la del procesador. Encendelo para mostrarlos igual en el Monitor en vivo y en el Panel." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Switch}" IsChecked="{Binding S.ShowIntegratedGpu}"/>
                     </Grid>
                     <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,6"/>
                     <Grid Margin="0,6">
@@ -172,6 +209,11 @@
                     <TextBlock Text="Las opciones visuales del widget (qué mostrar, gráficos, fuentes, tamaño, transparencia y bordes) están en la sección Widget." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
+            <ContentControl Content="{Binding Extras}">
+                <ContentControl.ContentTemplate>
+                    <DataTemplate><local:ConfigExtrasView/></DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -17,29 +17,27 @@
                         </Border.Background>
                     </Border>
                     <StackPanel Grid.Column="1" Margin="22,0,0,0">
-                        <TextBlock Text="SPECS" FontSize="34" FontWeight="Black" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="Diagnóstico del sistema" Style="{StaticResource Dim}" FontSize="14"/>
+                        <TextBlock Text="SPECS OPTIMUS" FontSize="34" FontWeight="Black" Foreground="{DynamicResource TextBrush}"/>
+                        <TextBlock Text="Diagnóstico y Optimización del Sistema" Style="{StaticResource Dim}" FontSize="14"/>
                         <TextBlock Text="{Binding Version}" Style="{StaticResource Dim}" Margin="0,6,0,0"/>
                         <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0" LineHeight="20"/>
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <!-- Firma -->
-            <Border CornerRadius="{DynamicResource CardCorner}" Padding="24,18" Margin="0,0,12,12" BorderThickness="1"
-                    BorderBrush="{DynamicResource AccentBrush}" Background="{DynamicResource AccentDimBrush}">
-                <StackPanel>
-                    <TextBlock Text="EDICIÓN FIRMADA POR" Style="{StaticResource SectionLabel}" Margin="0,0,0,2"/>
-                    <TextBlock Text="{Binding Signature}" FontSize="36" FontWeight="Black" FontStyle="Italic"
-                               Foreground="{DynamicResource AccentBrush}"/>
-                    <TextBlock Text="Versión en español, interfaz rediseñada con gráficos, temas e instalador."
-                               Style="{StaticResource Dim}" FontSize="12.5"/>
-                </StackPanel>
-            </Border>
-
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="Créditos y licencias" Style="{StaticResource H2}" Margin="0,0,0,8"/>
+                    <!-- Firma (sólo en créditos) -->
+                    <Border CornerRadius="{DynamicResource CardCorner}" Padding="18,12" Margin="0,4,0,14" BorderThickness="1"
+                            BorderBrush="{DynamicResource AccentBrush}" Background="{DynamicResource AccentDimBrush}">
+                        <StackPanel>
+                            <TextBlock Text="EDICIÓN FIRMADA POR" Style="{StaticResource SectionLabel}" Margin="0,0,0,2"/>
+                            <TextBlock Text="{Binding Signature}" FontSize="30" FontWeight="Black" FontStyle="Italic"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="{Binding SignatureDetail}" Style="{StaticResource Dim}" FontSize="12.5" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
                     <TextBlock Text="{Binding Credits}" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" LineHeight="20"/>
                     <TextBlock Style="{StaticResource Dim}" Margin="0,10,0,0" TextWrapping="Wrap">
                         <Run Text="Preferencias guardadas en: "/><Run Text="{Binding DataFolder, Mode=OneWay}"/>
@@ -48,6 +46,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                         <Button Content="Descargar driver PawnIO (sitio oficial)" Command="{Binding OpenPawnCommand}" Margin="0,0,10,0"
                                 Visibility="{Binding PawnInstalled, Converter={StaticResource InvBoolVis}}"/>
+                        <Button Content="Opciones para la temperatura de la CPU" Command="{Binding CpuTempHelpCommand}" Margin="0,0,10,0"/>
                         <Button Content="Proyecto original en GitHub" Command="{Binding OpenRepoCommand}" Margin="0,0,10,0"/>
                         <Button Content="Abrir carpeta de registros" Command="{Binding OpenLogsCommand}"/>
                     </StackPanel>

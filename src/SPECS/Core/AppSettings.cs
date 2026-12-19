@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Specs.Core;
 
 /// <summary>Preferencias del usuario, guardadas en %APPDATA%\SPECS\settings.json.</summary>
-public sealed class AppSettings
+public sealed class AppSettings : IWidgetConfig
 {
     public string Theme { get; set; } = "Medianoche";
     public string Accent { get; set; } = "Azul";
@@ -16,6 +16,78 @@ public sealed class AppSettings
     public bool MinimizeToTray { get; set; } = true;
     public bool CloseToTray { get; set; }
     public string StartPage { get; set; } = "Panel";
+    /// <summary>Panel: mostrar el desglose por núcleo.</summary>
+    public bool DashboardShowCores { get; set; } = true;
+    /// <summary>Panel: mostrar la temperatura por zona de la placa de video.</summary>
+    public bool DashboardShowGpuZones { get; set; } = true;
+    /// <summary>Idioma de la interfaz: "es", "en" o "pt" ("" = el de Windows).</summary>
+    public string Language { get; set; } = "";
+    /// <summary>Marca del archivo idioma.txt del instalador ya aplicado (para adoptar sólo una elección nueva).</summary>
+    public long InstallerLanguageStamp { get; set; }
+
+
+    // ======== Funciones de la versión 3.0 ========
+    // Widgets adicionales
+    public List<WidgetConfig> ExtraWidgets { get; set; } = new();
+
+    // Alertas
+    public bool AlertsEnabled { get; set; } = true;
+    public bool AlertCpuTemp { get; set; } = true;
+    public double AlertCpuTempLimit { get; set; } = 90;
+    public bool AlertGpuTemp { get; set; } = true;
+    public double AlertGpuTempLimit { get; set; } = 85;
+    public bool AlertDiskHealth { get; set; } = true;
+    public bool AlertLowSpace { get; set; } = true;
+    public double AlertLowSpacePercent { get; set; } = 10;
+    public Dictionary<string, double> DiskHealthSeen { get; set; } = new();
+    public DateTime DiskHealthChecked { get; set; }
+
+    // Contador de FPS: datos extra e historial
+    public bool FpsShowCpu { get; set; }
+    public bool FpsShowGpu { get; set; }
+    public bool FpsShowRam { get; set; }
+    public bool FpsRecordSessions { get; set; } = true;
+    public bool FpsBackground { get; set; }
+
+    // Modo juego
+    public bool GameModeEnabled { get; set; }
+    public bool GameModePower { get; set; } = true;
+    public bool GameModeRam { get; set; } = true;
+    public bool GameModeCloseApps { get; set; }
+    public List<string> GameModeApps { get; set; } = new();
+    public bool GameModeForceClose { get; set; }
+    public bool GameModeNotify { get; set; } = true;
+
+    // Limpieza programada
+    public bool CleanScheduleEnabled { get; set; }
+    public string CleanScheduleFreq { get; set; } = "Semanal";
+    public List<string> CleanScheduleTargets { get; set; } = new();
+    public DateTime CleanScheduleLast { get; set; }
+    public string CleanScheduleSummary { get; set; } = "";
+
+    // Archivos grandes y duplicados
+    public string FinderFolder { get; set; } = "";
+    public double FinderMinMb { get; set; } = 100;
+
+    // Atajos de teclado (acción → combinación, vacío = sin atajo)
+    public Dictionary<string, string> Hotkeys { get; set; } = new();
+
+    // Actualizaciones
+    public string UpdateRepo { get; set; } = "";
+    public bool UpdateAuto { get; set; } = true;
+    public DateTime UpdateLastCheck { get; set; }
+
+    // Tema personalizado
+    public string CustomBg { get; set; } = "#101418";
+    public string CustomPanel { get; set; } = "#161B22";
+    public string CustomCard { get; set; } = "#1C232D";
+    public string CustomLine { get; set; } = "#2A3442";
+    public string CustomText { get; set; } = "#E8EDF3";
+    public string CustomTextDim { get; set; } = "#8D97A5";
+    public string CustomAccent { get; set; } = "#22C3E6";
+    public double CustomCorner { get; set; } = 12;
+    public string CustomImage { get; set; } = "";
+    public double CustomImageOpacity { get; set; } = 0.35;
 
     // Widget flotante de escritorio
     public bool WidgetEnabled { get; set; }
@@ -34,6 +106,16 @@ public sealed class AppSettings
     public List<string> WidgetOrder { get; set; } = new();
     // Fuentes de monitoreo (se pueden apagar para diagnosticar o aliviar el equipo)
     public bool MonSensors { get; set; } = true;
+    /// <summary>
+    /// Mostrar los gráficos integrados al procesador aunque haya placa de video dedicada. Apagado por defecto: con una
+    /// dedicada activa, la integrada casi no trabaja y su temperatura repite la del procesador.
+    /// </summary>
+    public bool ShowIntegratedGpu { get; set; } = false;
+    /// <summary>Prueba de velocidad corta (usa menos datos).</summary>
+    public bool SpeedTestShort { get; set; }
+    /// <summary>Velocidad contratada en Mbps (0 = no cargada), para comparar con la prueba.</summary>
+    public double SpeedPlanDown { get; set; }
+    public double SpeedPlanUp { get; set; }
     public bool MonNetwork { get; set; } = true;
     public bool MonDiskActivity { get; set; } = true;
     // Contador de FPS (overlay)
@@ -82,6 +164,11 @@ public sealed class AppSettings
     public double WidgetLeft { get; set; } = double.NaN;
     public double WidgetTop { get; set; } = double.NaN;
     public List<string> WidgetItems { get; set; } = new() { "CPU", "RAM", "GPU", "Temp. CPU", "Red" };
+    public double WidgetValueSize { get; set; } = 100;
+    public double WidgetLabelSize { get; set; } = 100;
+    public Dictionary<string, double> WidgetItemSizes { get; set; } = new();
+    public string WidgetCoreMode { get; set; } = "Temperatura";
+    public string WidgetGpuMode { get; set; } = "Temperatura";
 
     /// <summary>
     /// Opciones JSON: se permiten NaN/Infinity (la posición del widget sin definir es NaN; sin esto
@@ -101,18 +188,31 @@ public sealed class AppSettings
 
     public static AppSettings Current { get; } = Load();
 
+    /// <summary>true si el archivo de preferencias existe pero no se pudo leer (no se reemplaza a ciegas).</summary>
+    public static bool LoadFailed { get; private set; }
+
     private static AppSettings Load()
     {
-        try
+        if (!File.Exists(FilePath)) return new AppSettings();
+        // Reintentos: al reiniciar, la instancia anterior puede estar terminando de guardar el archivo.
+        for (int attempt = 0; attempt < 10; attempt++)
         {
-            if (File.Exists(FilePath))
+            try
             {
                 var st = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOpts) ?? new AppSettings();
                 if (st.Theme == "Arcade 16 bits · Negro clásico") st.Theme = "Negro 16-BIT";
                 return st;
             }
+            catch (IOException ex) when (attempt < 9) { Log.Warn($"Settings load (intento {attempt + 1}): {ex.Message}"); Thread.Sleep(150); }
+            catch (Exception ex)
+            {
+                Log.Warn($"Settings load: {ex.Message}");
+                // archivo dañado: se guarda una copia antes de que se escriba uno nuevo
+                try { File.Copy(FilePath, FilePath + ".danado", overwrite: true); } catch { }
+                break;
+            }
         }
-        catch (Exception ex) { Log.Warn($"Settings load: {ex.Message}"); }
+        LoadFailed = true;
         return new AppSettings();
     }
 

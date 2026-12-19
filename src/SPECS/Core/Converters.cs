@@ -170,7 +170,11 @@ public sealed class EqualsToBoolConverter : IValueConverter
 public sealed class ChartRowVisibilityConverter : IMultiValueConverter
 {
     public object Convert(object[] v, Type t, object p, CultureInfo c)
-        => v.Length == 2 && v[0] is true && v[1] is string s && s is "Línea" or "Área" or "Barras" ? Visibility.Visible : Visibility.Collapsed;
+        => v.Length >= 2 && v[0] is true && v[1] is string s &&
+           (s is "Línea" or "Área" or "Barras" ||
+            // Red no tiene porcentaje: en los estilos de barra se muestra su gráfico de línea en lugar de una barra vacía
+            (v.Length > 2 && v[2] is false && s is "LED" or "Barra de progreso"))
+            ? Visibility.Visible : Visibility.Collapsed;
     public object[] ConvertBack(object v, Type[] t, object p, CultureInfo c) => throw new NotSupportedException();
 }
 
@@ -179,6 +183,21 @@ public sealed class ProgressRowVisibilityConverter : IMultiValueConverter
 {
     public object Convert(object[] v, Type t, object p, CultureInfo c)
         => v.Length == 2 && v[0] is true && v[1] as string == "Barra de progreso" ? Visibility.Visible : Visibility.Collapsed;
+    public object[] ConvertBack(object v, Type[] t, object p, CultureInfo c) => throw new NotSupportedException();
+}
+
+/// <summary>Visible sólo si todos los valores son true.</summary>
+public sealed class AllTrueVisibilityConverter : IMultiValueConverter
+{
+    public object Convert(object[] v, Type t, object p, CultureInfo c) => v.All(x => x is true) ? Visibility.Visible : Visibility.Collapsed;
+    public object[] ConvertBack(object v, Type[] t, object p, CultureInfo c) => throw new NotSupportedException();
+}
+
+/// <summary>Widget: barra LED sólo para los elementos con porcentaje (la hora y la red no la llevan).</summary>
+public sealed class LedRowVisibilityConverter : IMultiValueConverter
+{
+    public object Convert(object[] v, Type t, object p, CultureInfo c)
+        => v.Length == 2 && v[0] is true && v[1] as string == "LED" ? Visibility.Visible : Visibility.Collapsed;
     public object[] ConvertBack(object v, Type[] t, object p, CultureInfo c) => throw new NotSupportedException();
 }
 

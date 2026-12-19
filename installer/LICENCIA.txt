@@ -1,8 +1,20 @@
-SPECS — Diagnóstico del sistema · Edición Dj Sonic (versión 2.7)
+SPECS OPTIMUS — Diagnóstico y Optimización del Sistema (versión 3.0)
 
-Esta edición en español, con interfaz rediseñada, gráficos, temas e instalador,
-fue preparada por Dj Sonic a partir del proyecto de código abierto
-SPECS — System Insight (https://github.com/unupunct/SPECS).
+SPECS OPTIMUS es una edición rediseñada, en español, inglés y portugués, con
+gráficos, apariencias, widget, contador de FPS, optimización del sistema e instalador,
+basada en el proyecto de código abierto SPECS — System Insight
+(https://github.com/unupunct/SPECS).
+
+Créditos: edición firmada por Dj Sonic. Aportes de esta edición: instalador
+propio y nombre SPECS OPTIMUS; traducción al inglés y al portugués; interfaz
+con gráficos, temas, skins animadas y editor de temas; widgets de escritorio;
+monitor en vivo con temperatura real y desglose por núcleo; temperatura por
+zona de la placa de video (NVIDIA, AMD e Intel); prueba de velocidad de
+internet (Cloudflare); contador de FPS e
+historial de partidas; optimización y limpieza; gestor de inicio automático;
+desinstalador con búsqueda de restos; actualización de controladores; pruebas
+de rendimiento, alertas, puntaje del sistema e informes (detalle completo en
+Acerca de -> Créditos y licencias).
 
 Se distribuye bajo la misma licencia MIT del proyecto original, cuyo texto
 completo se reproduce a continuación (debe conservarse en toda copia):

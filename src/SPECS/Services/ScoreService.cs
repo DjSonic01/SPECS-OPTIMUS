@@ -40,17 +40,17 @@ public static class ScoreService
         if (bench is not null)
         {
             score = Math.Min(100, bench.MultiCoreScore / 120);   // 12000 multi ≈ 100
-            detail = $"Un núcleo {bench.SingleCoreScore:0} / Multinúcleo {bench.MultiCoreScore:0}";
+            detail = L.F("Un núcleo {0:0} / Multinúcleo {1:0}", bench.SingleCoreScore, bench.MultiCoreScore);
             if (bench.ThrottlingDetected)
             {
                 score -= 10;
-                recs.Add(new Recommendation { Text = $"Se detectó throttling en la CPU (caída del {bench.ThrottlePercent:0}% bajo carga). Revisá la refrigeración y el polvo.", Severity = Severity.Warning });
+                recs.Add(new Recommendation { Text = L.F("Se detectó throttling en la CPU (caída del {0:0}% bajo carga). Revisá la refrigeración y el polvo.", bench.ThrottlePercent), Severity = Severity.Warning });
             }
         }
         else
         {
             score = Math.Min(100, cores * 8 + mhz / 100.0);
-            detail = $"{cores} núcleos @ {mhz / 1000.0:0.0} GHz (ejecutá la prueba de CPU para un puntaje preciso)";
+            detail = L.F("{0} núcleos @ {1:0.0} GHz (ejecutá la prueba de CPU para un puntaje preciso)", cores, mhz / 1000.0);
         }
         if (cores <= 2)
             recs.Add(new Recommendation { Text = "Una CPU de dos núcleos limita la multitarea; conviene actualizar la plataforma.", Severity = Severity.Warning });
@@ -66,15 +66,15 @@ public static class ScoreService
         {
             >= 64 => 100, >= 32 => 92, >= 16 => 80, >= 8 => 55, >= 4 => 30, _ => 15
         };
-        string detail = $"{totalGb:0} GB instalados";
+        string detail = L.F("{0:0} GB instalados", totalGb);
         if (bench is not null)
         {
-            detail += $", {bench.CopyBandwidthGBps:0.0} GB/s de copia, {bench.LatencyNs:0} ns de latencia";
+            detail += L.F(", {0:0.0} GB/s de copia, {1:0} ns de latencia", bench.CopyBandwidthGBps, bench.LatencyNs);
             if (bench.CopyBandwidthGBps < 10) score -= 10;
         }
 
         if (totalGb < 16)
-            recs.Add(new Recommendation { Text = $"Solo {totalGb:0} GB de RAM — ampliá a 16 GB o más para mejorar la multitarea.", Severity = totalGb < 8 ? Severity.Critical : Severity.Warning });
+            recs.Add(new Recommendation { Text = L.F("Solo {0:0} GB de RAM — ampliá a 16 GB o más para mejorar la multitarea.", totalGb), Severity = totalGb < 8 ? Severity.Critical : Severity.Warning });
 
         // XMP hint: modules rated faster than configured
         var m = Wmi.First("SELECT Speed, ConfiguredClockSpeed FROM Win32_PhysicalMemory");
@@ -82,7 +82,7 @@ public static class ScoreService
         {
             int rated = Wmi.I32(m, "Speed"), configured = Wmi.I32(m, "ConfiguredClockSpeed");
             if (rated > 0 && configured > 0 && configured < rated - 100)
-                recs.Add(new Recommendation { Text = $"La RAM funciona a {configured} MT/s pero admite {rated} MT/s — activá XMP/EXPO en el BIOS.", Severity = Severity.Warning });
+                recs.Add(new Recommendation { Text = L.F("La RAM funciona a {0} MT/s pero admite {1} MT/s — activá XMP/EXPO en el BIOS.", configured, rated), Severity = Severity.Warning });
         }
         return new ScoreEntry { Name = "RAM", Score = Math.Clamp(score, 0, 100), Detail = detail };
     }
@@ -101,7 +101,7 @@ public static class ScoreService
         foreach (var d in storage.Where(d => d.HealthSeverity is Severity.Warning or Severity.Critical))
             recs.Add(new Recommendation
             {
-                Text = $"Salud reducida en {d.Model}: {string.Join(" ", d.HealthNotes.Take(2))}",
+                Text = L.F("Salud reducida en {0}: {1}", d.Model, string.Join(" ", d.HealthNotes.Take(2))),
                 Severity = d.HealthSeverity
             });
 
@@ -109,10 +109,10 @@ public static class ScoreService
             recs.Add(new Recommendation { Text = "La unidad del sistema es un disco rígido — pasar a un SSD es la mayor mejora de velocidad posible.", Severity = Severity.Warning });
 
         foreach (var v in storage.SelectMany(d => d.Volumes).Where(v => v.TotalBytes > 0 && v.UsedPercent > 90))
-            recs.Add(new Recommendation { Text = $"El volumen {v.DriveLetter} está al {v.UsedPercent:0}% — liberá espacio para cuidar el rendimiento y la vida útil del SSD.", Severity = Severity.Warning });
+            recs.Add(new Recommendation { Text = L.F("El volumen {0} está al {1:0}% — liberá espacio para cuidar el rendimiento y la vida útil del SSD.", v.DriveLetter, v.UsedPercent), Severity = Severity.Warning });
 
-        string detail = $"{system.TypeDisplay}, peor salud {worstHealth:0}%";
-        if (bench is not null) detail += $", lectura sec. {Format.MbPerSec(bench.SeqReadMBps)}";
+        string detail = L.F("{0}, peor salud {1:0}%", system.TypeDisplay, worstHealth);
+        if (bench is not null) detail += L.F(", lectura sec. {0}", Format.MbPerSec(bench.SeqReadMBps));
         return new ScoreEntry { Name = "Almacenamiento", Score = Math.Clamp(score, 0, 100), Detail = detail };
     }
 
@@ -168,7 +168,7 @@ public static class ScoreService
             using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
             if (int.TryParse(key?.GetValue("CurrentBuildNumber")?.ToString(), out int build))
             {
-                details.Add($"Compilación {build}");
+                details.Add(L.F("Compilación {0}", build));
                 if (build < 19045) // < Win10 22H2
                 {
                     score -= 20;
@@ -190,7 +190,7 @@ public static class ScoreService
         if (plan is not null)
         {
             string name = Wmi.Str(plan, "ElementName");
-            details.Add(name);
+            details.Add(L.T(name));
             if (name.Contains("saver", StringComparison.OrdinalIgnoreCase) || name.Contains("ahorro", StringComparison.OrdinalIgnoreCase) || name.Contains("economi", StringComparison.OrdinalIgnoreCase))
             {
                 score -= 10;
@@ -202,7 +202,7 @@ public static class ScoreService
         var bios = Wmi.First("SELECT ReleaseDate FROM Win32_BIOS");
         var biosDate = bios is null ? null : Wmi.Date(bios, "ReleaseDate");
         if (biosDate is not null && (DateTime.Now - biosDate.Value).TotalDays > 5 * 365)
-            recs.Add(new Recommendation { Text = $"El BIOS es de {biosDate:MM/yyyy} — buscá actualizaciones de firmware en el sitio del fabricante.", Severity = Severity.None });
+            recs.Add(new Recommendation { Text = L.F("El BIOS es de {0:MM/yyyy} — buscá actualizaciones de firmware en el sitio del fabricante.", biosDate), Severity = Severity.None });
 
         return new ScoreEntry { Name = "Configuración de Windows", Score = Math.Clamp(score, 0, 100), Detail = string.Join(", ", details) };
     }

@@ -50,6 +50,14 @@ public sealed class RadialGauge : ChartBase
         nameof(ShowNeedle), typeof(bool), typeof(RadialGauge),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty ValueScaleProperty = DependencyProperty.Register(
+        nameof(ValueScale), typeof(double), typeof(RadialGauge), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty CaptionScaleProperty = DependencyProperty.Register(
+        nameof(CaptionScale), typeof(double), typeof(RadialGauge), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    /// <summary>Multiplicador del tamaño del valor y de la etiqueta (tamaño de texto elegido en el widget).</summary>
+    public double ValueScale { get => (double)GetValue(ValueScaleProperty); set => SetValue(ValueScaleProperty, value); }
+    public double CaptionScale { get => (double)GetValue(CaptionScaleProperty); set => SetValue(CaptionScaleProperty, value); }
+
     /// <summary>Dibuja una aguja (estilo velocímetro).</summary>
     public bool ShowNeedle { get => (bool)GetValue(ShowNeedleProperty); set => SetValue(ShowNeedleProperty, value); }
 
@@ -128,17 +136,19 @@ public sealed class RadialGauge : ChartBase
         if (half)
         {
             string vh = string.IsNullOrEmpty(ValueText) ? $"{(double)GetValue(DisplayValueProperty):0}" : ValueText;
-            DrawCentered(dc, vh, Math.Max(10, size * 0.14), Foreground, new Point(c.X, c.Y + size * 0.1), bold: true);
+            DrawCentered(dc, vh, Math.Max(10, size * 0.14) * Sc(ValueScale), Foreground, new Point(c.X, c.Y + size * 0.1), bold: true);
             if (!string.IsNullOrEmpty(Caption))
-                DrawCentered(dc, Caption, Math.Max(8, size * 0.07), DimForeground, new Point(c.X, c.Y - r * 0.38));
+                DrawCentered(dc, Caption, Math.Max(8, size * 0.07) * Sc(CaptionScale), DimForeground, new Point(c.X, c.Y - r * 0.38));
             return;
         }
 
         string vt = string.IsNullOrEmpty(ValueText) ? $"{(double)GetValue(DisplayValueProperty):0}" : ValueText;
-        DrawCentered(dc, vt, Math.Max(11, size * 0.19), Foreground, new Point(c.X, c.Y - size * 0.02), bold: true);
+        DrawCentered(dc, vt, Math.Max(11, size * 0.19) * Sc(ValueScale), Foreground, new Point(c.X, c.Y - size * 0.02), bold: true);
         if (!string.IsNullOrEmpty(Caption))
-            DrawCentered(dc, Caption, Math.Max(9, size * 0.085), DimForeground, new Point(c.X, c.Y + r * 0.78));
+            DrawCentered(dc, Caption, Math.Max(9, size * 0.085) * Sc(CaptionScale), DimForeground, new Point(c.X, c.Y + r * 0.78));
     }
+
+    private static double Sc(double v) => double.IsNaN(v) || v <= 0 ? 1 : Math.Clamp(v, 0.3, 4);
 
     private static Geometry Arc(Point c, double r, double startDeg, double sweepDeg)
     {

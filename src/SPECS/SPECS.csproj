@@ -11,13 +11,14 @@
     <AssemblyName>SPECS</AssemblyName>
     <RootNamespace>Specs</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Assets\djsonic.ico</ApplicationIcon>
-    <Version>2.9.0</Version>
-    <Product>SPECS - Diagnóstico del sistema (Edición Dj Sonic)</Product>
-    <Company>Dj Sonic</Company>
-    <Authors>Dj Sonic; unupunct</Authors>
-    <Copyright>Edición en español © 2026 Dj Sonic · Basado en SPECS © 2026 unupunct (MIT)</Copyright>
-    <AssemblyTitle>SPECS - Diagnóstico del sistema</AssemblyTitle>
+    <ApplicationIcon>Assets\optimus.ico</ApplicationIcon>
+    <Version>3.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>SPECS OPTIMUS - Diagnóstico y Optimización del Sistema</Product>
+    <Company>SPECS OPTIMUS</Company>
+    <Authors>unupunct; Dj Sonic</Authors>
+    <Copyright>Basado en SPECS © 2026 unupunct (MIT) · Créditos: Dj Sonic</Copyright>
+    <AssemblyTitle>SPECS OPTIMUS</AssemblyTitle>
     <NeutralLanguage>es-AR</NeutralLanguage>
     <!-- Versión instalable: publicación en carpeta (sin single-file), empaquetada luego con el instalador -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -45,9 +46,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\djsonic.ico" />
+    <Resource Include="Assets\optimus.ico" />
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\Fonts\*.ttf" />
+    <EmbeddedResource Include="Assets\Lang\strings.tsv" LogicalName="Specs.Assets.Lang.strings.tsv" />
   </ItemGroup>
 
 </Project>

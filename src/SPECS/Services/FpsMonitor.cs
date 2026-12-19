@@ -24,13 +24,34 @@ public sealed class FpsMonitor : IDisposable
     private const int DxgiPresentStart = 42, DxgiPresentMpoStart = 55, D3D9PresentStart = 1, DxgKrnlPresentInfo = 184;
     // Palabras clave tomadas de los manifiestos que usa PresentMon (Present_Start de DXGI/D3D9, Present_Info de DxgKrnl).
     private const ulong DxgiPresentKeyword = 0x8000000000000002, D3D9PresentKeyword = 0x8000000000000002, DxgKrnlPresentKeyword = 0x8000000;
-    private const string SessionName = "SPECS-DjSonic-FPS";
+    private const string SessionName = "SPECS-Optimus-FPS";
+    // Nombre usado por versiones anteriores (para cerrar una sesión que haya quedado abierta).
+    private static readonly string[] LegacySessionNames = { "SPECS-" + "DjSonic-FPS" };
 
     private readonly FpsTracker _tracker = new();
     private readonly object _gate = new();
     private readonly int _ownPid = Environment.ProcessId;
     private TraceEventSession? _session;
     private Timer? _flush;
+    private Timer? _sessionTimer;
+
+    // ---------- historial de partidas ----------
+    private sealed class LiveSession
+    {
+        public string Name = "", Api = "";
+        public DateTime Start;
+        public readonly List<float> Samples = new();
+        public int Ticks, Foreground, Idle;
+    }
+    private readonly Dictionary<int, LiveSession> _sessions = new();
+
+    /// <summary>Programas que dibujan cuadros pero no son juegos (no se registran como partidas).</summary>
+    private static readonly HashSet<string> NotGames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "chrome", "msedge", "firefox", "opera", "opera_gx", "brave", "vivaldi", "msedgewebview2", "Discord", "Spotify",
+        "steamwebhelper", "EpicGamesLauncher", "obs64", "vlc", "mpc-hc64", "PotPlayerMini64", "Teams", "ms-teams", "Zoom",
+        "Code", "devenv", "Photoshop", "explorer", "WINWORD", "EXCEL", "POWERPNT", "Outlook", "olk", "Notion", "Slack",
+    };
     private int _generation;
     private volatile bool _running;
 
@@ -75,6 +96,7 @@ public sealed class FpsMonitor : IDisposable
             session.Source.AllEvents += OnEvent;
             // Windows entrega los eventos en tiempo real por tandas (cada ~1 s); forzamos la entrega 5 veces por segundo.
             _flush = new Timer(_ => { try { _session?.Flush(); } catch { } }, null, 200, 200);
+            _sessionTimer = new Timer(_ => { try { UpdateSessions(); } catch (Exception ex) { Log.Warn($"FPS sessions: {ex.Message}"); } }, null, 1000, 1000);
             Status = "Midiendo";
             Log.Info("FPS monitor ETW session started.");
             session.Source.Process();   // bloquea hasta que se cierra la sesión
@@ -82,7 +104,7 @@ public sealed class FpsMonitor : IDisposable
         catch (Exception ex)
         {
             Log.Error("FPS monitor failed", ex);
-            if (gen == _generation) Status = $"No se pudo iniciar el contador: {ex.Message}";
+            if (gen == _generation) Status = L.F("No se pudo iniciar el contador: {0}", ex.Message);
         }
         finally
         {
@@ -164,12 +186,18 @@ public sealed class FpsMonitor : IDisposable
     public void Stop()
     {
         TraceEventSession? s;
+        try { _sessionTimer?.Dispose(); } catch { }
+        _sessionTimer = null;
+        var pending = new List<FpsSession>();
         lock (_gate)
         {
             Interlocked.Increment(ref _generation);
             s = _session; _session = null;
+            foreach (var (pid, ls) in _sessions) if (Finish(pid, ls) is { } fs) pending.Add(fs);
+            _sessions.Clear();
             _tracker.Clear();
         }
+        foreach (var fs in pending) FpsSessionStore.Add(fs);
         try { _flush?.Dispose(); } catch { }
         _flush = null;
         try { s?.Dispose(); } catch { }
@@ -178,6 +206,71 @@ public sealed class FpsMonitor : IDisposable
     }
 
     public void Dispose() => Stop();
+
+    /// <summary>Una vez por segundo: detecta partidas que empiezan y terminan y guarda sus estadísticas.</summary>
+    private void UpdateSessions()
+    {
+        if (!AppSettings.Current.FpsRecordSessions) return;
+        int fg = 0;
+        try { GetWindowThreadProcessId(GetForegroundWindow(), out fg); } catch { }
+        var finished = new List<FpsSession>();
+        lock (_gate)
+        {
+            long now = Stopwatch.GetTimestamp();
+            var pids = _tracker.Pids.ToList();
+            foreach (var pid in pids)
+            {
+                string name = ProcName(pid);
+                if (name.Length == 0 || Ignored.Contains(name) || NotGames.Contains(name)) continue;
+                var e = _tracker.Evaluate(pid, now);
+                bool active = e.Fps is >= 1;
+                if (!_sessions.TryGetValue(pid, out var ls))
+                {
+                    if (!active) continue;
+                    _sessions[pid] = ls = new LiveSession { Name = name, Start = DateTime.Now };
+                    _tracker.ResetSession(pid);
+                }
+                if (active)
+                {
+                    ls.Samples.Add((float)e.Fps!.Value);
+                    ls.Ticks++; ls.Idle = 0; ls.Api = e.Api;
+                    if (pid == fg) ls.Foreground++;
+                }
+                else ls.Idle++;
+            }
+            foreach (var (pid, ls) in _sessions.ToList())
+            {
+                if (pids.Contains(pid) && ls.Idle < 10) continue;
+                _sessions.Remove(pid);
+                if (Finish(pid, ls) is { } fs) finished.Add(fs);
+            }
+        }
+        foreach (var fs in finished)
+        {
+            Log.Info($"FPS session saved: {fs.Game} {fs.AvgFps:0} FPS");
+            FpsSessionStore.Add(fs);
+        }
+    }
+
+    /// <summary>Arma el registro de la partida, o null si fue demasiado corta o no estuvo en primer plano.</summary>
+    private FpsSession? Finish(int pid, LiveSession ls)
+    {
+        if (ls.Ticks < 60 || ls.Foreground < ls.Ticks / 2 || ls.Samples.Count == 0) return null;
+        var stats = _tracker.Session(pid);
+        double avg = stats?.AverageFps ?? ls.Samples.Average(x => x);
+        if (avg < 5) return null;
+        double low = stats?.OnePercentLow ?? ls.Samples.Min();
+        // hasta 600 puntos para el gráfico
+        var pts = new List<float>();
+        int bucket = Math.Max(1, (int)Math.Ceiling(ls.Samples.Count / 600.0));
+        for (int i = 0; i < ls.Samples.Count; i += bucket)
+            pts.Add(ls.Samples.Skip(i).Take(bucket).Average());
+        return new FpsSession
+        {
+            Game = ls.Name, Api = ls.Api, Start = ls.Start, DurationSec = ls.Ticks,
+            AvgFps = Math.Round(avg, 1), Low1 = Math.Round(low, 1), MinFps = ls.Samples.Min(), MaxFps = ls.Samples.Max(), Samples = pts,
+        };
+    }
 
     /// <summary>
     /// Si SPECS se cerró de golpe con el contador encendido, la sesión de Windows puede quedar abierta.
@@ -188,10 +281,14 @@ public sealed class FpsMonitor : IDisposable
         try
         {
             if (!(TraceEventSession.IsElevated() ?? false)) return;
-            if (!TraceEventSession.GetActiveSessionNames().Contains(SessionName)) return;
-            using var s = TraceEventSession.GetActiveSession(SessionName);
-            s?.Stop();
-            Log.Info("Closed orphan FPS ETW session.");
+            var active = TraceEventSession.GetActiveSessionNames();
+            foreach (var name in LegacySessionNames.Append(SessionName))
+            {
+                if (!active.Contains(name)) continue;
+                using var s = TraceEventSession.GetActiveSession(name);
+                s?.Stop();
+                Log.Info($"Closed orphan FPS ETW session {name}.");
+            }
         }
         catch (Exception ex) { Log.Warn($"Orphan FPS session: {ex.Message}"); }
     }

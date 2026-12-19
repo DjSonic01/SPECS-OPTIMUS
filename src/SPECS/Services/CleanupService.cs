@@ -35,7 +35,7 @@ public sealed class CleanTarget : ObservableObject
     public long Bytes { get => _bytes; set { Set(ref _bytes, value); OnPropertyChanged(nameof(SizeText)); } }
     public int Files { get => _files; set { Set(ref _files, value); OnPropertyChanged(nameof(SizeText)); } }
     public string Status { get => _status; set => Set(ref _status, value); }
-    public string SizeText => Bytes < 0 ? "—" : Bytes == 0 ? "Vacío" : $"{Format.Bytes((ulong)Bytes)} · {Files:N0} archivos";
+    public string SizeText => Bytes < 0 ? "—" : Bytes == 0 ? "Vacío" : L.F("{0} · {1:N0} archivos", Format.Bytes((ulong)Bytes), Files);
     public bool HasWarning => !string.IsNullOrEmpty(Warning);
 }
 
@@ -264,7 +264,7 @@ public static class CleanupService
             foreach (var d in SafeAllDirs(dir).OrderByDescending(x => x.Length))
                 try { if (!Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d); } catch { }
         }
-        t.Status = skipped > 0 ? $"Liberado {Format.Bytes((ulong)freed)} · {skipped:N0} en uso o protegidos" : $"Liberado {Format.Bytes((ulong)freed)}";
+        t.Status = skipped > 0 ? L.F("Liberado {0} · {1:N0} en uso o protegidos", Format.Bytes((ulong)freed), skipped) : L.F("Liberado {0}", Format.Bytes((ulong)freed));
         return (freed, deleted, skipped);
     }
 
@@ -321,7 +321,7 @@ public static class CleanupService
         long before = RecycleBinSize();
         const uint SHERB_NOCONFIRMATION = 1, SHERB_NOPROGRESSUI = 2, SHERB_NOSOUND = 4;
         int hr = SHEmptyRecycleBin(IntPtr.Zero, null, SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND);
-        return hr == 0 || before == 0 ? (before, $"Liberado {Format.Bytes((ulong)before)}") : (0, "No se pudo vaciar la papelera");
+        return hr == 0 || before == 0 ? (before, L.F("Liberado {0}", Format.Bytes((ulong)before))) : (0, "No se pudo vaciar la papelera");
     }
 
     // ---------------- herramientas de Windows ----------------

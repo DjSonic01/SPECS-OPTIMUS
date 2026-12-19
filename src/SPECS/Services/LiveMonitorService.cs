@@ -14,8 +14,14 @@ public sealed class LiveSample
     public double NetDownMbps { get; init; }
     public double NetUpMbps { get; init; }
     public double? CpuTempC { get; init; }
+    /// <summary>Temperatura de cada núcleo (o CCD en AMD), si el procesador la informa.</summary>
+    public List<(string Name, float Value, int Order)> CoreTemps { get; init; } = new();
+    /// <summary>Uso y temperatura de cada núcleo (desglose).</summary>
+    public List<CoreReading> Cores { get; init; } = new();
     public double? GpuTempC { get; init; }
     public double? GpuPercent { get; init; }
+    /// <summary>Cada placa de video con su temperatura por zona (primero las dedicadas).</summary>
+    public List<GpuReading> Gpus { get; init; } = new();
     public int? BatteryPercent { get; init; }
     /// <summary>Actividad (0–100 %) de cada unidad por letra, p. ej. "C:" → 12.</summary>
     public Dictionary<string, double> DrivePercent { get; init; } = new();
@@ -125,12 +131,22 @@ public sealed class LiveMonitorService : IDisposable
             Timed("Unidades", () => { SampleDrives(drives); return 0; }, 0);
 
         float? cpuTemp = null, gpuTemp = null, gpuLoad = null;
+        var coreTemps = new List<(string, float, int)>();
+        var cores = new List<CoreReading>();
+        var gpus = new List<GpuReading>();
         if (cfg.MonSensors)
         {
             Timed("Sensores", () => { SensorService.Instance.Update(); return 0; }, 0);
             cpuTemp = Timed("Temp. CPU", () => SensorService.Instance.CpuTemperature(), null);
-            gpuTemp = Timed("Temp. GPU", () => SensorService.Instance.GpuTemperature(), null);
-            gpuLoad = Timed("GPU", () => SensorService.Instance.GpuLoad() ?? GpuLoadFromCounters(), null);
+            coreTemps = Timed("Temp. núcleos", () => SensorService.Instance.CpuCoreTemperatures(), coreTemps);
+            cores = Timed("Núcleos", () => SensorService.Instance.CpuCores(), cores);
+            gpus = Timed("Zonas GPU", () => SensorService.Instance.GpuReadings(), gpus);
+            // la placa principal (dedicada si hay) da la temperatura y el uso generales; si no informa, como antes
+            var main = gpus.FirstOrDefault(g => g.General is not null || g.Load is not null);
+            // (la temperatura compartida con la CPU de una integrada sin sensor no cuenta: dispararía alertas de GPU por la CPU)
+            float? own = main is null ? null : main.Temps.TryGetValue("core", out var mc) ? mc : main.Temps.Count > 0 ? main.Temps.Values.First() : null;
+            gpuTemp = own ?? Timed("Temp. GPU", () => SensorService.Instance.GpuTemperature(), null);
+            gpuLoad = main?.Load ?? Timed("GPU", () => SensorService.Instance.GpuLoad() ?? GpuLoadFromCounters(), null);
         }
 
         int? battery = Timed("Batería", SampleBattery, null);
@@ -145,8 +161,11 @@ public sealed class LiveMonitorService : IDisposable
             NetDownMbps = down,
             NetUpMbps = up,
             CpuTempC = cpuTemp,
+            CoreTemps = coreTemps,
+            Cores = cores,
             GpuTempC = gpuTemp,
             GpuPercent = gpuLoad,
+            Gpus = gpus,
             BatteryPercent = battery,
             DrivePercent = drives,
         };

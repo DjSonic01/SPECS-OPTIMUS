@@ -207,6 +207,6 @@ public static class SmartService
         0xF1 => "Escrituras totales del host",
         0xF2 => "Lecturas totales del host",
         0xF9 => "Escrituras NAND totales",
-        _ => $"Atributo del fabricante 0x{id:X2}"
+        _ => L.F("Atributo del fabricante 0x{0:X2}", id)
     };
 }

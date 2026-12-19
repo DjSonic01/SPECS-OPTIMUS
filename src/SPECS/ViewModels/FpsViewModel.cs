@@ -14,10 +14,22 @@ public sealed class FpsViewModel : ObservableObject
     private string _fpsText = "—", _detailText = "", _processText = "", _statusText = "";
     private double _fpsValue;
 
-    public FpsViewModel()
+    private readonly LiveMonitorViewModel _live;
+    private bool _liveSubscribed;
+    private string _systemText = "";
+
+    public FpsViewModel(LiveMonitorViewModel live)
     {
+        _live = live;
         _timer.Tick += (_, _) => Tick();
         ThemeService.ThemeChanged += () => OnPropertyChanged(nameof(TextBrush));
+        FpsSessionStore.Changed += () => Application.Current?.Dispatcher.BeginInvoke(RefreshSessions);
+        ClearSessionsCommand = new RelayCommand(() =>
+        {
+            if (Msg.Show("¿Borrar todo el historial de partidas?", "SPECS OPTIMUS", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                FpsSessionStore.Clear();
+        });
+        RefreshSessions();
     }
 
     public static string[] Corners { get; } = { "Arriba a la izquierda", "Arriba a la derecha" };
@@ -87,7 +99,67 @@ public sealed class FpsViewModel : ObservableObject
     public bool ShowFrameTime { get => AppSettings.Current.FpsShowFrameTime; set { AppSettings.Current.FpsShowFrameTime = value; Save(); OnPropertyChanged(); } }
     public bool ShowLow { get => AppSettings.Current.FpsShowLow; set { AppSettings.Current.FpsShowLow = value; Save(); OnPropertyChanged(); } }
     public bool ShowProcess { get => AppSettings.Current.FpsShowProcess; set { AppSettings.Current.FpsShowProcess = value; Save(); OnPropertyChanged(); } }
-    public bool Hotkey { get => AppSettings.Current.FpsHotkey; set { AppSettings.Current.FpsHotkey = value; Save(); OnPropertyChanged(); _overlayHost?.ApplyHotkey(); } }
+    public string HotkeyText => HotkeyService.Get("fps") is { Length: > 0 } k ? k : "sin atajo (se configura en Configuración)";
+
+    // Datos del sistema en el contador
+    public bool ShowCpu { get => AppSettings.Current.FpsShowCpu; set { AppSettings.Current.FpsShowCpu = value; Save(); OnPropertyChanged(); SyncLive(); } }
+    public bool ShowGpu { get => AppSettings.Current.FpsShowGpu; set { AppSettings.Current.FpsShowGpu = value; Save(); OnPropertyChanged(); SyncLive(); } }
+    public bool ShowRam { get => AppSettings.Current.FpsShowRam; set { AppSettings.Current.FpsShowRam = value; Save(); OnPropertyChanged(); SyncLive(); } }
+    public string SystemText { get => _systemText; private set => Set(ref _systemText, value); }
+
+    private void SyncLive()
+    {
+        bool need = IsEnabled && (ShowCpu || ShowGpu || ShowRam);
+        if (need && !_liveSubscribed) { _live.Subscribe(this); _liveSubscribed = true; }
+        else if (!need && _liveSubscribed) { _live.Unsubscribe(this); _liveSubscribed = false; SystemText = ""; }
+    }
+
+    private string BuildSystemText()
+    {
+        var lines = new List<string>();
+        if (ShowCpu) lines.Add($"CPU {_live.Cpu.CurrentValue:0} %" + (_live.CpuTempValue > 0 ? $"  {_live.CpuTempValue:0} °C" : ""));
+        if (ShowGpu && _live.HasGpu) lines.Add($"GPU {_live.Gpu.CurrentValue:0} %" + (_live.GpuTempValue > 0 ? $"  {_live.GpuTempValue:0} °C" : ""));
+        if (ShowRam) lines.Add($"RAM {_live.Ram.CurrentValue:0} %");
+        return string.Join("\n", lines);
+    }
+
+    // ---------- historial de partidas ----------
+    public bool RecordSessions { get => AppSettings.Current.FpsRecordSessions; set { AppSettings.Current.FpsRecordSessions = value; Save(); OnPropertyChanged(); } }
+    public bool Background { get => AppSettings.Current.FpsBackground; set { AppSettings.Current.FpsBackground = value; Save(); OnPropertyChanged(); Sync(); } }
+    public System.Collections.ObjectModel.ObservableCollection<FpsSession> Sessions { get; } = new();
+    private FpsSession? _selectedSession;
+    public FpsSession? SelectedSession
+    {
+        get => _selectedSession;
+        set
+        {
+            Set(ref _selectedSession, value);
+            SessionSeries = value is null ? Array.Empty<Controls.IChartSeries>() : new Controls.IChartSeries[] { new StaticSeries("FPS", value.Samples.Select(x => (double)x).ToList(), "Chart1Brush") };
+            SessionMax = value is null ? 60 : Math.Max(30, Math.Ceiling(value.MaxFps / 30) * 30);
+            var prev = value is null ? null : FpsSessionStore.PreviousOf(value);
+            SessionCompare = value is null ? "" : prev is null ? "Primera partida registrada de este juego."
+                : L.F("Comparado con la partida anterior ({0}): promedio {1}, 1 % bajo {2}.", prev.DateText, Delta(value.AvgFps, prev.AvgFps), Delta(value.Low1, prev.Low1));
+            OnPropertyChanged(nameof(SessionSeries)); OnPropertyChanged(nameof(SessionMax)); OnPropertyChanged(nameof(SessionCompare)); OnPropertyChanged(nameof(HasSession));
+        }
+    }
+    public IReadOnlyList<Controls.IChartSeries> SessionSeries { get; private set; } = Array.Empty<Controls.IChartSeries>();
+    public double SessionMax { get; private set; } = 60;
+    public string SessionCompare { get; private set; } = "";
+    public bool HasSession => SelectedSession is not null;
+    public bool HasSessions => Sessions.Count > 0;
+    public RelayCommand ClearSessionsCommand { get; }
+
+    private static string Delta(double now, double before) =>
+        before <= 0 ? "—" : $"{(now - before) / before * 100:+0;-0;0} % ({before:0} → {now:0})";
+
+    private void RefreshSessions()
+    {
+        var sel = SelectedSession;
+        Sessions.Clear();
+        foreach (var x in FpsSessionStore.Items.OrderByDescending(x => x.Start)) Sessions.Add(x);
+        SelectedSession = sel is not null && Sessions.Contains(sel) ? sel : Sessions.FirstOrDefault();
+        OnPropertyChanged(nameof(HasSessions));
+    }
 
     // ---------- lectura ----------
     public string FpsText { get => _fpsText; private set => Set(ref _fpsText, value); }
@@ -101,14 +173,12 @@ public sealed class FpsViewModel : ObservableObject
 
     public RelayCommand ToggleCommand => new(() => IsEnabled = !IsEnabled);
 
-    /// <summary>Ventana invisible que recibe la tecla rápida (se crea en Sync).</summary>
-    private Views.FpsHotkeyHost? _overlayHost;
+    public void RefreshHotkey() => OnPropertyChanged(nameof(HotkeyText));
 
     public void Sync()
     {
-        _overlayHost ??= new Views.FpsHotkeyHost(this);
-        _overlayHost.ApplyHotkey();
-
+        OnPropertyChanged(nameof(HotkeyText));
+        SyncLive();
         if (IsEnabled)
         {
             FpsMonitor.Instance.Start();
@@ -125,7 +195,8 @@ public sealed class FpsViewModel : ObservableObject
         {
             _timer.Stop();
             _overlay?.Close();
-            FpsMonitor.Instance.Stop();
+            // Con «registrar partidas en segundo plano» el monitor sigue midiendo aunque el contador esté oculto.
+            if (Background && RecordSessions) FpsMonitor.Instance.Start(); else FpsMonitor.Instance.Stop();
             FpsText = "—"; DetailText = ""; ProcessText = "";
             StatusText = "El contador está apagado.";
         }
@@ -145,7 +216,7 @@ public sealed class FpsViewModel : ObservableObject
                 if (ShowLow && r.Low1 is { } low) parts.Add($"1% {low:0}");
                 DetailText = string.Join("  ·  ", parts);
                 ProcessText = ShowProcess ? $"{r.Process} · {r.Api}" : "";
-                StatusText = $"Midiendo «{r.Process}» ({r.Api}): {fps:0.0} FPS";
+                StatusText = L.F("Midiendo «{0}» ({1}): {2:0.0} FPS", r.Process, r.Api, fps);
             }
             else
             {
@@ -158,8 +229,19 @@ public sealed class FpsViewModel : ObservableObject
                     : FpsMonitor.Instance.Status;
             }
             OnPropertyChanged(nameof(HasDetail));
+            if (_liveSubscribed) SystemText = BuildSystemText();
             _overlay?.KeepOnTop();
         }
         catch (Exception ex) { Log.Warn($"FPS tick: {ex.Message}"); }
     }
+}
+
+/// <summary>Serie fija para graficar una partida guardada.</summary>
+public sealed class StaticSeries : Controls.IChartSeries
+{
+    public StaticSeries(string name, IReadOnlyList<double> values, string colorKey) { Name = name; Values = values; ColorKey = colorKey; }
+    public string Name { get; }
+    public IReadOnlyList<double> Values { get; }
+    public int Count => Values.Count;
+    public string ColorKey { get; }
 }

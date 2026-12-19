@@ -1,0 +1,228 @@
+<UserControl x:Class="Specs.Views.WindowsHubView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <!-- Pestañas de la sección -->
+        <ListBox DockPanel.Dock="Top" Style="{StaticResource ChipList}" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}" Margin="0,0,12,4">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Padding="16,8" CornerRadius="10" Background="{DynamicResource CardBrush}">
+                        <TextBlock Text="{Binding}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Grid>
+            <!-- ================= INFORMACIÓN ================= -->
+            <ContentControl Content="{Binding Section}" Visibility="{Binding Tab, Converter={StaticResource EqVis}, ConverterParameter=Información}"/>
+
+            <!-- ================= INICIO AUTOMÁTICO ================= -->
+            <DockPanel DataContext="{Binding Autoruns}" Margin="0,0,12,8"
+                       Visibility="{Binding DataContext.Tab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EqVis}, ConverterParameter=Inicio automático}">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Inicio automático" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Programas que se abren solos al iniciar Windows. Destildá los que no querés que arranquen: no se desinstala ni se borra nada, y podés volver a tildarlos cuando quieras."
+                               Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                    <Border Style="{StaticResource Card}" Padding="14,10">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox Width="260" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" ToolTip="Filtrar por nombre, descripción, publisher o ruta"/>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding HideMicrosoft}" Margin="16,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Ocultar los de Microsoft"/>
+                                    </CheckBox>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Content="{Binding DeleteMissingText}" Command="{Binding DeleteMissingCommand}" Margin="0,0,8,0"
+                                            ToolTip="Borra las entradas que apuntan a un programa que ya no está (con respaldo)"
+                                            Visibility="{Binding HasMissing, Converter={StaticResource BoolVis}}"/>
+                                    <Button Content="Abrir carpeta de respaldos" Command="{Binding OpenBackupsCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="Actualizar" Command="{Binding RefreshCommand}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource SevGoodBrush}" Margin="0,8,0,0"/>
+                            <TextBlock Text="{Binding Message}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding Message, Converter={StaticResource NullVis}}"/>
+                        </StackPanel>
+                    </Border>
+                    <ProgressBar Style="{StaticResource BusyBar}" Margin="0,0,0,6" Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}"/>
+                </StackPanel>
+                <Border Style="{StaticResource Card}" Padding="10,4,10,4">
+                    <DockPanel>
+                        <!-- encabezados (clic para ordenar) -->
+                        <Grid DockPanel.Dock="Top" Margin="6,0,18,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="1.5*"/>
+                                <ColumnDefinition Width="2.4*"/>
+                                <ColumnDefinition Width="1.6*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="1" Style="{StaticResource ColumnHeader}" Content="PROGRAMA CON AUTOARRANQUE" Command="{Binding SortCommand}" CommandParameter="Programa"/>
+                            <Button Grid.Column="2" Style="{StaticResource ColumnHeader}" Content="DESCRIPCIÓN" Command="{Binding SortCommand}" CommandParameter="Descripción"/>
+                            <Button Grid.Column="3" Style="{StaticResource ColumnHeader}" Content="PUBLISHER" Command="{Binding SortCommand}" CommandParameter="Publisher"/>
+                            <Button Grid.Column="4" Style="{StaticResource ColumnHeader}" Content="RUTA DE INSTALACIÓN" Command="{Binding SortCommand}" CommandParameter="Ruta"/>
+                            <Button Grid.Column="5" Style="{StaticResource ColumnHeader}" Content="ÚLTIMA VEZ ABIERTO" Command="{Binding SortCommand}" CommandParameter="Última vez"/>
+                        </Grid>
+                        <ListBox Style="{StaticResource PlainList}" ItemsSource="{Binding View}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="1.5*"/>
+                                            <ColumnDefinition Width="2.4*"/>
+                                            <ColumnDefinition Width="1.6*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox Style="{StaticResource Tick}" IsChecked="{Binding Enabled, Mode=OneWay}" ToolTip="Tildado = arranca con Windows"
+                                                  Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                                        <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Command}"/>
+                                            <TextBlock Text="{Binding Location}" Style="{StaticResource Dim}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                            <StackPanel Orientation="Horizontal" Visibility="{Binding Missing, Converter={StaticResource BoolVis}}">
+                                                <TextBlock Text="El archivo ya no existe" Foreground="{DynamicResource SevCriticalBrush}" FontSize="11" VerticalAlignment="Center"/>
+                                                <Button Style="{StaticResource WidgetIconButton}" Content="&#xE74D;" FontSize="11" Margin="6,0,0,0" Foreground="{DynamicResource SevCriticalBrush}"
+                                                        ToolTip="Eliminar esta entrada del inicio automático (se guarda un respaldo)"
+                                                        Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Description}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" MaxHeight="36" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Publisher}" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="{Binding Publisher}"/>
+                                        <DockPanel Grid.Column="4" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource WidgetIconButton}" Content="&#xE8DA;" FontSize="11" ToolTip="Abrir la carpeta"
+                                                    Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                                            <TextBlock Text="{Binding InstallFolder}" Style="{StaticResource Dim}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ExePath}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <TextBlock Grid.Column="5" Text="{Binding LastRunText}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+            </DockPanel>
+
+            <!-- ================= DESINSTALAR PROGRAMAS ================= -->
+            <DockPanel DataContext="{Binding Uninstaller}" Margin="0,0,12,8"
+                       Visibility="{Binding DataContext.Tab, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EqVis}, ConverterParameter=Desinstalar programas}">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Desinstalar programas" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Usa el desinstalador original del programa y después busca los restos que deja (carpetas, accesos directos, registro, arranque y tareas). Antes de borrar te muestra la lista; los archivos van a la Papelera y el registro se respalda."
+                               Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                    <Border Style="{StaticResource Card}" BorderBrush="{DynamicResource SevWarningBrush}" Visibility="{Binding IsNotAdmin, Converter={StaticResource BoolVis}}" Padding="14,8">
+                        <Grid>
+                            <TextBlock Text="Como administrador se encuentran y se pueden borrar también los restos del registro del equipo y las tareas programadas."
+                                       Foreground="{DynamicResource SevWarningBrush}" TextWrapping="Wrap" Margin="0,0,230,0" VerticalAlignment="Center"/>
+                            <Button HorizontalAlignment="Right" Content="Ejecutar como administrador"
+                                    Command="{Binding DataContext.RunAsAdminCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="380"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <!-- lista de programas -->
+                    <Border Style="{StaticResource Card}" Padding="10,10,6,6" Margin="0,0,10,0">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top">
+                                <Grid>
+                                    <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" Margin="0,0,96,0" ToolTip="Buscar por nombre o publisher"/>
+                                    <Button HorizontalAlignment="Right" Content="Actualizar" Command="{Binding RefreshCommand}" IsEnabled="{Binding IsIdle}"/>
+                                </Grid>
+                                <TextBlock Text="{Binding Count}" Style="{StaticResource Dim}" Margin="2,6,0,4"/>
+                            </StackPanel>
+                            <ListBox Style="{StaticResource PlainList}" ItemsSource="{Binding View}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsIdle}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Cursor="Hand">
+                                            <StackPanel Margin="0,0,70,0">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Style="{StaticResource Dim}" FontSize="11" TextTrimming="CharacterEllipsis"><Run Text="{Binding Publisher, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Version, Mode=OneWay}"/></TextBlock>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding SizeText}" Style="{StaticResource Dim}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+                    <!-- detalle y restos -->
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <Grid>
+                            <TextBlock Text="Elegí un programa de la lista." Style="{StaticResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Visibility="{Binding HasSelection, Converter={StaticResource InvBoolVis}}"/>
+                            <DockPanel Visibility="{Binding HasSelection, Converter={StaticResource BoolVis}}">
+                                <StackPanel DockPanel.Dock="Top">
+                                    <TextBlock Text="{Binding Selected.Name}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                        <TextBlock Text="Publisher" Style="{StaticResource Dim}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Selected.Publisher}" Foreground="{DynamicResource TextBrush}"/>
+                                        <TextBlock Grid.Row="1" Text="Versión" Style="{StaticResource Dim}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Selected.Version}" Foreground="{DynamicResource TextBrush}"/>
+                                        <TextBlock Grid.Row="2" Text="Instalado" Style="{StaticResource Dim}"/>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Foreground="{DynamicResource TextBrush}"><Run Text="{Binding Selected.DateText, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Selected.SizeText, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Selected.Scope, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Grid.Row="3" Text="Ruta de instalación" Style="{StaticResource Dim}"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Selected.InstallLocation}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Row="4" Text="Desinstalador" Style="{StaticResource Dim}"/>
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Selected.UninstallString}" Style="{StaticResource Dim}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Selected.UninstallString}"/>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                        <Button Style="{StaticResource AccentButton}" Content="Desinstalar y buscar restos" Command="{Binding UninstallCommand}" IsEnabled="{Binding IsIdle}" Margin="0,0,8,0"/>
+                                        <Button Content="Sólo buscar restos" Command="{Binding ScanCommand}" IsEnabled="{Binding IsIdle}" Margin="0,0,8,0"
+                                                ToolTip="Para programas que ya desinstalaste o cuyo desinstalador no funciona"/>
+                                        <Button Content="Cancelar" Command="{Binding CancelCommand}" Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}"/>
+                                    </StackPanel>
+                                    <ProgressBar Style="{StaticResource BusyBar}" Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}"/>
+                                    <TextBlock Text="{Binding Status}" Foreground="{DynamicResource SevGoodBrush}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="{Binding Status, Converter={StaticResource NullVis}}"/>
+                                    <TextBlock Text="{Binding Warning}" Foreground="{DynamicResource SevWarningBrush}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding Warning, Converter={StaticResource NullVis}}"/>
+                                </StackPanel>
+                                <!-- acciones sobre los restos -->
+                                <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="{Binding HasLeftovers, Converter={StaticResource BoolVis}}">
+                                    <Button Content="Abrir carpeta de respaldos" Command="{Binding OpenBackupsCommand}" HorizontalAlignment="Left"/>
+                                    <Button Style="{StaticResource AccentButton}" Content="Eliminar los restos marcados" Command="{Binding RemoveCommand}" IsEnabled="{Binding IsIdle}" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <ListBox Style="{StaticResource PlainList}" ItemsSource="{Binding Leftovers}" Margin="0,12,0,0" Visibility="{Binding HasLeftovers, Converter={StaticResource BoolVis}}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="34"/>
+                                                    <ColumnDefinition Width="58"/>
+                                                    <ColumnDefinition Width="120"/>
+                                                    <ColumnDefinition/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox Style="{StaticResource Tick}" IsChecked="{Binding IsChecked}"/>
+                                                <Border Grid.Column="1" CornerRadius="6" Padding="6,2" Background="{DynamicResource AccentDimBrush}" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding ConfidenceText}" FontSize="11" FontWeight="Bold" Foreground="{Binding ConfidenceKey, Converter={StaticResource ResKeyBrush}}"/>
+                                                </Border>
+                                                <TextBlock Grid.Column="2" Text="{Binding Kind}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                                <StackPanel Grid.Column="3" Margin="0,0,10,0">
+                                                    <TextBlock Text="{Binding Path}" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                                                    <TextBlock Text="{Binding Reason}" Style="{StaticResource Dim}" FontSize="11"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding SizeText}" Style="{StaticResource Dim}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                    <Button Style="{StaticResource WidgetIconButton}" Content="&#xE8DA;" FontSize="11" ToolTip="Abrir"
+                                                            Command="{Binding DataContext.OpenLeftoverCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

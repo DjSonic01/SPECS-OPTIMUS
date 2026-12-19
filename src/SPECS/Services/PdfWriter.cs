@@ -30,15 +30,26 @@ public sealed class PdfWriter
         if (_y - needed < Margin) NewPage();
     }
 
+    /// <summary>Traduce conservando la sangría inicial («   Salud» → «   Health»).</summary>
+    private static string Tr(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return text;
+        int lead = text.Length - text.TrimStart().Length;
+        return text[..lead] + Specs.Core.L.T(text[lead..]);
+    }
+
     public void Title(string text)
     {
+        text = Tr(text);
         EnsureSpace(40);
-        _content.AppendLine($"BT /F2 22 Tf 0.23 0.51 0.96 rg {Margin:0.##} {_y:0.##} Td ({Esc(text)}) Tj ET");
+        int size = text.Length > 40 ? 15 : 22;   // los títulos largos se achican para no salirse de la página
+        _content.AppendLine($"BT /F2 {size} Tf 0.23 0.51 0.96 rg {Margin:0.##} {_y:0.##} Td ({Esc(text)}) Tj ET");
         _y -= 30;
     }
 
     public void Heading(string text)
     {
+        text = Tr(text);
         EnsureSpace(34);
         _y -= 10;
         _content.AppendLine($"BT /F2 13 Tf 0.35 0.61 1 rg {Margin:0.##} {_y:0.##} Td ({Esc(text)}) Tj ET");
@@ -49,6 +60,7 @@ public sealed class PdfWriter
 
     public void KeyValue(string key, string value, (double r, double g, double b)? dot = null)
     {
+        key = Tr(key); value = Tr(value ?? "");
         foreach (var chunk in Wrap(value, 68))
         {
             EnsureSpace(14);
@@ -63,8 +75,32 @@ public sealed class PdfWriter
         }
     }
 
+    /// <summary>Gráfico de barras horizontales: etiqueta, barra proporcional (0..1) y valor.</summary>
+    public void BarChart(string title, IReadOnlyList<(string Label, double Fraction, string Value, (double r, double g, double b) Color)> bars)
+    {
+        if (bars.Count == 0) return;
+        title = Tr(title);
+        EnsureSpace(26 + Math.Min(bars.Count, 6) * 18);
+        _content.AppendLine($"BT /F2 10 Tf 0.2 0.22 0.25 rg {Margin:0.##} {_y:0.##} Td ({Esc(title)}) Tj ET");
+        _y -= 16;
+        const double barX = Margin + 175, barW = 250, barH = 9;
+        foreach (var (label0, frac, value0, c) in bars)
+        {
+            string label = Tr(label0), value = Tr(value0);
+            EnsureSpace(18);
+            double f = Math.Clamp(double.IsNaN(frac) ? 0 : frac, 0, 1);
+            _content.AppendLine($"BT /F1 9 Tf 0.3 0.32 0.36 rg {Margin + 4:0.##} {_y:0.##} Td ({Esc(label.Length > 40 ? label[..40] + "..." : label)}) Tj ET");
+            _content.AppendLine($"0.92 0.93 0.95 rg {barX:0.##} {_y - 1:0.##} {barW:0.##} {barH:0.##} re f");
+            if (f > 0) _content.AppendLine($"{c.r:0.###} {c.g:0.###} {c.b:0.###} rg {barX:0.##} {_y - 1:0.##} {barW * f:0.##} {barH:0.##} re f");
+            _content.AppendLine($"BT /F2 9 Tf 0.12 0.13 0.15 rg {barX + barW + 10:0.##} {_y:0.##} Td ({Esc(value)}) Tj ET");
+            _y -= 17;
+        }
+        _y -= 8;
+    }
+
     public void Paragraph(string text)
     {
+        text = Tr(text);
         foreach (var line in Wrap(text, 100))
         {
             EnsureSpace(13);

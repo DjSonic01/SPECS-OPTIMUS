@@ -38,23 +38,27 @@ public sealed class TrayService : IDisposable
         try { if (Environment.ProcessPath is { } exe) ico = System.Drawing.Icon.ExtractAssociatedIcon(exe); } catch { }
 
         var menu = new WinForms.ContextMenuStrip();
-        var open = new WinForms.ToolStripMenuItem("Abrir SPECS", null, (_, _) => ShowWindow()) { Font = new System.Drawing.Font(WinForms.Control.DefaultFont, System.Drawing.FontStyle.Bold) };
-        _widgetItem = new WinForms.ToolStripMenuItem("Mostrar widget", null, (_, _) => _vm.Widget.IsEnabled = !_vm.Widget.IsEnabled);
-        var fps = new WinForms.ToolStripMenuItem("Mostrar contador de FPS", null, (_, _) => _vm.Fps.IsEnabled = !_vm.Fps.IsEnabled);
-        var live = new WinForms.ToolStripMenuItem("Monitor en vivo", null, (_, _) => { ShowWindow(); Navigate("Monitor en vivo"); });
-        var bench = new WinForms.ToolStripMenuItem("Pruebas de rendimiento", null, (_, _) => { ShowWindow(); Navigate("Pruebas de rendimiento"); });
-        var exit = new WinForms.ToolStripMenuItem("Salir", null, (_, _) => Exit());
+        var open = new WinForms.ToolStripMenuItem(L.T("Abrir SPECS OPTIMUS"), null, (_, _) => ShowWindow()) { Font = new System.Drawing.Font(WinForms.Control.DefaultFont, System.Drawing.FontStyle.Bold) };
+        _widgetItem = new WinForms.ToolStripMenuItem(L.T("Mostrar widget"), null, (_, _) => _vm.Widgets.ToggleAll());
+        var fps = new WinForms.ToolStripMenuItem(L.T("Mostrar contador de FPS"), null, (_, _) => _vm.Fps.IsEnabled = !_vm.Fps.IsEnabled);
+        var live = new WinForms.ToolStripMenuItem(L.T("Monitor en vivo"), null, (_, _) => { ShowWindow(); Navigate("Monitor en vivo"); });
+        var bench = new WinForms.ToolStripMenuItem(L.T("Pruebas de rendimiento"), null, (_, _) => { ShowWindow(); Navigate("Pruebas de rendimiento"); });
+        var exit = new WinForms.ToolStripMenuItem(L.T("Salir"), null, (_, _) => Exit());
         menu.Items.AddRange(new WinForms.ToolStripItem[] { open, _widgetItem, fps, new WinForms.ToolStripSeparator(), live, bench, new WinForms.ToolStripSeparator(), exit });
         menu.Opening += (_, _) =>
         {
-            if (_widgetItem is not null) _widgetItem.Text = _vm.Widget.IsEnabled ? "Ocultar widget" : "Mostrar widget";
-            fps.Text = _vm.Fps.IsEnabled ? "Ocultar contador de FPS" : "Mostrar contador de FPS";
+            if (_widgetItem is not null)
+            {
+                bool any = _vm.Widgets.All.Any(w => w.IsEnabled), many = _vm.Widgets.All.Count > 1;
+                _widgetItem.Text = L.T(any ? (many ? "Ocultar widgets" : "Ocultar widget") : (many ? "Mostrar widgets" : "Mostrar widget"));
+            }
+            fps.Text = L.T(_vm.Fps.IsEnabled ? "Ocultar contador de FPS" : "Mostrar contador de FPS");
         };
 
         _icon = new WinForms.NotifyIcon
         {
             Icon = ico ?? System.Drawing.SystemIcons.Application,
-            Text = "SPECS · Edición Dj Sonic",
+            Text = "SPECS OPTIMUS",
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -71,14 +75,14 @@ public sealed class TrayService : IDisposable
     {
         if (_icon is null) return;
         var l = _vm.LiveMonitor;
-        var text = $"SPECS · Dj Sonic\nCPU {l.Cpu.CurrentValue:0}%  RAM {l.Ram.CurrentValue:0}%  {l.CpuTemp}";
+        var text = $"SPECS OPTIMUS\nCPU {l.Cpu.CurrentValue:0}%  RAM {l.Ram.CurrentValue:0}%  {l.CpuTemp}";
         _icon.Text = text.Length > 127 ? text[..127] : text;
     }
 
     /// <summary>Globo de notificación junto al reloj.</summary>
     public void Notify(string title, string text)
     {
-        try { _icon?.ShowBalloonTip(4000, title, text, WinForms.ToolTipIcon.Info); } catch { }
+        try { _icon?.ShowBalloonTip(4000, L.T(title), L.T(text), WinForms.ToolTipIcon.Info); } catch { }
     }
 
     /// <summary>Esconde la ventana en la bandeja (sin botón en la barra de tareas).</summary>
@@ -90,7 +94,7 @@ public sealed class TrayService : IDisposable
         if (!_hintShown)
         {
             _hintShown = true;
-            try { _icon.ShowBalloonTip(2500, "SPECS sigue funcionando", "Hacé clic en este ícono para abrirlo.", WinForms.ToolTipIcon.Info); } catch { }
+            try { _icon.ShowBalloonTip(2500, L.T("SPECS OPTIMUS sigue funcionando"), L.T("Hacé clic en este ícono para abrirlo."), WinForms.ToolTipIcon.Info); } catch { }
         }
     }
 

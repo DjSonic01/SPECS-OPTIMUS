@@ -109,7 +109,7 @@ public static class MemoryOptimizer
                 catch { fail++; }
                 finally { p.Dispose(); }
             }
-            log.Add($"Working set de procesos: {ok} procesos vaciados" + (fail > 0 ? $" ({fail} protegidos)" : ""));
+            log.Add(L.F("Working set de procesos: {0} procesos vaciados", ok) + (fail > 0 ? L.F(" ({0} protegidos)", fail) : ""));
         }
         if (o.SystemCache)
             log.Add(quota && SetSystemFileCacheSize(new IntPtr(-1), new IntPtr(-1), 0)
@@ -134,7 +134,7 @@ public static class MemoryOptimizer
                 try { Marshal.StructureToPtr(info, ptr, false); done = NtSetSystemInformation(SystemCombinePhysicalMemoryInformation, ptr, size) == 0; }
                 finally { Marshal.FreeHGlobal(ptr); }
             }
-            log.Add(done ? "Combinación de páginas idénticas: realizada" : "Combinación de páginas: no disponible (requiere administrador y Windows 10+)");
+            log.Add(L.T(done ? "Combinación de páginas idénticas: realizada" : "Combinación de páginas: no disponible (requiere administrador y Windows 10+)"));
         }
         return log;
     }

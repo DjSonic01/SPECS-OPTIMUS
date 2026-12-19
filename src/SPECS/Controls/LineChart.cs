@@ -51,6 +51,16 @@ public sealed class LineChart : ChartBase
     /// <summary>Color fijo para todas las series (si es null se usa el color de cada serie).</summary>
     public Brush? StrokeOverride { get => (Brush?)GetValue(StrokeOverrideProperty); set => SetValue(StrokeOverrideProperty, value); }
 
+    public static readonly DependencyProperty FillTopOpacityProperty = DependencyProperty.Register(
+        nameof(FillTopOpacity), typeof(double), typeof(LineChart),
+        new FrameworkPropertyMetadata(0.33, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty FillBottomOpacityProperty = DependencyProperty.Register(
+        nameof(FillBottomOpacity), typeof(double), typeof(LineChart),
+        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    /// <summary>Opacidad del relleno del modo área arriba y abajo del gráfico (el widget usa un relleno más marcado).</summary>
+    public double FillTopOpacity { get => (double)GetValue(FillTopOpacityProperty); set => SetValue(FillTopOpacityProperty, value); }
+    public double FillBottomOpacity { get => (double)GetValue(FillBottomOpacityProperty); set => SetValue(FillBottomOpacityProperty, value); }
+
     public static readonly DependencyProperty BarModeProperty = DependencyProperty.Register(
         nameof(BarMode), typeof(bool), typeof(LineChart),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -79,7 +89,7 @@ public sealed class LineChart : ChartBase
     protected override void Render(DrawingContext dc)
     {
         double w = ActualWidth, h = ActualHeight;
-        if (w < 30 || h < 20) return;
+        if (w < 12 || h < 10) return;
 
         // Fondo transparente para que el control reciba eventos de mouse.
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
@@ -164,11 +174,33 @@ public sealed class LineChart : ChartBase
             geo.Freeze();
 
             Brush? fill = null;
-            if (FillArea && brush is SolidColorBrush scb)
+            // Se decide por el valor (no por cómo se asignó): dentro de una plantilla, como en el widget, el valor no es «local».
+            bool customFill = FillTopOpacity != (double)FillTopOpacityProperty.DefaultMetadata.DefaultValue || FillBottomOpacity > 0;
+            if (FillArea && !customFill && brush is SolidColorBrush appBrush)
             {
-                var c = scb.Color;
+                // gráficos de la app: el relleno suave de siempre
+                var c = appBrush.Color;
                 fill = new LinearGradientBrush(Color.FromArgb(series.Count > 1 ? (byte)45 : (byte)85, c.R, c.G, c.B),
                                                Color.FromArgb(0, c.R, c.G, c.B), 90);
+                fill.Freeze();
+            }
+            else if (FillArea)
+            {
+                // El degradé se mide sobre toda el área del gráfico (no sobre la figura): el relleno se ve parejo
+                // aunque la línea esté baja, también en gráficos chicos como los del widget.
+                var c = brush is SolidColorBrush scb ? scb.Color
+                      : brush is GradientBrush gb && gb.GradientStops.Count > 0 ? gb.GradientStops[0].Color : Colors.DodgerBlue;
+                double aTop = Math.Clamp(FillTopOpacity, 0, 1) * (series.Count > 1 ? 0.55 : 1), aBottom = Math.Clamp(FillBottomOpacity, 0, 1);
+                fill = new LinearGradientBrush
+                {
+                    MappingMode = BrushMappingMode.Absolute,
+                    StartPoint = new Point(0, plot.Top), EndPoint = new Point(0, plot.Bottom),
+                    GradientStops =
+                    {
+                        new GradientStop(Color.FromArgb((byte)(aTop * 255), c.R, c.G, c.B), 0),
+                        new GradientStop(Color.FromArgb((byte)(aBottom * 255), c.R, c.G, c.B), 1),
+                    },
+                };
                 fill.Freeze();
             }
             var pen = new Pen(brush, 2) { LineJoin = PenLineJoin.Round };

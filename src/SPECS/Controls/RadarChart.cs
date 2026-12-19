@@ -66,7 +66,7 @@ public sealed class RadarChart : ChartBase
             dc.DrawEllipse(Stroke, null, p, 3.5, 3.5);
 
             var lp = At(i, 1.0);
-            var ft = Text($"{items[i].Name}  {items[i].Score:0}", 11, Foreground, true);
+            var ft = Text($"{Specs.Core.L.T(items[i].Name)}  {items[i].Score:0}", 11, Foreground, true);
             double dx = lp.X - c.X, dy = lp.Y - c.Y;
             double x = dx > 5 ? lp.X + 6 : dx < -5 ? lp.X - ft.Width - 6 : lp.X - ft.Width / 2;
             double y = dy > 5 ? lp.Y + 4 : dy < -5 ? lp.Y - ft.Height - 4 : lp.Y - ft.Height / 2;

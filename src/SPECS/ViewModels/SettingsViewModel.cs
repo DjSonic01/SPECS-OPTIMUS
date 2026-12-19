@@ -10,11 +10,29 @@ public sealed class SettingsViewModel : ObservableObject
 
     public SettingsViewModel()
     {
-        _theme = ThemeService.Themes.FirstOrDefault(t => t.Name == AppSettings.Current.Theme) ?? ThemeService.Themes[0];
+        _theme = AppSettings.Current.Theme == ThemeService.CustomName ? ThemeService.CustomPalette
+               : ThemeService.Themes.FirstOrDefault(t => t.Name == AppSettings.Current.Theme) ?? ThemeService.Themes[0];
+        Editor = new ThemeEditorViewModel(this);
         _accent = ThemeService.Accents.FirstOrDefault(a => a.Name == AppSettings.Current.Accent) ?? ThemeService.Accents[0];
     }
 
-    public ThemePalette[] Themes => ThemeService.Themes.Where(t => !t.IsSkin).ToArray();
+    public ThemePalette[] Themes => ThemeService.Themes.Where(t => !t.IsSkin).Append(ThemeService.CustomPalette).ToArray();
+    public ThemeEditorViewModel Editor { get; }
+
+    /// <summary>El editor cambió el tema personalizado: se reconstruye y, si está en uso, se vuelve a aplicar.</summary>
+    public void CustomChanged(bool select)
+    {
+        bool inUse = _theme.Name == ThemeService.CustomName;
+        ThemeService.RebuildCustom();
+        if (inUse || select)
+        {
+            _theme = ThemeService.CustomPalette;
+            AppSettings.Current.Theme = ThemeService.CustomName;
+            Persist();
+        }
+        OnPropertyChanged(nameof(Themes));
+        OnPropertyChanged(nameof(SelectedTheme));
+    }
     public ThemePalette[] Skins => ThemeService.Themes.Where(t => t.IsSkin).ToArray();
     public WidgetViewModel? Widget { get; set; }
     public AccentOption[] Accents => ThemeService.Accents;
@@ -76,6 +94,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     // Fuentes del monitoreo en vivo (widget, Monitor en vivo)
     public bool MonSensors { get => AppSettings.Current.MonSensors; set { AppSettings.Current.MonSensors = value; AppSettings.Current.Save(); OnPropertyChanged(); } }
+    public bool ShowIntegratedGpu { get => AppSettings.Current.ShowIntegratedGpu; set { AppSettings.Current.ShowIntegratedGpu = value; AppSettings.Current.Save(); OnPropertyChanged(); } }
     public bool MonNetwork { get => AppSettings.Current.MonNetwork; set { AppSettings.Current.MonNetwork = value; AppSettings.Current.Save(); OnPropertyChanged(); } }
     public bool MonDiskActivity { get => AppSettings.Current.MonDiskActivity; set { AppSettings.Current.MonDiskActivity = value; AppSettings.Current.Save(); OnPropertyChanged(); } }
 
@@ -117,7 +136,7 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
-    public string InterfaceOpacityText => $"{InterfaceOpacity * 100:0} % de opacidad del fondo";
+    public string InterfaceOpacityText => L.F("{0:0} % de opacidad del fondo", InterfaceOpacity * 100);
 
     public string[] FontNames => FontCatalog.Names;
 

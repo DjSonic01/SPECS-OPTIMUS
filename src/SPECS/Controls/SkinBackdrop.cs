@@ -8,12 +8,15 @@ namespace Specs.Controls;
 /// <summary>
 /// Capa de fondo decorativa de los skins. Se dibuja detrás del contenido y no recibe clics.
 /// "eq" = ecualizador animado + onda · "pixel" = cuadrícula arcade · "scan" = líneas CRT
-/// "rgb" = brillos de color · "sunset" = sol poniente con palmeras.
+/// "rgb" = brillos de color · "sunset" = sol poniente con palmeras · "eqled" = vúmetro LED verde/amarillo/rojo
+/// "w98" = escritorio clásico con protector de pantalla de polígonos.
 /// </summary>
 public sealed class SkinBackdrop : FrameworkElement
 {
     private readonly DispatcherTimer _timer = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(90) };
     private readonly Random _rnd = new(7);
+    private readonly AeroScenes _aero = new();   // Clásico XP y Frutiger Aero
+    private readonly NeonDeepScenes _deep = new();   // variantes de DJ Neón y skins submarinas
     private double[] _bars = Array.Empty<double>();
     private double[] _targets = Array.Empty<double>();
     private double _phase;
@@ -27,7 +30,15 @@ public sealed class SkinBackdrop : FrameworkElement
         {
             // Con la ventana minimizada no se anima: no tiene sentido gastar CPU/GPU en algo que no se ve.
             if (Window.GetWindow(this) is { WindowState: WindowState.Minimized }) return;
-            Step(); InvalidateVisual();
+            switch (Deco)
+            {
+                case "eqled": StepLed(); break;
+                case "w98": StepPolys(); break;
+                case "xp" or "aerowater" or "aeronature" or "aeroaurora": _aero.Step(Deco, ActualWidth, ActualHeight); break;
+                case var d when NeonDeepScenes.Handles(d): _deep.Step(d, ActualWidth, ActualHeight); break;
+                default: Step(); break;
+            }
+            InvalidateVisual();
         };
         ThemeService.ThemeChanged += OnTheme;
         Loaded += (_, _) => OnTheme();
@@ -39,7 +50,9 @@ public sealed class SkinBackdrop : FrameworkElement
 
     private void OnTheme()
     {
-        if (Deco == "eq" && IsLoaded && IsVisible) _timer.Start(); else _timer.Stop();
+        bool animated = Deco is "eq" or "eqled" or "w98" or "xp" or "aerowater" or "aeronature" or "aeroaurora" || NeonDeepScenes.Handles(Deco);
+        _timer.Interval = TimeSpan.FromMilliseconds(Deco is "eq" ? 90 : 50);
+        if (animated && IsLoaded && IsVisible) _timer.Start(); else _timer.Stop();
         InvalidateVisual();
     }
 
@@ -83,6 +96,11 @@ public sealed class SkinBackdrop : FrameworkElement
         switch (Deco)
         {
             case "eq": DrawEq(dc, w, h, accent, c2, c4); break;
+            case "eqled": DrawLed(dc, w, h); break;
+            case "w98": DrawPolys(dc, w, h); break;
+            case "image": DrawImage(dc, w, h); break;
+            case "xp" or "aerowater" or "aeronature" or "aeroaurora": _aero.Draw(dc, Deco, w, h); break;
+            case var d when NeonDeepScenes.Handles(d): _deep.Draw(dc, d, w, h); break;
             case "pixel": DrawPixel(dc, w, h, accent, c2); break;
             case "pixel16": DrawBlack16(dc, w, h); break;
             case "fami": DrawFami(dc, w, h); break;
@@ -133,6 +151,217 @@ public sealed class SkinBackdrop : FrameworkElement
             double tw = 0.5 + 0.5 * Math.Sin(_phase * 1.5 + i);
             dc.DrawEllipse(A(accent, (byte)(40 + 90 * tw)), null, new Point(x, y), 1.4, 1.4);
         }
+    }
+
+    // ---------- DJ Neón Negro: vúmetro de barras LED ----------
+    private double[] _led = Array.Empty<double>(), _ledTarget = Array.Empty<double>(), _peak = Array.Empty<double>();
+    private int[] _peakHold = Array.Empty<int>();
+    private const double LedSeg = 7, LedGap = 3;
+    private static readonly Color LedGreen = Color.FromRgb(0x2B, 0xFF, 0x5A), LedYellow = Color.FromRgb(0xFF, 0xE1, 0x1A), LedRed = Color.FromRgb(0xFF, 0x2B, 0x2B);
+    private Brush? _litG, _litY, _litR, _dimG, _dimY, _dimR;
+    private (double colW, double bottom) _ledKey;
+
+    private void StepLed()
+    {
+        int n = Math.Clamp((int)(ActualWidth / 22), 16, 120);
+        if (_led.Length != n)
+        {
+            _led = new double[n]; _ledTarget = new double[n]; _peak = new double[n]; _peakHold = new int[n];
+        }
+        _phase += 0.09;
+        bool kick = _rnd.NextDouble() < 0.12;   // «golpe de bombo»: levanta las frecuencias graves
+        for (int i = 0; i < n; i++)
+        {
+            double band = i / (double)(n - 1);
+            if (_rnd.NextDouble() < 0.25)
+                _ledTarget[i] = Math.Clamp((0.2 + 0.75 * _rnd.NextDouble()) * (1 - 0.45 * band) + 0.12 * Math.Sin(_phase * 2 + i * 0.5), 0.04, 1);
+            if (kick && band < 0.35) _ledTarget[i] = Math.Min(1, _ledTarget[i] + 0.4);
+            double d = _ledTarget[i] - _led[i];
+            _led[i] += d > 0 ? d * 0.6 : d * 0.16;   // sube rápido, baja lento (como un vúmetro)
+            if (_led[i] >= _peak[i]) { _peak[i] = _led[i]; _peakHold[i] = 12; }
+            else if (_peakHold[i] > 0) _peakHold[i]--;
+            else _peak[i] = Math.Max(_led[i], _peak[i] - 0.025);
+        }
+    }
+
+    /// <summary>Pincel en mosaico: un LED por celda (columna × segmento), alineado con la base del vúmetro.</summary>
+    private static Brush LedTile(Color c, byte alpha, double colW, double bottom)
+    {
+        double gapX = Math.Max(2, colW * 0.18);
+        var led = new GeometryDrawing(new SolidColorBrush(Color.FromArgb(alpha, c.R, c.G, c.B)), null,
+            new RectangleGeometry(new Rect(gapX / 2, LedGap, Math.Max(1, colW - gapX), LedSeg), 1.2, 1.2));
+        var tile = new DrawingGroup();
+        tile.Children.Add(new GeometryDrawing(Brushes.Transparent, null, new RectangleGeometry(new Rect(0, 0, colW, LedSeg + LedGap))));
+        tile.Children.Add(led);
+        var b = new DrawingBrush(tile)
+        {
+            TileMode = TileMode.Tile, Stretch = Stretch.Fill,
+            Viewbox = new Rect(0, 0, colW, LedSeg + LedGap), ViewboxUnits = BrushMappingMode.Absolute,
+            Viewport = new Rect(0, bottom, colW, LedSeg + LedGap), ViewportUnits = BrushMappingMode.Absolute,
+        };
+        b.Freeze();
+        return b;
+    }
+
+    private void DrawLed(DrawingContext dc, double w, double h)
+    {
+        if (_led.Length == 0) StepLed();
+        int n = _led.Length;
+        double colW = w / n, pitch = LedSeg + LedGap, bottom = h - 6;
+        int segs = (int)(h * 0.55 / pitch);
+        if (segs < 4 || colW < 4) return;
+        if (_litG is null || _ledKey != (colW, bottom))
+        {
+            _ledKey = (colW, bottom);
+            _litG = LedTile(LedGreen, 215, colW, bottom); _litY = LedTile(LedYellow, 215, colW, bottom); _litR = LedTile(LedRed, 225, colW, bottom);
+            _dimG = LedTile(LedGreen, 26, colW, bottom); _dimY = LedTile(LedYellow, 26, colW, bottom); _dimR = LedTile(LedRed, 30, colW, bottom);
+        }
+        int gEnd = (int)Math.Round(segs * 0.55), yEnd = (int)Math.Round(segs * 0.8);
+        // LEDs apagados (se ven tenues, como en un equipo de audio)
+        dc.DrawRectangle(_dimG, null, new Rect(0, bottom - gEnd * pitch, w, gEnd * pitch));
+        dc.DrawRectangle(_dimY, null, new Rect(0, bottom - yEnd * pitch, w, (yEnd - gEnd) * pitch));
+        dc.DrawRectangle(_dimR, null, new Rect(0, bottom - segs * pitch, w, (segs - yEnd) * pitch));
+        for (int i = 0; i < n; i++)
+        {
+            double x = i * colW;
+            int lit = Math.Clamp((int)Math.Round(_led[i] * segs), 0, segs);
+            int g = Math.Min(lit, gEnd);
+            if (g > 0) dc.DrawRectangle(_litG, null, new Rect(x, bottom - g * pitch, colW, g * pitch));
+            if (lit > gEnd) { int top = Math.Min(lit, yEnd); dc.DrawRectangle(_litY, null, new Rect(x, bottom - top * pitch, colW, (top - gEnd) * pitch)); }
+            if (lit > yEnd) dc.DrawRectangle(_litR, null, new Rect(x, bottom - lit * pitch, colW, (lit - yEnd) * pitch));
+            // LED de pico que queda un instante arriba y cae despacio
+            int p = Math.Clamp((int)Math.Round(_peak[i] * segs), 0, segs);
+            if (p > lit && p > 0)
+            {
+                var pb = p > yEnd ? _litR : p > gEnd ? _litY : _litG;
+                dc.DrawRectangle(pb, null, new Rect(x, bottom - p * pitch, colW, pitch));
+            }
+        }
+        // línea de osciloscopio tenue arriba
+        var geo = new StreamGeometry();
+        using (var ctx = geo.Open())
+        {
+            double mid = h * 0.22;
+            ctx.BeginFigure(new Point(0, mid), false, false);
+            for (double x = 0; x <= w; x += 6)
+            {
+                double env = Math.Sin(x / w * Math.PI);
+                double y = mid + Math.Sin(x * 0.05 + _phase * 2.2) * 16 * env + Math.Sin(x * 0.13 - _phase * 3.1) * 6 * env;
+                ctx.LineTo(new Point(x, y), true, true);
+            }
+        }
+        geo.Freeze();
+        dc.DrawGeometry(null, new Pen(A(LedGreen, 55), 1.5), geo);
+    }
+
+    // ---------- Escritorio clásico 98: protector de pantalla de polígonos ----------
+    private sealed class Poly
+    {
+        public readonly Point[] P = new Point[4];
+        public readonly Vector[] V = new Vector[4];
+        public readonly Queue<Point[]> Trail = new();
+        public double Hue;
+    }
+    private Poly[]? _polys;
+
+    private void StepPolys()
+    {
+        double w = ActualWidth, h = ActualHeight;
+        if (w < 20 || h < 20) return;
+        if (_polys is null)
+        {
+            _polys = new Poly[2];
+            for (int k = 0; k < 2; k++)
+            {
+                var p = new Poly { Hue = k * 0.5 };
+                for (int i = 0; i < 4; i++)
+                {
+                    p.P[i] = new Point(_rnd.NextDouble() * w, _rnd.NextDouble() * h);
+                    p.V[i] = new Vector((_rnd.NextDouble() < 0.5 ? -1 : 1) * (2.5 + _rnd.NextDouble() * 4), (_rnd.NextDouble() < 0.5 ? -1 : 1) * (2.5 + _rnd.NextDouble() * 4));
+                }
+                _polys[k] = p;
+            }
+        }
+        foreach (var p in _polys)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var pt = p.P[i] + p.V[i];
+                if (pt.X < 0 || pt.X > w) { p.V[i].X = -p.V[i].X; pt.X = Math.Clamp(pt.X, 0, w); }
+                if (pt.Y < 0 || pt.Y > h) { p.V[i].Y = -p.V[i].Y; pt.Y = Math.Clamp(pt.Y, 0, h); }
+                p.P[i] = pt;
+            }
+            p.Trail.Enqueue((Point[])p.P.Clone());
+            while (p.Trail.Count > 9) p.Trail.Dequeue();
+            p.Hue = (p.Hue + 0.003) % 1;
+        }
+    }
+
+    private static Color Hsv(double hue, double s, double v)
+    {
+        double h6 = hue * 6, f = h6 - Math.Floor(h6);
+        double p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+        var (r, g, b) = ((int)Math.Floor(h6) % 6) switch { 0 => (v, t, p), 1 => (q, v, p), 2 => (p, v, t), 3 => (p, q, v), 4 => (t, p, v), _ => (v, p, q) };
+        return Color.FromRgb((byte)(r * 255), (byte)(g * 255), (byte)(b * 255));
+    }
+
+    private void DrawPolys(DrawingContext dc, double w, double h)
+    {
+        if (_polys is null) StepPolys();
+        if (_polys is null) return;
+        foreach (var p in _polys)
+        {
+            var col = Hsv(p.Hue, 0.85, 1);
+            int count = p.Trail.Count, j = 0;
+            foreach (var pts in p.Trail)
+            {
+                j++;
+                byte alpha = (byte)(35 + 190 * j / Math.Max(1, count));
+                var geo = new StreamGeometry();
+                using (var ctx = geo.Open())
+                {
+                    ctx.BeginFigure(pts[0], false, true);
+                    ctx.PolyLineTo(new[] { pts[1], pts[2], pts[3] }, true, false);
+                }
+                geo.Freeze();
+                dc.DrawGeometry(null, new Pen(A(col, alpha), j == count ? 2 : 1.4), geo);
+            }
+        }
+    }
+
+    // ---------- Tema personalizado: imagen de fondo ----------
+    private System.Windows.Media.Imaging.BitmapImage? _img;
+    private string _imgPath = "";
+
+    private void DrawImage(DrawingContext dc, double w, double h)
+    {
+        var path = Specs.Core.AppSettings.Current.CustomImage;
+        if (path != _imgPath)
+        {
+            _imgPath = path; _img = null;
+            try
+            {
+                if (System.IO.File.Exists(path))
+                {
+                    var b = new System.Windows.Media.Imaging.BitmapImage();
+                    b.BeginInit();
+                    b.UriSource = new Uri(path);
+                    b.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                    b.CreateOptions = System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreImageCache;
+                    b.DecodePixelWidth = 2560;
+                    b.EndInit();
+                    b.Freeze();
+                    _img = b;
+                }
+            }
+            catch (Exception ex) { Specs.Core.Log.Warn($"Background image: {ex.Message}"); }
+        }
+        if (_img is null || _img.PixelWidth == 0) return;
+        double scale = Math.Max(w / _img.Width, h / _img.Height);   // llenar recortando (como «Rellenar» en Windows)
+        double iw = _img.Width * scale, ih = _img.Height * scale;
+        dc.PushOpacity(Math.Clamp(Specs.Core.AppSettings.Current.CustomImageOpacity, 0.05, 1));
+        dc.DrawImage(_img, new Rect((w - iw) / 2, (h - ih) / 2, iw, ih));
+        dc.Pop();
     }
 
     // ---------- Arcade 16 bits ----------

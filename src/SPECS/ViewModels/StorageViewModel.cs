@@ -68,8 +68,8 @@ public sealed class StorageDeviceViewModel : ObservableObject
         g.AddIf(d.IsSsd, "Vida útil estimada", HealthAnalyzer.EstimateLifespan(d));
         g.AddIf(d.PerformancePercent >= 0, "Rendimiento estimado", $"{d.PerformancePercent:0}%");
         foreach (var v in d.Volumes)
-            g.Add($"Volumen {v.DriveLetter} ({v.FileSystem})",
-                $"{Format.Bytes(v.UsedBytes)} usados de {Format.Bytes(v.TotalBytes)} ({v.UsedPercent:0}%) — {Format.Bytes(v.FreeBytes)} libres",
+            g.Add(L.F("Volumen {0} ({1})", v.DriveLetter, v.FileSystem),
+                L.F("{0} usados de {1} ({2:0}%) — {3} libres", Format.Bytes(v.UsedBytes), Format.Bytes(v.TotalBytes), v.UsedPercent, Format.Bytes(v.FreeBytes)),
                 v.UsedPercent > 90 ? Severity.Warning : Severity.None);
         return g;
     }
@@ -118,7 +118,7 @@ public sealed class StorageViewModel : ObservableObject
         Resort();
         if (devices.All(d => d.SmartAttributes.Count == 0 && d.TemperatureC is null))
             AccessNote = "No se pudieron leer los atributos SMART detallados con los permisos actuales. " +
-                         "Ejecutá SPECS como administrador para ver SMART completo, temperatura y desgaste.";
+                         "Ejecutá SPECS OPTIMUS como administrador para ver SMART completo, temperatura y desgaste.";
         IsLoading = false;
     }
 

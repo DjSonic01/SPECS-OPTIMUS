@@ -27,9 +27,21 @@ public sealed class OptimizationViewModel : ObservableObject
     private readonly DispatcherTimer _autoTimer = new() { Interval = TimeSpan.FromSeconds(15) };
     private DateTime _lastAuto = DateTime.MinValue;
 
-    public OptimizationViewModel(DashboardViewModel dash)
+    public OptimizationViewModel(DashboardViewModel dash, GameModeService gameMode)
     {
         _dash = dash;
+        GameMode = new GameModeViewModel(gameMode);
+        UseSelectionCommand = new RelayCommand(() =>
+        {
+            AppSettings.Current.CleanScheduleTargets = Targets.Where(t => t.IsChecked).Select(t => t.Name).ToList();
+            AppSettings.Current.Save(); RaiseSchedule();
+        });
+        RunScheduleNowCommand = new RelayCommand(async () =>
+        {
+            if (ScheduledCleanupService.Instance is { } svc) ScheduleStatusExtra = await svc.RunAsync(scheduled: false);
+            RaiseSchedule();
+        });
+        if (ScheduledCleanupService.Instance is { } sc) sc.Finished += () => System.Windows.Application.Current?.Dispatcher.BeginInvoke(RaiseSchedule);
         foreach (var t in CleanupService.BuildTargets()) Targets.Add(t);
         AnalyzeCommand = new RelayCommand(async () => await AnalyzeAsync());
         CleanCommand = new RelayCommand(async () => await CleanAsync());
@@ -58,11 +70,60 @@ public sealed class OptimizationViewModel : ObservableObject
             if (!Set(ref _tab, value)) return;
             if (value == "Memoria RAM") { RefreshMemory(); RefreshProcesses(); _memTimer.Start(); }
             else _memTimer.Stop();
+            if (value == "Modo juego") GameMode.RefreshRunning();
         }
     }
 
     public RelayCommand<string> TabCommand { get; }
-    public string[] Tabs { get; } = { "Limpieza", "Espacio en disco", "Memoria RAM" };
+    public string[] Tabs { get; } = { "Limpieza", "Espacio en disco", "Memoria RAM", "Archivos grandes", "Modo juego" };
+    public FileFinderViewModel Finder { get; } = new();
+    public GameModeViewModel GameMode { get; }
+
+    // ================= Limpieza programada =================
+    public bool ScheduleEnabled
+    {
+        get => AppSettings.Current.CleanScheduleEnabled;
+        set
+        {
+            AppSettings.Current.CleanScheduleEnabled = value;
+            if (value && AppSettings.Current.CleanScheduleTargets.Count == 0)
+                AppSettings.Current.CleanScheduleTargets = Targets.Where(t => t.IsChecked && !t.HasWarning).Select(t => t.Name).ToList();
+            if (value && AppSettings.Current.CleanScheduleLast == default) AppSettings.Current.CleanScheduleLast = DateTime.Now;
+            AppSettings.Current.Save(); RaiseSchedule();
+        }
+    }
+    public string[] ScheduleFrequencies => ScheduledCleanupService.Frequencies;
+    public string ScheduleFreq
+    {
+        get => ScheduledCleanupService.Frequencies.Contains(AppSettings.Current.CleanScheduleFreq) ? AppSettings.Current.CleanScheduleFreq : "Semanal";
+        set { AppSettings.Current.CleanScheduleFreq = value; AppSettings.Current.Save(); RaiseSchedule(); }
+    }
+    public string ScheduleTargetsText
+    {
+        get
+        {
+            var t = AppSettings.Current.CleanScheduleTargets;
+            return t.Count == 0 ? "Categorías: las seguras (sin advertencias). Marcá otras arriba y tocá «Usar la selección actual»."
+                                : L.F("Categorías ({0}): {1}.", t.Count, string.Join(", ", t.Select(L.T)));
+        }
+    }
+    private string _scheduleExtra = "";
+    public string ScheduleStatusExtra { get => _scheduleExtra; set => Set(ref _scheduleExtra, value); }
+    public string ScheduleStatus
+    {
+        get
+        {
+            var s = AppSettings.Current;
+            string last = string.IsNullOrEmpty(s.CleanScheduleSummary) ? "Todavía no se ejecutó." : L.F("Última: {0}", s.CleanScheduleSummary);
+            return ScheduledCleanupService.NextRun is { } n ? L.F("{0} Próxima: {1:dd/MM/yyyy}.", last, n) : last;
+        }
+    }
+    public RelayCommand UseSelectionCommand { get; }
+    public RelayCommand RunScheduleNowCommand { get; }
+    private void RaiseSchedule()
+    {
+        foreach (var n in new[] { nameof(ScheduleEnabled), nameof(ScheduleFreq), nameof(ScheduleTargetsText), nameof(ScheduleStatus) }) OnPropertyChanged(n);
+    }
     public bool IsAdmin => CleanupService.IsAdmin();
     public bool IsNotAdmin => !IsAdmin;
     public bool IsBusy { get => _busy; set => Set(ref _busy, value); }
@@ -79,7 +140,7 @@ public sealed class OptimizationViewModel : ObservableObject
         get
         {
             var b = Targets.Where(t => t.Category.StartsWith("Navegador")).Select(t => t.Category.Replace("Navegador · ", "")).Distinct().ToList();
-            return b.Count == 0 ? "No se detectaron navegadores compatibles." : $"Navegadores detectados: {string.Join(", ", b)}";
+            return b.Count == 0 ? "No se detectaron navegadores compatibles." : L.F("Navegadores detectados: {0}", string.Join(", ", b));
         }
     }
 
@@ -100,7 +161,7 @@ public sealed class OptimizationViewModel : ObservableObject
             });
             long total = Targets.Where(t => t.IsChecked && t.Bytes > 0).Sum(t => t.Bytes);
             long all = Targets.Where(t => t.Bytes > 0).Sum(t => t.Bytes);
-            Summary = $"Se pueden liberar {Format.Bytes((ulong)total)} con lo seleccionado ({Format.Bytes((ulong)all)} en total).";
+            Summary = L.F("Se pueden liberar {0} con lo seleccionado ({1} en total).", Format.Bytes((ulong)total), Format.Bytes((ulong)all));
         }
         catch (Exception ex) { Log.Error("Cleanup analyze failed", ex); Summary = $"El análisis falló: {ex.Message}"; }
         finally { IsBusy = false; }
@@ -113,12 +174,12 @@ public sealed class OptimizationViewModel : ObservableObject
         if (selected.Count == 0) { Summary = "No hay nada tildado."; return; }
 
         var blocked = selected.Select(t => (t, p: CleanupService.RunningBlocker(t))).Where(x => x.p is not null).ToList();
-        string warn = string.Join("\n", selected.Where(t => t.HasWarning).Select(t => $"• {t.Name}: {t.Warning}"));
-        string msg = $"Se van a borrar {selected.Count} elementos:\n\n" + string.Join("\n", selected.Select(t => $"• {t.Name}  ({t.SizeText})")) +
-                     (warn.Length > 0 ? $"\n\nAtención:\n{warn}" : "") +
-                     (blocked.Count > 0 ? $"\n\nNavegadores abiertos (se saltean; cerralos y volvé a limpiar):\n{string.Join("\n", blocked.Select(b => $"• {b.t.Name}"))}" : "") +
+        string warn = string.Join("\n", selected.Where(t => t.HasWarning).Select(t => $"• {L.T(t.Name)}: {L.T(t.Warning)}"));
+        string msg = L.F("Se van a borrar {0} elementos:\n\n", selected.Count) + string.Join("\n", selected.Select(t => $"• {L.T(t.Name)}  ({t.SizeText})")) +
+                     (warn.Length > 0 ? L.F("\n\nAtención:\n{0}", warn) : "") +
+                     (blocked.Count > 0 ? L.F("\n\nNavegadores abiertos (se saltean; cerralos y volvé a limpiar):\n{0}", string.Join("\n", blocked.Select(b => $"• {L.T(b.t.Name)}"))) : "") +
                      "\n\nLos archivos en uso se saltean. ¿Continuar?";
-        if (MessageBox.Show(msg, "SPECS — Confirmar limpieza", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (Msg.Show(msg, "SPECS OPTIMUS — Confirmar limpieza", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         IsBusy = true;
         Summary = "Limpiando…";
@@ -135,7 +196,7 @@ public sealed class OptimizationViewModel : ObservableObject
                 catch (Exception ex) { t.Status = $"Error: {ex.Message}"; }
             }
         });
-        Summary = $"Listo: se liberaron {Format.Bytes((ulong)freed)}.";
+        Summary = L.F("Listo: se liberaron {0}.", Format.Bytes((ulong)freed));
         Log.Info($"Cleanup freed {freed} bytes");
         }
         catch (Exception ex) { Log.Error("Cleanup failed", ex); Summary = $"La limpieza se interrumpió: {ex.Message}"; }
@@ -156,29 +217,29 @@ public sealed class OptimizationViewModel : ObservableObject
     {
         var bin = Targets.FirstOrDefault(t => t.Name == "Papelera de reciclaje");
         if (bin is null) return;
-        if (MessageBox.Show("¿Vaciar la papelera de reciclaje de todas las unidades? No se puede deshacer.", "SPECS",
+        if (Msg.Show("¿Vaciar la papelera de reciclaje de todas las unidades? No se puede deshacer.", "SPECS OPTIMUS",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try
         {
             var (freed, _, _) = await Task.Run(() => CleanupService.Clean(bin));
-            DiskResult = $"Papelera vaciada: {Format.Bytes((ulong)freed)} liberados.";
+            DiskResult = L.F("Papelera vaciada: {0} liberados.", Format.Bytes((ulong)freed));
         }
         catch (Exception ex) { Log.Error("Empty bin failed", ex); DiskResult = $"No se pudo vaciar la papelera: {ex.Message}"; }
     }
 
     private async Task ComponentCleanupAsync()
     {
-        if (!IsAdmin) { DiskResult = "La limpieza de componentes de Windows requiere ejecutar SPECS como administrador."; return; }
-        if (MessageBox.Show("Se va a ejecutar la limpieza de componentes de Windows (DISM /StartComponentCleanup).\n" +
+        if (!IsAdmin) { DiskResult = "La limpieza de componentes de Windows requiere ejecutar SPECS OPTIMUS como administrador."; return; }
+        if (Msg.Show("Se va a ejecutar la limpieza de componentes de Windows (DISM /StartComponentCleanup).\n" +
                             "Elimina versiones viejas de componentes que ya fueron reemplazadas por actualizaciones.\n" +
                             "Puede tardar varios minutos y después no se pueden desinstalar esas actualizaciones. ¿Continuar?",
-                "SPECS", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                "SPECS OPTIMUS", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         IsBusy = true;
         try
         {
             DiskResult = "Limpiando componentes de Windows… (puede tardar varios minutos)";
             int code = await CleanupService.RunComponentCleanupAsync();
-            DiskResult = code == 0 ? "Limpieza de componentes de Windows terminada." : $"DISM terminó con código {code}.";
+            DiskResult = code == 0 ? "Limpieza de componentes de Windows terminada." : L.F("DISM terminó con código {0}.", code);
         }
         catch (Exception ex) { Log.Error("DISM failed", ex); DiskResult = $"No se pudo ejecutar DISM: {ex.Message}"; }
         finally { IsBusy = false; }
@@ -188,9 +249,9 @@ public sealed class OptimizationViewModel : ObservableObject
     public MemorySnapshot? Memory { get => _mem; private set { Set(ref _mem, value); OnPropertyChanged(nameof(MemText)); OnPropertyChanged(nameof(UsedPercent)); } }
     public double UsedPercent => Memory?.UsedPercent ?? 0;
     public string MemText => Memory is null ? "" :
-        $"En uso {Format.Bytes(Memory.UsedBytes)} de {Format.Bytes(Memory.TotalBytes)}  ·  Disponible {Format.Bytes(Memory.AvailableBytes)}\n" +
-        $"Lista en espera (caché) {Format.Bytes(Memory.StandbyBytes)}  ·  Modificada {Format.Bytes(Memory.ModifiedBytes)}  ·  Caché del sistema {Format.Bytes(Memory.CacheBytes)}\n" +
-        $"Memoria confirmada {Format.Bytes(Memory.CommitBytes)} de {Format.Bytes(Memory.CommitLimitBytes)}";
+        L.F("En uso {0} de {1}  ·  Disponible {2}\n", Format.Bytes(Memory.UsedBytes), Format.Bytes(Memory.TotalBytes), Format.Bytes(Memory.AvailableBytes)) +
+        L.F("Lista en espera (caché) {0}  ·  Modificada {1}  ·  Caché del sistema {2}\n", Format.Bytes(Memory.StandbyBytes), Format.Bytes(Memory.ModifiedBytes), Format.Bytes(Memory.CacheBytes)) +
+        L.F("Memoria confirmada {0} de {1}", Format.Bytes(Memory.CommitBytes), Format.Bytes(Memory.CommitLimitBytes));
     public string RamResult { get => _ramResult; set => Set(ref _ramResult, value); }
     public ObservableCollection<ProcessRow> Processes { get; } = new();
     public RelayCommand FreeRamCommand { get; }
@@ -232,15 +293,15 @@ public sealed class OptimizationViewModel : ObservableObject
     private void Kill(ProcessRow? row)
     {
         if (row is null) return;
-        if (MessageBox.Show($"¿Cerrar todos los procesos «{row.Name}»? Se puede perder el trabajo no guardado en ese programa.",
-                "SPECS", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (Msg.Show(L.F("¿Cerrar todos los procesos «{0}»? Se puede perder el trabajo no guardado en ese programa.", row.Name),
+                "SPECS OPTIMUS", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         int n = 0;
         foreach (var p in System.Diagnostics.Process.GetProcessesByName(row.Name))
         {
             try { p.Kill(); n++; } catch { }
             finally { p.Dispose(); }
         }
-        RamResult = n > 0 ? $"Se cerraron {n} proceso(s) de «{row.Name}»." : $"No se pudo cerrar «{row.Name}» (protegido o requiere administrador).";
+        RamResult = n > 0 ? L.F("Se cerraron {0} proceso(s) de «{1}».", n, row.Name) : L.F("No se pudo cerrar «{0}» (protegido o requiere administrador).", row.Name);
         RefreshProcesses();
     }
 
@@ -256,8 +317,8 @@ public sealed class OptimizationViewModel : ObservableObject
             await Task.Delay(600);
             var after = MemoryOptimizer.Snapshot();
             long freed = (long)after.AvailableBytes - (long)before.AvailableBytes;
-            string head = freed > 0 ? $"Se liberaron {Format.Bytes((ulong)freed)} de RAM." : "La memoria ya estaba optimizada (no hubo cambios significativos).";
-            RamResult = (manual ? "" : $"[Automático {DateTime.Now:HH:mm}] ") + head + "\n" + string.Join("\n", log.Select(l => "• " + l));
+            string head = freed > 0 ? L.F("Se liberaron {0} de RAM.", Format.Bytes((ulong)freed)) : L.T("La memoria ya estaba optimizada (no hubo cambios significativos).");
+            RamResult = (manual ? "" : L.F("[Automático {0:HH:mm}] ", DateTime.Now)) + head + "\n" + string.Join("\n", log.Select(l => "• " + l));
             Memory = after;
             if (manual) RefreshProcesses();
         }

@@ -16,6 +16,9 @@ public partial class App : Application
 
     /// <summary>Argumento que usa «Ejecutar como administrador» al reiniciar SPECS.</summary>
     public const string RelaunchArg = "--relanzar";
+    /// <summary>Al reiniciar por un cambio de idioma se vuelve a abrir Configuración.</summary>
+    public const string OpenConfigArg = "--configuracion";
+    public static bool OpenConfigOnStart { get; private set; }
 
     // Control de errores: nunca más de un cuadro de error a la vez y nunca el mismo error repetido.
     private static bool _errorDialogOpen;
@@ -27,10 +30,11 @@ public partial class App : Application
     {
         bool fromStartup = e.Args.Contains(Services.StartupService.StartupArg);
         bool relaunch = e.Args.Contains(RelaunchArg);
+        OpenConfigOnStart = e.Args.Contains(OpenConfigArg);
         Log.Info($"SPECS starting (args: {string.Join(' ', e.Args)}; admin: {Services.CleanupService.IsAdmin()}).");
 
         // ---- Instancia única ----
-        _single = new Mutex(false, "SPECS-DjSonic-Instancia");
+        _single = new Mutex(false, "SPECS-Optimus-Instancia");
         try
         {
             // Al reiniciar como administrador, la instancia anterior tarda un momento en cerrarse: se la espera.
@@ -38,16 +42,28 @@ public partial class App : Application
         }
         catch (AbandonedMutexException) { _ownsMutex = true; }   // la anterior se cerró sin liberarlo
 
-        try { _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "SPECS-DjSonic-Mostrar"); }
+        try { _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, "SPECS-Optimus-Mostrar"); }
         catch (Exception ex) { Log.Warn($"Show signal: {ex.Message}"); }
 
         if (!_ownsMutex)
         {
-            Log.Info("Another instance is running; asking it to show its window.");
-            _showSignal?.Set();
+            // Si el arranque viene de Windows y ya hay una instancia abierta, no se muestra nada (evita ventanas al iniciar sesión).
+            Log.Info(fromStartup ? "Another instance is running; startup launch ignored." : "Another instance is running; asking it to show its window.");
+            if (!fromStartup) _showSignal?.Set();
             Shutdown();
             return;
         }
+        // Al reiniciar (para cambiar el idioma o como administrador) se espera a que la instancia anterior termine de
+        // cerrarse: así se leen las preferencias que acaba de guardar y no un archivo a medio reemplazar.
+        if (relaunch) WaitForPreviousInstance(TimeSpan.FromSeconds(10));
+
+        // ---- Idioma: el elegido en Configuración o en la instalación; si no hay, el de Windows ----
+        string lang = L.Resolve(AppSettings.Current);
+        L.Init(lang);
+        L.HookUi(this);
+        L.RememberForInstaller(lang);
+        Log.Info($"Language: {lang}.");
+
         if (_showSignal is not null)
         {
             var waiter = new Thread(() =>
@@ -75,8 +91,8 @@ public partial class App : Application
             _errorDialogOpen = true;
             try
             {
-                MessageBox.Show($"Ocurrió un error inesperado:\n{ex.Message}\n\nSPECS sigue funcionando. Los detalles se guardaron en el registro.",
-                    "SPECS — Edición Dj Sonic", MessageBoxButton.OK, MessageBoxImage.Warning);
+                Msg.Show(L.F("Ocurrió un error inesperado:\n{0}\n\nSPECS OPTIMUS sigue funcionando. Los detalles se guardaron en el registro.", ex.Message),
+                    "SPECS OPTIMUS", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             finally { _errorDialogOpen = false; }
         };
@@ -108,7 +124,7 @@ public partial class App : Application
             if (AppSettings.Current.TrayIcon)
             {
                 window.ShowInTaskbar = false;
-                Tray.Notify("SPECS se inició con Windows", "Está en la bandeja, junto al reloj. Hacé clic en el ícono para abrirlo.");
+                Tray.Notify("SPECS OPTIMUS se inició con Windows", "Está en la bandeja, junto al reloj. Hacé clic en el ícono para abrirlo.");
             }
             else { window.WindowState = WindowState.Minimized; window.Show(); }
         }
@@ -118,9 +134,21 @@ public partial class App : Application
         Task.Run(Services.StartupService.RepairIfNeeded);
 
         // El widget siempre vuelve como quedó en la sesión anterior (visible, lugar, tamaño y diseño).
-        _vm.Widget.Sync();
+        _vm.Widgets.SyncAll();
         if (!AppSettings.Current.FpsEnabled) _ = Task.Run(Services.FpsMonitor.CloseOrphanSession);
         try { _vm.Fps.Sync(); } catch (Exception ex) { Log.Error("FPS counter start failed", ex); }
+        try
+        {
+            var failed = _vm.Hotkeys.Apply();
+            if (failed.Count > 0) Log.Warn($"Hotkeys in use: {string.Join(", ", failed)}");
+        }
+        catch (Exception ex) { Log.Error("Hotkeys failed", ex); }
+        try { _vm.Alerts.Sync(); } catch (Exception ex) { Log.Error("Alerts failed", ex); }
+        try { _vm.GameMode.Sync(); } catch (Exception ex) { Log.Error("Game mode failed", ex); }
+        // Aviso de versión nueva: un minuto después de abrir, sólo si hay un repositorio configurado
+        var updTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        updTimer.Tick += async (_, _) => { updTimer.Stop(); await Services.UpdateService.AutoCheckAsync(); };
+        updTimer.Start();
 
         // La recolección de datos empieza después del primer dibujado: el arranque es instantáneo.
         Dispatcher.BeginInvoke(async () =>
@@ -129,10 +157,55 @@ public partial class App : Application
             catch (Exception ex)
             {
                 Log.Error("Initial scan failed", ex);
-                _vm.Status = $"El análisis falló: {ex.Message}";
+                _vm.Status = L.F("El análisis falló: {0}", ex.Message);
                 _vm.IsBusy = false;
             }
         }, System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    /// <summary>true mientras SPECS OPTIMUS se cierra para volver a abrirse (cambio de idioma).</summary>
+    public static bool Restarting { get; private set; }
+
+    /// <summary>
+    /// Reinicia SPECS OPTIMUS (para aplicar el idioma): guarda las preferencias, abre la instancia nueva y cierra esta.
+    /// Si el cierre se trabara, a los 15 s se fuerza para que la nueva no quede esperando.
+    /// </summary>
+    public static void Restart()
+    {
+        var exe = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(exe)) return;
+        AppSettings.Current.SaveNow();
+        Log.Info($"Restarting to apply language {AppSettings.Current.Language}.");
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, RelaunchArg + " " + OpenConfigArg) { UseShellExecute = true });
+        Restarting = true;
+        var guard = new Thread(() =>
+        {
+            Thread.Sleep(15000);
+            Log.Warn("Restart: el cierre tardó demasiado; se fuerza.");
+            try { System.Diagnostics.Process.GetCurrentProcess().Kill(); } catch { }
+        }) { IsBackground = true };
+        guard.Start();
+        if (Tray is not null) Tray.Exit(); else Current.Shutdown();
+    }
+
+    /// <summary>Espera a que se cierren las otras copias de SPECS OPTIMUS (la que pidió el reinicio).</summary>
+    private static void WaitForPreviousInstance(TimeSpan max)
+    {
+        try
+        {
+            var me = System.Diagnostics.Process.GetCurrentProcess();
+            var until = DateTime.UtcNow + max;
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName(me.ProcessName))
+            {
+                using (p)
+                {
+                    if (p.Id == me.Id) continue;
+                    int left = (int)Math.Max(0, (until - DateTime.UtcNow).TotalMilliseconds);
+                    if (left > 0) p.WaitForExit(left);
+                }
+            }
+        }
+        catch (Exception ex) { Log.Warn($"Wait previous instance: {ex.Message}"); }
     }
 
     /// <summary>Libera la instancia única (antes de reiniciar como administrador).</summary>
@@ -152,7 +225,11 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         try { AppSettings.Current.SaveNow(); } catch { }
-        try { Services.FpsMonitor.Instance.Dispose(); } catch { }   // cierra la sesión ETW
+        // Las preferencias ya quedaron guardadas: si se está reiniciando, la instancia nueva puede arrancar mientras
+        // esta termina de cerrar los sensores (y espera a que se cierre del todo antes de abrirlos).
+        if (Restarting) ReleaseSingleInstance();
+        try { Services.FpsMonitor.Instance.Dispose(); } catch { }   // cierra la sesión ETW (y guarda la partida en curso)
+        try { _vm?.GameMode.Shutdown(); } catch { }                 // restaura el plan de energía si había un juego abierto
         Tray?.Dispose();
         try { _vm?.LiveMonitor.Dispose(); } catch { }
         try { Services.SensorService.Instance.Dispose(); } catch { }

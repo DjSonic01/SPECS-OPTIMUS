@@ -64,7 +64,7 @@ public abstract class ChartBase : FrameworkElement
     protected static readonly Typeface UiFontBold = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
     protected FormattedText Text(string s, double size, Brush brush, bool bold = false)
-        => new(s ?? "", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, bold ? UiFontBold : UiFont,
+        => new(Specs.Core.L.T(s ?? ""), CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, bold ? UiFontBold : UiFont,
                size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
     protected void DrawCentered(DrawingContext dc, string s, double size, Brush brush, Point center, bool bold = false)

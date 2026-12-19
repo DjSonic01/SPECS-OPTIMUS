@@ -36,13 +36,30 @@ public sealed class DashboardViewModel : ObservableObject
     public DashboardViewModel(LiveMonitorViewModel live) => Live = live;
 
     public LiveMonitorViewModel Live { get; }
+    /// <summary>Mostrar el desglose por núcleo debajo de los medidores.</summary>
+    public bool ShowCores
+    {
+        get => AppSettings.Current.DashboardShowCores;
+        set { AppSettings.Current.DashboardShowCores = value; AppSettings.Current.Save(); OnPropertyChanged(); }
+    }
+    /// <summary>Mostrar la temperatura por zona de la placa de video.</summary>
+    public bool ShowGpuZones
+    {
+        get => AppSettings.Current.DashboardShowGpuZones;
+        set { AppSettings.Current.DashboardShowGpuZones = value; AppSettings.Current.Save(); OnPropertyChanged(); }
+    }
     public ObservableCollection<DashboardCard> Cards { get; } = new();
     public ObservableCollection<DashboardCard> HealthCards { get; } = new();
     public ObservableCollection<VolumeUsage> Volumes { get; } = new();
 
     public bool IsLoading { get => _isLoading; set => Set(ref _isLoading, value); }
     public string Greeting { get => _greeting; set => Set(ref _greeting, value); }
-    public string Today => DateTime.Now.ToString("dddd d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-AR"));
+    public string Today => L.Lang switch
+    {
+        "en" => DateTime.Now.ToString("dddd, MMMM d, yyyy", L.Culture),
+        "pt" => DateTime.Now.ToString("dddd, d 'de' MMMM 'de' yyyy", L.Culture),
+        _ => DateTime.Now.ToString("dddd d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-AR")),
+    };
 
     public double Score { get => _score; private set => Set(ref _score, value); }
     public bool HasScore { get => _hasScore; private set => Set(ref _hasScore, value); }
@@ -75,10 +92,10 @@ public sealed class DashboardViewModel : ObservableObject
             Volumes.Add(new VolumeUsage
             {
                 Letter = v.DriveLetter,
-                Title = string.IsNullOrWhiteSpace(v.Label) ? $"Disco local ({v.DriveLetter})" : $"{v.Label} ({v.DriveLetter})",
+                Title = string.IsNullOrWhiteSpace(v.Label) ? L.F("Disco local ({0})", v.DriveLetter) : $"{v.Label} ({v.DriveLetter})",
                 UsedPercent = v.UsedPercent,
-                UsedText = $"{Format.Bytes(v.UsedBytes)} usados de {Format.Bytes(v.TotalBytes)}",
-                FreeText = $"{Format.Bytes(v.FreeBytes)} libres · {v.FileSystem}",
+                UsedText = L.F("{0} usados de {1}", Format.Bytes(v.UsedBytes), Format.Bytes(v.TotalBytes)),
+                FreeText = L.F("{0} libres · {1}", Format.Bytes(v.FreeBytes), v.FileSystem),
                 Slices = new()
                 {
                     new ChartSlice { Label = "Usado", Value = v.UsedBytes, ColorKey = sev },

@@ -18,8 +18,11 @@ public static class StartupService
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-    private const string ValueName = "SPECS-DjSonic";
-    private const string TaskName = "SPECS - Edicion Dj Sonic";
+    private const string ValueName = "SPECS-OPTIMUS";
+    private const string TaskName = "SPECS OPTIMUS";
+    // Nombres usados por versiones anteriores: se migran al nombre nuevo y se borran.
+    private const string LegacyValueName = "SPECS-" + "DjSonic";
+    private const string LegacyTaskName = "SPECS - Edicion " + "Dj Sonic";
     public const string StartupArg = "--inicio-windows";
 
     private static string? Exe => Environment.ProcessPath;
@@ -45,9 +48,9 @@ public static class StartupService
             RunSchtasks($"/Query /TN \"{TaskName}\" /XML", out var xml);
             bool high = xml.Contains("HighestAvailable", StringComparison.OrdinalIgnoreCase);
             return high ? "Activo · Programador de tareas, con permisos de administrador (sin confirmación UAC)"
-                        : "Activo · Programador de tareas (usuario estándar). Para arrancar con permisos de administrador, activalo con SPECS abierto como administrador.";
+                        : "Activo · Programador de tareas (usuario estándar). Para arrancar con permisos de administrador, activalo con SPECS OPTIMUS abierto como administrador.";
         }
-        if (RunValueExists) return "Activo · clave Run del registro" + (IsApprovedDisabled() ? " — ¡Windows lo tiene deshabilitado en Aplicaciones de arranque!" : "");
+        if (RunValueExists) return L.T("Activo · clave Run del registro") + (IsApprovedDisabled() ? L.T(" — ¡Windows lo tiene deshabilitado en Aplicaciones de arranque!") : "");
         return "Desactivado";
     }
 
@@ -55,7 +58,7 @@ public static class StartupService
     public static string Set(bool enabled)
     {
         var exe = Exe;
-        if (string.IsNullOrEmpty(exe)) return "No se pudo determinar la ubicación de SPECS.";
+        if (string.IsNullOrEmpty(exe)) return "No se pudo determinar la ubicación de SPECS OPTIMUS.";
 
         if (!enabled)
         {
@@ -63,7 +66,7 @@ public static class StartupService
             if (TaskExists && RunSchtasks($"/Delete /TN \"{TaskName}\" /F", out var err) != 0)
             {
                 Log.Warn($"Startup task delete: {err}");
-                msg = "No se pudo quitar la tarea de inicio (fue creada como administrador). Abrí SPECS como administrador y volvé a desactivarlo.";
+                msg = "No se pudo quitar la tarea de inicio (fue creada como administrador). Abrí SPECS OPTIMUS como administrador y volvé a desactivarlo.";
             }
             DeleteRunValue();
             return msg;
@@ -75,8 +78,8 @@ public static class StartupService
         {
             DeleteRunValue();   // evita doble arranque
             Log.Info($"Startup task created (highest: {admin}).");
-            return admin ? "Listo: SPECS arrancará con Windows con permisos de administrador."
-                         : "Listo: SPECS arrancará con Windows.";
+            return admin ? "Listo: SPECS OPTIMUS arrancará con Windows con permisos de administrador."
+                         : "Listo: SPECS OPTIMUS arrancará con Windows.";
         }
 
         // Respaldo: clave Run
@@ -86,7 +89,7 @@ public static class StartupService
             k.SetValue(ValueName, $"\"{exe}\" {StartupArg}");
             EnableApproved();
             Log.Info("Startup Run value created.");
-            return "Listo: SPECS arrancará con Windows (clave Run del registro).";
+            return "Listo: SPECS OPTIMUS arrancará con Windows (clave Run del registro).";
         }
         catch (Exception ex)
         {
@@ -102,6 +105,7 @@ public static class StartupService
         {
             var exe = Exe;
             if (string.IsNullOrEmpty(exe)) return;
+            MigrateLegacy();
             if (TaskExists)
             {
                 RunSchtasks($"/Query /TN \"{TaskName}\" /XML", out var xml);
@@ -124,6 +128,28 @@ public static class StartupService
         catch (Exception ex) { Log.Warn($"Startup repair: {ex.Message}"); }
     }
 
+    /// <summary>
+    /// Versiones anteriores usaban otro nombre para la tarea y la clave Run. Se borran y, si el inicio automático
+    /// estaba activo, se vuelve a crear con el nombre nuevo. Si la tarea vieja no se puede borrar (fue creada como
+    /// administrador y ahora no lo somos) se deja como está para no arrancar dos veces.
+    /// </summary>
+    private static void MigrateLegacy()
+    {
+        bool legacyTask = RunSchtasks($"/Query /TN \"{LegacyTaskName}\"", out _) == 0;
+        bool legacyRun = false;
+        try { using var k = Registry.CurrentUser.OpenSubKey(RunKey); legacyRun = k?.GetValue(LegacyValueName) is string; } catch { }
+        if (!legacyTask && !legacyRun) return;
+
+        if (legacyTask && RunSchtasks($"/Delete /TN \"{LegacyTaskName}\" /F", out var err) != 0)
+        {
+            Log.Warn($"Legacy startup task could not be removed: {err}");
+            return;
+        }
+        if (legacyRun)
+            try { using var k = Registry.CurrentUser.OpenSubKey(RunKey, writable: true); k?.DeleteValue(LegacyValueName, false); } catch { }
+        if (!TaskExists && !RunValueExists) Log.Info($"Legacy startup migrated: {Set(true)}");
+    }
+
     // ---------------- Programador de tareas ----------------
 
     private static bool CreateTask(string exe, string user, bool highest)
@@ -131,8 +157,8 @@ public static class StartupService
         string xml = $@"<?xml version=""1.0"" encoding=""UTF-16""?>
 <Task version=""1.2"" xmlns=""http://schemas.microsoft.com/windows/2004/02/mit/task"">
   <RegistrationInfo>
-    <Author>SPECS - Edición Dj Sonic</Author>
-    <Description>Inicia SPECS (diagnóstico del sistema) al iniciar sesión en Windows.</Description>
+    <Author>SPECS OPTIMUS</Author>
+    <Description>Inicia SPECS OPTIMUS al iniciar sesión en Windows.</Description>
   </RegistrationInfo>
   <Triggers>
     <LogonTrigger>

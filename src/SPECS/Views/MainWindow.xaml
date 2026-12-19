@@ -8,12 +8,12 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
-        Title="SPECS — Diagnóstico del sistema · Edición Dj Sonic"
+        Title="SPECS OPTIMUS — Diagnóstico y Optimización del Sistema"
         Width="1320" Height="840" MinWidth="1000" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" ResizeMode="CanResize"
         Background="Transparent"
-        Icon="/Assets/djsonic.ico"
+        Icon="/Assets/optimus.ico"
         Foreground="{DynamicResource TextBrush}"
         FontFamily="{DynamicResource UiFont}">
     <Window.Resources>
@@ -40,11 +40,11 @@
     <Border x:Name="RootFrame" Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
     <DockPanel>
         <!-- Barra de título propia (necesaria para la transparencia) -->
-        <Grid DockPanel.Dock="Top" Height="34" Background="{DynamicResource PanelBrush}">
+        <Grid DockPanel.Dock="Top" Height="34" Background="{DynamicResource TitleBarBrush}">
             <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center">
                 <Image Source="/Assets/logo.png" Width="18" Height="18" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                <TextBlock Text="SPECS — Diagnóstico del sistema" Foreground="{DynamicResource TextBrush}" FontSize="12" VerticalAlignment="Center"/>
-                <TextBlock Text="  ·  Edición Dj Sonic" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontStyle="Italic" VerticalAlignment="Center"/>
+                <TextBlock Text="SPECS OPTIMUS" Foreground="{DynamicResource TitleAccentBrush}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text="  —  Diagnóstico y Optimización del Sistema" Foreground="{DynamicResource TitleTextBrush}" FontSize="12" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Min_Click" ToolTip="Minimizar"/>
@@ -80,25 +80,18 @@
                         </Border>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding Settings.CompactNav, Converter={StaticResource InvBoolVis}}">
-                            <TextBlock Text="SPECS" FontSize="20" FontWeight="Black" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock Text="DIAGNÓSTICO DEL SISTEMA" FontSize="8.5" Foreground="{DynamicResource TextDimBrush}"/>
+                            <TextBlock Text="SPECS OPTIMUS" FontSize="17" FontWeight="Black" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock Text="DIAGNÓSTICO Y OPTIMIZACIÓN" FontSize="8.5" Foreground="{DynamicResource TextDimBrush}"/>
+                            <TextBlock Text="DEL SISTEMA" FontSize="8.5" Foreground="{DynamicResource TextDimBrush}"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
 
-                <!-- Pie: firma + compactar -->
+                <!-- Pie: compactar -->
                 <StackPanel DockPanel.Dock="Bottom" Margin="12,6,12,14">
                     <Button Style="{StaticResource IconButton}" HorizontalAlignment="Left" Margin="0,0,0,10"
                             ToolTip="Compactar / expandir el menú"
                             Click="ToggleCompact_Click" Content="&#xE700;"/>
-                    <Border CornerRadius="8" Padding="10,7" Background="{DynamicResource AccentDimBrush}"
-                            Visibility="{Binding Settings.CompactNav, Converter={StaticResource InvBoolVis}}">
-                        <StackPanel>
-                            <TextBlock Text="EDICIÓN" FontSize="8.5" Foreground="{DynamicResource TextDimBrush}"/>
-                            <TextBlock Text="Dj Sonic" FontSize="14" FontWeight="Bold" FontStyle="Italic"
-                                       Foreground="{DynamicResource AccentBrush}"/>
-                        </StackPanel>
-                    </Border>
                 </StackPanel>
 
                 <!-- Navegación agrupada -->
@@ -181,7 +174,7 @@
                 </Grid>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Button Command="{Binding RunAsAdminCommand}" Margin="0,0,10,0"
-                            ToolTip="Reinicia SPECS con permisos de administrador para ver SMART completo, temperaturas y ventiladores"
+                            ToolTip="Reinicia SPECS OPTIMUS con permisos de administrador para ver SMART completo, temperaturas y ventiladores"
                             Visibility="{Binding IsNotAdministrator, Converter={StaticResource BoolVis}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7EF;" Style="{StaticResource Icon}" Margin="0,0,8,0" Foreground="{DynamicResource SevWarningBrush}"/>
@@ -274,7 +267,7 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding PrivilegeNote}" Style="{StaticResource Dim}"/>
                     <TextBlock Text="  ·  " Style="{StaticResource Dim}"/>
-                    <TextBlock Text="{Binding Signature}" Style="{StaticResource Dim}" FontStyle="Italic"
+                    <TextBlock Text="SPECS OPTIMUS 3.0" Style="{StaticResource Dim}" FontWeight="SemiBold"
                                Foreground="{DynamicResource AccentBrush}"/>
                 </StackPanel>
             </Grid>

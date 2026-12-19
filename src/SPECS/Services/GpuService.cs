@@ -34,7 +34,7 @@ public static class GpuService
             mi++;
             string name = DecodeWmiString(mon, "UserFriendlyName");
             string serial = DecodeWmiString(mon, "SerialNumberID");
-            monitors.Add($"Monitor {mi}", string.IsNullOrWhiteSpace(name) ? "Monitor genérico" : $"{name} (N/S {serial})");
+            monitors.Add(L.F("Monitor {0}", mi), string.IsNullOrWhiteSpace(name) ? "Monitor genérico" : $"{name} (N/S {serial})");
         }
         if (mi == 0) monitors.Add("Monitores", $"{GetSystemMetrics(80)}"); // SM_CMONITORS
         groups.Add(monitors);

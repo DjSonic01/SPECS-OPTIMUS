@@ -29,7 +29,7 @@ public static class CpuService
         g.Add("Arquitectura", RuntimeInformation.OSArchitecture.ToString());
         g.Add("Zócalo", Wmi.Str(cpu, "SocketDesignation"));
         g.Add("Generación", GuessGeneration(name));
-        g.Add("Núcleos / Hilos", $"{cores} núcleos / {threads} hilos");
+        g.Add("Núcleos / Hilos", L.F("{0} núcleos / {1} hilos", cores, threads));
         g.Add("Frecuencia base", $"{maxMhz / 1000.0:0.00} GHz");
         g.Add("Frecuencia actual", $"{curMhz / 1000.0:0.00} GHz");
         g.Add("Frecuencia máxima", $"{ReadMaxBoostMhz() ?? maxMhz:0} MHz");
@@ -59,17 +59,17 @@ public static class CpuService
         {
             // Intel: "12th Gen Intel(R) Core(TM) i7-12700H" or i7-9750H style
             var m = System.Text.RegularExpressions.Regex.Match(name, @"(\d+)(?:th|st|nd|rd)\s+Gen");
-            if (m.Success) return $"{m.Groups[1].Value}.ª generación (Intel)";
+            if (m.Success) return L.F("{0}.ª generación (Intel)", m.Groups[1].Value);
             m = System.Text.RegularExpressions.Regex.Match(name, @"i[3579]-(\d{4,5})");
             if (m.Success)
             {
                 var digits = m.Groups[1].Value;
                 var gen = digits.Length == 4 ? digits[..1] : digits[..2];
-                return $"{gen}.ª generación (Intel)";
+                return L.F("{0}.ª generación (Intel)", gen);
             }
             // AMD Ryzen: "AMD Ryzen 7 5800X" -> series 5000
             m = System.Text.RegularExpressions.Regex.Match(name, @"Ryzen\s+\d\s+(\d)\d{3}");
-            if (m.Success) return $"Serie Ryzen {m.Groups[1].Value}000 (AMD)";
+            if (m.Success) return L.F("Serie Ryzen {0}000 (AMD)", m.Groups[1].Value);
         }
         catch { }
         return "—";

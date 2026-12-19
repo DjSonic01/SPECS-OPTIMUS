@@ -77,6 +77,61 @@
                 </ListBox.ItemTemplate>
             </ListBox>
 
+            <TextBlock Text="TEMA PERSONALIZADO" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+            <Border Style="{StaticResource Card}" DataContext="{Binding Editor}">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Elegí tus colores, las esquinas y una imagen de fondo propia. El tema aparece como «Personalizado» en la lista de temas." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,380,0" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Partir del tema actual" Command="{Binding CopyCurrentCommand}" Margin="0,0,8,0"/>
+                            <Button Style="{StaticResource AccentButton}" Content="Usar mi tema" Command="{Binding ApplyCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Colors}" Margin="0,12,0,0">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Width="250" Margin="0,0,14,10" Orientation="Horizontal">
+                                    <Button Width="34" Height="28" Padding="0" Command="{Binding PickCommand}" ToolTip="Elegir color" Margin="0,0,8,0">
+                                        <Border Width="24" Height="18" CornerRadius="3" Background="{Binding Brush}" BorderBrush="#66888888" BorderThickness="1"/>
+                                    </Button>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextBrush}" FontSize="12"/>
+                                        <TextBox Width="110" Text="{Binding Hex, UpdateSourceTrigger=LostFocus}" FontFamily="Consolas" FontSize="12"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid Margin="0,6,0,0">
+                        <TextBlock Text="Redondeo de las esquinas" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Slider Width="240" Minimum="0" Maximum="24" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding Corner}" VerticalAlignment="Center"/>
+                            <TextBlock Width="46" TextAlignment="Right" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"><Run Text="{Binding Corner, Mode=OneWay}"/><Run Text=" px"/></TextBlock>
+                        </StackPanel>
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10"/>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="Imagen de fondo" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding ImageText}" Style="{StaticResource Dim}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="Elegir imagen…" Command="{Binding BrowseImageCommand}" Margin="0,0,8,0"/>
+                            <Button Content="Quitar" Command="{Binding ClearImageCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,8,0,0">
+                        <TextBlock Text="Intensidad de la imagen" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Slider Width="240" Minimum="0.05" Maximum="1" SmallChange="0.05" LargeChange="0.1" Value="{Binding ImageOpacity}" VerticalAlignment="Center"/>
+                            <TextBlock Width="46" TextAlignment="Right" Text="{Binding ImageOpacityText}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="Consejo: para que la imagen se vea detrás de las tarjetas, usá colores con transparencia (por ejemplo #CC1C232D: los dos primeros dígitos son la opacidad) o bajá la opacidad de la interfaz más abajo." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="INTERFAZ" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>

@@ -76,6 +76,6 @@ public static class BoardService
         if (tpm is null) return "No presente / requiere administrador";
         var version = Wmi.Str(tpm, "SpecVersion");
         var enabled = Wmi.Bool(tpm, "IsEnabled_InitialValue");
-        return $"v{version.Split(',').FirstOrDefault()} ({(enabled ? "activado" : "desactivado")})";
+        return $"v{version.Split(',').FirstOrDefault()} ({L.T(enabled ? "activado" : "desactivado")})";
     }
 }

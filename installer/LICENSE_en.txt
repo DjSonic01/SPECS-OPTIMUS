@@ -1,0 +1,52 @@
+SPECS OPTIMUS — System Diagnostics and Optimization (version 3.0)
+
+SPECS OPTIMUS is a redesigned edition, available in Spanish, English and
+Portuguese, with charts, skins, widget, FPS counter, system optimization and an
+installer, based on the open source project SPECS — System Insight
+(https://github.com/unupunct/SPECS).
+
+Credits: edition signed by Dj Sonic. Contributions of this edition: its own
+installer and the SPECS OPTIMUS name; English and Portuguese translation;
+interface with charts, themes, animated skins and a theme editor; desktop
+widgets; live monitor with real temperature and per-core breakdown;
+graphics card temperature by zone (NVIDIA, AMD and Intel); internet
+speed test (Cloudflare); FPS
+counter and game session history; optimization and cleanup; autostart
+manager; uninstaller with leftover search; driver updates; benchmarks,
+alerts, system score and reports (full detail in About -> Credits and
+licenses).
+
+It is distributed under the same MIT license as the original project, whose
+full text follows (it must be kept in every copy):
+
+------------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2026 unupunct
+Modificaciones (c) 2026 Dj Sonic
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+------------------------------------------------------------------------
+
+Third-party components: LibreHardwareMonitorLib (MPL-2.0).
+
+Included fonts (SIL Open Font License 1.1): Press Start 2P, VT323, Orbitron,
+Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium,
+Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots
+and Chakra Petch (each © its authors, distributed via Fontsource).

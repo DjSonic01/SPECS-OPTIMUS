@@ -10,6 +10,8 @@ public interface IRingItem
     double Percent { get; }
     double GaugeMax { get; }
     Brush? ResolvedBrush { get; }
+    /// <summary>false para los elementos sin porcentaje (hora, red): no llevan anillo.</summary>
+    bool HasPercent { get; }
 }
 
 /// <summary>Anillos concéntricos: un arco por métrica, del exterior al interior.</summary>
@@ -25,7 +27,7 @@ public sealed class RingStack : ChartBase
 
     protected override void Render(DrawingContext dc)
     {
-        var items = Enumerate(Items).OfType<IRingItem>().ToList();
+        var items = Enumerate(Items).OfType<IRingItem>().Where(i => i.HasPercent).ToList();
         double size = Math.Min(ActualWidth, ActualHeight);
         if (items.Count == 0 || size < 20) return;
         var c = new Point(ActualWidth / 2, ActualHeight / 2);
