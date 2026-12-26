@@ -92,7 +92,7 @@ public sealed class LiveMonitorService : IDisposable
     private void OnNetChanged(object? s, EventArgs e) => _nicsDirty = true;
     private void OnNetAvailability(object? s, NetworkAvailabilityEventArgs e) => _nicsDirty = true;
 
-    /// <summary>Ejecuta una parte del muestreo midiendo cuánto tarda; si se demora o falla queda en el registro (una vez por minuto).</summary>
+    /// <summary>Ejecuta una parte del muestreo midiendo cuánto tarda; si se demora o falla queda en el registro (una vez cada 10 minutos).</summary>
     private T Timed<T>(string name, Func<T> f, T fallback)
     {
         var sw = Stopwatch.StartNew();
@@ -100,7 +100,7 @@ public sealed class LiveMonitorService : IDisposable
         catch (Exception ex) { Note(name, $"falló: {ex.Message}"); return fallback; }
         finally
         {
-            if (sw.ElapsedMilliseconds > 300) Note(name, $"tardó {sw.ElapsedMilliseconds} ms");
+            if (sw.ElapsedMilliseconds > 1500) Note(name, $"tardó {sw.ElapsedMilliseconds} ms");
         }
     }
 
@@ -109,7 +109,7 @@ public sealed class LiveMonitorService : IDisposable
         long now = Environment.TickCount64;
         lock (_slowLogged)
         {
-            if (_slowLogged.TryGetValue(name, out var t) && now - t < 60_000) return;
+            if (_slowLogged.TryGetValue(name, out var t) && now - t < 600_000) return;
             _slowLogged[name] = now;
         }
         Log.Warn($"Monitor en vivo · {name} {msg}");

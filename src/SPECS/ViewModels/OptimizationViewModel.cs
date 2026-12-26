@@ -42,7 +42,8 @@ public sealed class OptimizationViewModel : ObservableObject
             RaiseSchedule();
         });
         if (ScheduledCleanupService.Instance is { } sc) sc.Finished += () => System.Windows.Application.Current?.Dispatcher.BeginInvoke(RaiseSchedule);
-        foreach (var t in CleanupService.BuildTargets()) Targets.Add(t);
+        try { foreach (var t in CleanupService.BuildTargets()) Targets.Add(t); }
+        catch (Exception ex) { Log.Error("Cleanup targets failed", ex); }
         AnalyzeCommand = new RelayCommand(async () => await AnalyzeAsync());
         CleanCommand = new RelayCommand(async () => await CleanAsync());
         SelectAllCommand = new RelayCommand(() => { foreach (var t in Targets) if (!t.HasWarning) t.IsChecked = true; });
@@ -193,7 +194,7 @@ public sealed class OptimizationViewModel : ObservableObject
                 if (blocked.Any(b => b.t == t)) { t.Status = "Saltado: el navegador está abierto"; continue; }
                 if (t.RequiresAdmin && !CleanupService.IsAdmin()) { t.Status = "Saltado: requiere administrador"; continue; }
                 try { freed += CleanupService.Clean(t).freed; CleanupService.Measure(t); }
-                catch (Exception ex) { t.Status = $"Error: {ex.Message}"; }
+                catch (Exception ex) { t.Status = L.F("Error: {0}", ex.Message); }
             }
         });
         Summary = L.F("Listo: se liberaron {0}.", Format.Bytes((ulong)freed));

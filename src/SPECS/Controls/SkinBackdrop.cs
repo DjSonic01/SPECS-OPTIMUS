@@ -10,6 +10,7 @@ namespace Specs.Controls;
 /// "eq" = ecualizador animado + onda · "pixel" = cuadrícula arcade · "scan" = líneas CRT
 /// "rgb" = brillos de color · "sunset" = sol poniente con palmeras · "eqled" = vúmetro LED verde/amarillo/rojo
 /// "w98" = escritorio clásico con protector de pantalla de polígonos.
+/// Las claves de <see cref="SceneCatalog"/> son escenas animadas en dos capas (fija en caché y móvil).
 /// </summary>
 public sealed class SkinBackdrop : FrameworkElement
 {
@@ -20,6 +21,13 @@ public sealed class SkinBackdrop : FrameworkElement
     private double[] _bars = Array.Empty<double>();
     private double[] _targets = Array.Empty<double>();
     private double _phase;
+    private Window? _window;
+
+    /// <summary>false (modo seguro) = sin animaciones: cada skin muestra un solo cuadro fijo.</summary>
+    internal static bool AnimationsAllowed { get; set; } = true;
+
+    /// <summary>Lo elegido en Apariencia; si no se eligió, «Mostrar animaciones en Windows».</summary>
+    internal static bool CanAnimate => AnimationsAllowed && (Specs.Core.AppSettings.Current.AnimateSkins ?? SystemParameters.ClientAreaAnimation);
 
     public SkinBackdrop()
     {
@@ -28,8 +36,14 @@ public sealed class SkinBackdrop : FrameworkElement
         ClipToBounds = true;
         _timer.Tick += (_, _) =>
         {
-            // Con la ventana minimizada no se anima: no tiene sentido gastar CPU/GPU en algo que no se ve.
-            if (Window.GetWindow(this) is { WindowState: WindowState.Minimized }) return;
+            if (_scene is not null)
+            {
+                // tiempo real, con tope para que la escena no salte al volver de estar detenida
+                _t += Math.Min(_clock.Elapsed.TotalSeconds, 0.1);
+                _clock.Restart();
+                InvalidateVisual();
+                return;
+            }
             switch (Deco)
             {
                 case "eqled": StepLed(); break;
@@ -40,19 +54,55 @@ public sealed class SkinBackdrop : FrameworkElement
             }
             InvalidateVisual();
         };
+        _resizeDelay.Tick += (_, _) => { _resizeDelay.Stop(); _rebuild = true; InvalidateVisual(); };
         ThemeService.ThemeChanged += OnTheme;
-        Loaded += (_, _) => OnTheme();
-        Unloaded += (_, _) => _timer.Stop();
+        Loaded += (_, _) =>
+        {
+            Unhook();
+            _window = Window.GetWindow(this);
+            if (_window is not null) _window.StateChanged += OnWindowState;
+            SystemParameters.StaticPropertyChanged += OnSystemSetting;
+            OnTheme();
+        };
+        Unloaded += (_, _) => { _timer.Stop(); _resizeDelay.Stop(); Unhook(); };
         IsVisibleChanged += (_, _) => OnTheme();   // ventana oculta en la bandeja → animación detenida
     }
 
     private string Deco => ThemeService.CurrentTheme.Decoration;
 
+    private void Unhook()
+    {
+        SystemParameters.StaticPropertyChanged -= OnSystemSetting;
+        if (_window is not null) _window.StateChanged -= OnWindowState;
+        _window = null;
+    }
+
+    private void OnSystemSetting(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SystemParameters.ClientAreaAnimation)) OnTheme();
+    }
+
+    // Minimizada no se anima: el temporizador se detiene y se reanuda al volver.
+    private void OnWindowState(object? sender, EventArgs e) => OnTheme();
+
     private void OnTheme()
     {
-        bool animated = Deco is "eq" or "eqled" or "w98" or "xp" or "aerowater" or "aeronature" or "aeroaurora" || NeonDeepScenes.Handles(Deco);
-        _timer.Interval = TimeSpan.FromMilliseconds(Deco is "eq" ? 90 : 50);
-        if (animated && IsLoaded && IsVisible) _timer.Start(); else _timer.Stop();
+        if (Deco != _sceneKey)
+        {
+            _sceneKey = Deco;
+            _scene = SceneCatalog.Create(_sceneKey);
+            _still = null; _t = SceneStart; _resizeDelay.Stop();
+        }
+        bool animated = _scene is not null || Deco is "eq" or "eqled" or "w98" or "xp" or "aerowater" or "aeronature" or "aeroaurora" || NeonDeepScenes.Handles(Deco);
+        bool slow = _scene is not null && RenderCapability.Tier >> 16 == 0;   // sin aceleración de video
+        _timer.Interval = TimeSpan.FromMilliseconds(slow ? 100 : Deco is "eq" ? 90 : 50);
+        bool seen = IsLoaded && IsVisible && _window?.WindowState != WindowState.Minimized;
+        if (animated && seen && CanAnimate)
+        {
+            if (!_timer.IsEnabled) _clock.Restart();
+            _timer.Start();
+        }
+        else _timer.Stop();
         InvalidateVisual();
     }
 
@@ -93,6 +143,8 @@ public sealed class SkinBackdrop : FrameworkElement
         var c2 = Res("Chart2Brush", Colors.Cyan);
         var c4 = Res("Chart4Brush", Colors.HotPink);
 
+        if (_scene is not null) { DrawScene(dc, w, h); return; }
+
         switch (Deco)
         {
             case "eq": DrawEq(dc, w, h, accent, c2, c4); break;
@@ -111,6 +163,55 @@ public sealed class SkinBackdrop : FrameworkElement
             case "rgb": DrawRgb(dc, w, h); break;
             case "sunset": DrawSunset(dc, w, h, c2); break;
         }
+    }
+
+    // ---------- Escenas animadas (ISkinScene) ----------
+    private const double SceneStart = 4;
+    private readonly System.Diagnostics.Stopwatch _clock = new();
+    private readonly Lienzo _lienzo = new();
+    private readonly DispatcherTimer _resizeDelay = new() { Interval = TimeSpan.FromMilliseconds(150) };
+    private ISkinScene? _scene;
+    private string _sceneKey = "";
+    private System.Windows.Media.Imaging.BitmapSource? _still;
+    private (double W, double H, double Dpi) _built, _wanted;
+    private bool _rebuild;
+    private double _t = SceneStart;
+
+    private void DrawScene(DrawingContext dc, double w, double h)
+    {
+        var now = (w, h, VisualTreeHelper.GetDpi(this).DpiScaleX);
+        if (_still is null || _rebuild) BuildStill(now);
+        else if (now != _built && now != _wanted)
+        {
+            // mientras se redimensiona se muestra la capa anterior estirada
+            _wanted = now;
+            _resizeDelay.Stop(); _resizeDelay.Start();
+        }
+        var (bw, bh, dpi) = _built;
+        bool stale = now != _built;
+        dc.DrawImage(_still, stale ? new Rect(0, 0, w, h) : new Rect(0, 0, _still!.PixelWidth / dpi, _still.PixelHeight / dpi));
+        if (stale) dc.PushTransform(new ScaleTransform(w / bw, h / bh));
+        _lienzo.Dpi = dpi;
+        using (_lienzo.Begin(dc)) _scene!.Draw(_lienzo, bw, bh, _t);
+        if (stale) dc.Pop();
+    }
+
+    private void BuildStill((double W, double H, double Dpi) size)
+    {
+        var (w, h, dpi) = size;
+        _scene!.Resize(w, h);
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        using (_lienzo.Begin(dc))
+            _scene.Still(_lienzo, w, h);
+        var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            (int)Math.Ceiling(w * dpi), (int)Math.Ceiling(h * dpi), 96 * dpi, 96 * dpi, PixelFormats.Pbgra32);
+        rtb.Render(dv);
+        rtb.Freeze();
+        _still = rtb;
+        _built = _wanted = size;
+        _rebuild = false;
+        _resizeDelay.Stop();
     }
 
     // ---------- DJ Neón ----------

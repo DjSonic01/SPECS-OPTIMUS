@@ -58,7 +58,7 @@ public sealed class DashboardViewModel : ObservableObject
     {
         "en" => DateTime.Now.ToString("dddd, MMMM d, yyyy", L.Culture),
         "pt" => DateTime.Now.ToString("dddd, d 'de' MMMM 'de' yyyy", L.Culture),
-        _ => DateTime.Now.ToString("dddd d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-AR")),
+        _ => DateTime.Now.ToString("dddd d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es")),
     };
 
     public double Score { get => _score; private set => Set(ref _score, value); }

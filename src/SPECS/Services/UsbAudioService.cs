@@ -38,7 +38,7 @@ public static class AudioService
         foreach (var d in Wmi.Query("SELECT * FROM Win32_SoundDevice"))
         {
             g.Add(Wmi.Str(d, "Name"),
-                $"{Wmi.Str(d, "Manufacturer")} — estado {Wmi.Str(d, "Status")}");
+                L.F("{0} — estado {1}", Wmi.Str(d, "Manufacturer"), Wmi.Str(d, "Status")));
         }
         if (g.Items.Count == 0) g.Add("Audio", "No se detectaron dispositivos de audio");
         return g;

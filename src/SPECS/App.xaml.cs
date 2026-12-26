@@ -33,6 +33,17 @@ public partial class App : Application
         OpenConfigOnStart = e.Args.Contains(OpenConfigArg);
         Log.Info($"SPECS starting (args: {string.Join(' ', e.Args)}; admin: {Services.CleanupService.IsAdmin()}).");
 
+        if (SafeMode.Active)
+        {
+            // Sin el controlador de video se dibuja por software, y las apariencias quedan quietas.
+            System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+            Controls.SkinBackdrop.AnimationsAllowed = false;
+            Log.Info($"Safe mode (network: {SafeMode.Network}).");
+        }
+
+        // Apagado programado: procesos cortos que no toman la instancia única.
+        if (Services.PowerProcess.TryRun(this, e.Args)) return;
+
         // ---- Instancia única ----
         _single = new Mutex(false, "SPECS-Optimus-Instancia");
         try
@@ -71,7 +82,11 @@ public partial class App : Application
                 try
                 {
                     while (_showSignal.WaitOne())
-                        Dispatcher.BeginInvoke(() => Tray?.ShowWindow());
+                        Dispatcher.BeginInvoke(() =>
+                        {
+                            if (Tray is { } tray) tray.ShowWindow();
+                            else if (MainWindow is { } w) { w.Show(); w.WindowState = WindowState.Normal; w.Activate(); }
+                        });
                 }
                 catch { }
             }) { IsBackground = true };
@@ -105,23 +120,37 @@ public partial class App : Application
         };
 
         // ---- Arranque con Windows: esperar a que el Explorador (barra de tareas y escritorio) esté listo ----
-        if (fromStartup)
+        if (fromStartup && !SafeMode.Active)
         {
             for (int i = 0; i < 60 && FindWindow("Shell_TrayWnd", null) == IntPtr.Zero; i++) Thread.Sleep(500);
             Log.Info("Startup launch: explorer ready.");
         }
 
-        Services.ThemeService.Apply(AppSettings.Current.Theme, AppSettings.Current.Accent);
-        _vm = new MainViewModel();
-
-        var window = new MainWindow { DataContext = _vm };
+        // Cada parte del arranque falla por separado: el programa abre igual, sin ella, y queda en el registro.
+        if (!Try("Theme", () => Services.ThemeService.Apply(AppSettings.Current.Theme, AppSettings.Current.Accent)))
+            Try("Default theme", () => Services.ThemeService.Apply("Medianoche", "Azul"));
+        MainWindow window;
+        try
+        {
+            _vm = new MainViewModel();
+            window = new MainWindow { DataContext = _vm };
+        }
+        catch (Exception ex)
+        {
+            // Sin ventana no hay programa: se avisa y se cierra, para no quedar invisible con la instancia tomada.
+            Log.Error("Startup failed", ex);
+            Msg.Show(L.F("SPECS OPTIMUS no pudo abrirse:\n{0}\n\nLos detalles se guardaron en el registro.", ex.Message),
+                "SPECS OPTIMUS", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+            return;
+        }
         MainWindow = window;
         window.Closed += (_, _) => Shutdown();
-        Tray = new Services.TrayService(window, _vm);
+        Try("Tray icon", () => Tray = new Services.TrayService(window, _vm));
         if (fromStartup && AppSettings.Current.StartMinimized)
         {
-            // Arranque con Windows: directo a la bandeja (o minimizado si el ícono de bandeja está apagado).
-            if (AppSettings.Current.TrayIcon)
+            // Arranque con Windows: directo a la bandeja (o minimizado si no hay ícono de bandeja).
+            if (Tray is { HasIcon: true })
             {
                 window.ShowInTaskbar = false;
                 Tray.Notify("SPECS OPTIMUS se inició con Windows", "Está en la bandeja, junto al reloj. Hacé clic en el ícono para abrirlo.");
@@ -130,25 +159,8 @@ public partial class App : Application
         }
         else window.Show();
 
-        // Si SPECS se reinstaló en otra carpeta, el inicio automático se actualiza solo.
-        Task.Run(Services.StartupService.RepairIfNeeded);
-
-        // El widget siempre vuelve como quedó en la sesión anterior (visible, lugar, tamaño y diseño).
-        _vm.Widgets.SyncAll();
-        if (!AppSettings.Current.FpsEnabled) _ = Task.Run(Services.FpsMonitor.CloseOrphanSession);
-        try { _vm.Fps.Sync(); } catch (Exception ex) { Log.Error("FPS counter start failed", ex); }
-        try
-        {
-            var failed = _vm.Hotkeys.Apply();
-            if (failed.Count > 0) Log.Warn($"Hotkeys in use: {string.Join(", ", failed)}");
-        }
-        catch (Exception ex) { Log.Error("Hotkeys failed", ex); }
-        try { _vm.Alerts.Sync(); } catch (Exception ex) { Log.Error("Alerts failed", ex); }
-        try { _vm.GameMode.Sync(); } catch (Exception ex) { Log.Error("Game mode failed", ex); }
-        // Aviso de versión nueva: un minuto después de abrir, sólo si hay un repositorio configurado
-        var updTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
-        updTimer.Tick += async (_, _) => { updTimer.Stop(); await Services.UpdateService.AutoCheckAsync(); };
-        updTimer.Start();
+        // En modo seguro no se inicia nada en segundo plano.
+        if (!SafeMode.Active) StartBackground(_vm);
 
         // La recolección de datos empieza después del primer dibujado: el arranque es instantáneo.
         Dispatcher.BeginInvoke(async () =>
@@ -161,6 +173,41 @@ public partial class App : Application
                 _vm.IsBusy = false;
             }
         }, System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    private static bool Try(string what, Action step)
+    {
+        try { step(); return true; }
+        catch (Exception ex) { Log.Error($"{what} failed", ex); return false; }
+    }
+
+    /// <summary>Todo lo que queda funcionando además de la ventana.</summary>
+    private static void StartBackground(MainViewModel vm)
+    {
+        // Si SPECS se reinstaló en otra carpeta, el inicio automático se actualiza solo.
+        Task.Run(Services.StartupService.RepairIfNeeded);
+
+        Try("Power schedule", () => Services.PowerScheduleService.Instance.Start());
+        // Restos de un reinicio en modo seguro: solo con permisos y en un arranque normal.
+        // Sin marca también se mira: puede haber quedado una entrada huérfana.
+        if (Services.CleanupService.IsAdmin())
+            Task.Run(Services.BootConfigService.Cleanup);
+
+        // El widget siempre vuelve como quedó en la sesión anterior (visible, lugar, tamaño y diseño).
+        Try("Widgets", vm.Widgets.SyncAll);
+        if (!AppSettings.Current.FpsEnabled) _ = Task.Run(Services.FpsMonitor.CloseOrphanSession);
+        Try("FPS counter start", vm.Fps.Sync);
+        Try("Hotkeys", () =>
+        {
+            var failed = vm.Hotkeys.Apply();
+            if (failed.Count > 0) Log.Warn($"Hotkeys in use: {string.Join(", ", failed)}");
+        });
+        Try("Alerts", vm.Alerts.Sync);
+        Try("Game mode", vm.GameMode.Sync);
+        // Aviso de versión nueva: un minuto después de abrir, sólo si hay un repositorio configurado
+        var updTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        updTimer.Tick += async (_, _) => { updTimer.Stop(); await Services.UpdateService.AutoCheckAsync(); };
+        updTimer.Start();
     }
 
     /// <summary>true mientras SPECS OPTIMUS se cierra para volver a abrirse (cambio de idioma).</summary>
@@ -224,6 +271,9 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        // Los procesos de energía no abrieron nada de lo que se cierra acá (y no deben tocar lo de la instancia principal).
+        if (Services.PowerProcess.Active) { base.OnExit(e); return; }
+        try { Services.KeepAwakeService.Instance.Stop(); } catch { }
         try { AppSettings.Current.SaveNow(); } catch { }
         // Las preferencias ya quedaron guardadas: si se está reiniciando, la instancia nueva puede arrancar mientras
         // esta termina de cerrar los sensores (y espera a que se cierre del todo antes de abrirlos).

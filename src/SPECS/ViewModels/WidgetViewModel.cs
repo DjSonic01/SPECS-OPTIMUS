@@ -34,7 +34,7 @@ public sealed class WidgetRow : ObservableObject, Specs.Controls.IRingItem
     /// <summary>Multiplicador del tamaño del texto (fuente elegida × tamaño general × tamaño de este elemento).</summary>
     public double ValueFactor { get => _valueFactor; set => Set(ref _valueFactor, value); }
     public double LabelFactor { get => _labelFactor; set => Set(ref _labelFactor, value); }
-    public bool HasPercent => Key is not ("Red" or "Hora" or "Núcleos CPU" or "Zonas GPU");
+    public bool HasPercent => Key is not ("Red" or "Hora" or "Apagado" or "Núcleos CPU" or "Zonas GPU");
     /// <summary>Desglose de los núcleos de la CPU (uso y temperatura de cada uno).</summary>
     public bool IsCores => Key == "Núcleos CPU";
     /// <summary>Se dibuja un medidor (la hora y los núcleos tienen su propia vista).</summary>
@@ -50,6 +50,7 @@ public sealed class WidgetRow : ObservableObject, Specs.Controls.IRingItem
     public string ShortValue => Key switch
     {
         "Red" => Value.Replace(" Mbps", "").Split("  ")[0].Replace("↓ ", "↓"),
+        "Apagado" => Value.Split(" · ")[^1],
         "Puntaje" => Value.Replace(" / 100", ""),
         _ => Value.Replace(" / ", "/"),
     };
@@ -112,6 +113,7 @@ public sealed class WidgetViewModel : ObservableObject
         ("CPU", ""), ("RAM", ""), ("GPU", ""), ("Disco", ""),
         ("Temp. CPU", ""), ("Temp. GPU", ""), ("Red", ""),
         ("Batería", ""), ("Puntaje", ""), ("Hora", ""),
+        ("Apagado", "\uE7E8"),
         ("Núcleos CPU", ""), ("Zonas GPU", ""),
     };
 
@@ -140,9 +142,10 @@ public sealed class WidgetViewModel : ObservableObject
         ResetOrderCommand = new RelayCommand(ResetOrder);
         RebuildRows();
         _live.PropertyChanged += OnLiveChanged;
-        ToggleCommand = new RelayCommand(() => IsEnabled = !IsEnabled);
+        ToggleCommand = new RelayCommand(() => IsEnabled = !IsEnabled, () => !SafeMode.Active);
         CloseCommand = new RelayCommand(() => IsEnabled = false);
         Services.ThemeService.ThemeChanged += RaiseTextBrushes;
+        Services.PowerScheduleService.Instance.Changed += Refresh;
         LockCommand = new RelayCommand(() => IsLocked = !IsLocked);
     }
 
@@ -601,6 +604,7 @@ public sealed class WidgetViewModel : ObservableObject
     /// <summary>Abre o cierra la ventana según la configuración (se llama al iniciar).</summary>
     public void Sync()
     {
+        if (SafeMode.Active) return;
         if (IsEnabled && _window is null)
         {
             _window = new Views.DesktopWidget(Cfg) { DataContext = this };
@@ -643,6 +647,7 @@ public sealed class WidgetViewModel : ObservableObject
         _watchdog?.Stop();
         _watchdog = null;
         _live.PropertyChanged -= OnLiveChanged;
+        Services.PowerScheduleService.Instance.Changed -= Refresh;
         _live.Unsubscribe(this);
         Services.ThemeService.ThemeChanged -= RaiseTextBrushes;
     }
@@ -760,6 +765,14 @@ public sealed class WidgetViewModel : ObservableObject
                 case "Temp. GPU": r.Value = _live.GpuTemp; r.Percent = _live.GpuTempValue; break;
                 case "Red": r.Value = $"↓ {_live.NetDown.CurrentValue:0.0}  ↑ {_live.NetUp.CurrentValue:0.0} Mbps"; r.Percent = 0; break;
                 case "Batería": r.Value = _live.Battery; r.Percent = _live.BatteryValue; break;
+                case "Apagado":
+                {
+                    var now = DateTime.Now;
+                    var next = PowerPhrases.Next(Services.PowerScheduleService.Instance.Plans, now);
+                    r.Value = next is not { } n ? "—"
+                        : PowerPhrases.Short(n.Plan.Action) + " · " + (n.At is { } at ? PowerPhrases.Left(at - now) : L.T("en espera"));
+                    r.Percent = 0; break;
+                }
                 case "Puntaje": r.Value = _dash.HasScore ? $"{_dash.Score:0} / 100" : "…"; r.Percent = _dash.Score; break;
                 case "Hora":
                     r.Value = DateTime.Now.ToString("HH:mm");

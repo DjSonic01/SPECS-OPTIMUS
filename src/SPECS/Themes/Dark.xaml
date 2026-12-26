@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:ctl="clr-namespace:Specs.Controls">
 
     <!-- Palette -->
     <Color x:Key="AccentColor">#3B82F6</Color>
@@ -20,6 +21,9 @@
     <SolidColorBrush x:Key="ThumbBrush" Color="#3A4356"/>
     <SolidColorBrush x:Key="GridLineBrush" Color="#1AFFFFFF"/>
     <SolidColorBrush x:Key="OnAccentBrush" Color="White"/>
+    <!-- Placa de los textos sueltos sobre skins con dibujo (ver Controls/Plate.cs) -->
+    <x:Null x:Key="PlateBrush"/>
+    <sys:Double x:Key="NavFontSize">13</sys:Double>
     <SolidColorBrush x:Key="Chart1Brush" Color="#3B82F6"/>
     <SolidColorBrush x:Key="Chart2Brush" Color="#34D399"/>
     <SolidColorBrush x:Key="Chart3Brush" Color="#FBBF24"/>
@@ -44,18 +48,21 @@
 
     <!-- Typography -->
     <Style x:Key="H1" TargetType="TextBlock">
+        <Setter Property="ctl:Plate.Brush" Value="{DynamicResource PlateBrush}"/>
         <Setter Property="FontFamily" Value="{DynamicResource HeadFont}"/>
         <Setter Property="FontSize" Value="{DynamicResource H1Size}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     </Style>
     <Style x:Key="H2" TargetType="TextBlock">
+        <Setter Property="ctl:Plate.Brush" Value="{DynamicResource PlateBrush}"/>
         <Setter Property="FontFamily" Value="{DynamicResource HeadFont}"/>
         <Setter Property="FontSize" Value="{DynamicResource H2Size}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     </Style>
     <Style x:Key="Dim" TargetType="TextBlock">
+        <Setter Property="ctl:Plate.Brush" Value="{DynamicResource PlateBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
         <Setter Property="FontSize" Value="12"/>
     </Style>
@@ -70,8 +77,20 @@
         <Setter Property="Margin" Value="0,0,12,12"/>
     </Style>
 
+    <!-- Foco de teclado visible en todos los temas (el punteado negro de Windows no se ve sobre fondos oscuros) -->
+    <Style x:Key="FocusRing">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-3" Stroke="{DynamicResource TextBrush}" StrokeThickness="2" RadiusX="9" RadiusY="9"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Buttons -->
     <Style TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
         <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
@@ -108,6 +127,12 @@
         <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
+        <Style.Triggers>
+            <!-- apretado, el fondo pasa al acento apagado: el texto vuelve al color normal -->
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <!-- TextBox (search) -->
@@ -306,6 +331,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style x:Key="SectionLabel" TargetType="TextBlock">
+        <Setter Property="ctl:Plate.Brush" Value="{DynamicResource PlateBrush}"/>
         <Setter Property="FontSize" Value="{DynamicResource LabelSize}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontFamily" Value="{DynamicResource HeadFont}"/>
@@ -402,7 +428,12 @@
     <Style x:Key="ChipList" TargetType="ListBox">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <!-- sin ScrollViewer propio: si no, la rueda del mouse se traba sobre los chips -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="ItemsPanel">
             <Setter.Value>
                 <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
@@ -411,6 +442,7 @@
         <Setter Property="ItemContainerStyle">
             <Setter.Value>
                 <Style TargetType="ListBoxItem">
+                    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
                     <Setter Property="Cursor" Value="Hand"/>
                     <Setter Property="Margin" Value="0,0,10,10"/>
                     <Setter Property="Template">
@@ -445,7 +477,7 @@
                 <ControlTemplate TargetType="CheckBox">
                     <Border x:Name="box" Width="18" Height="18" CornerRadius="4" BorderThickness="1.5" Background="Transparent"
                             BorderBrush="{DynamicResource TextDimBrush}" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock x:Name="mark" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="White"
+                        <TextBlock x:Name="mark" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource OnAccentBrush}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -519,18 +551,20 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                    <Border Background="Transparent" ctl:Plate.Brush="{DynamicResource PlateBrush}">
+                    <StackPanel Orientation="Horizontal">
                         <Border x:Name="track" Width="40" Height="20" CornerRadius="10" Background="{DynamicResource LineBrush}">
                             <Ellipse x:Name="knob" Width="14" Height="14" Fill="{DynamicResource TextBrush}"
                                      HorizontalAlignment="Left" Margin="3,0"/>
                         </Border>
                         <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
+                    </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="track" Property="Background" Value="{DynamicResource AccentBrush}"/>
                             <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
-                            <Setter TargetName="knob" Property="Fill" Value="White"/>
+                            <Setter TargetName="knob" Property="Fill" Value="{DynamicResource OnAccentBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

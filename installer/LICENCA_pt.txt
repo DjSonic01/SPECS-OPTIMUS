@@ -1,11 +1,25 @@
-SPECS OPTIMUS — Diagnóstico e Otimização do Sistema (versão 3.0)
+SPECS OPTIMUS — Diagnóstico e Otimização do Sistema (versão 3.1)
 
 O SPECS OPTIMUS é uma edição redesenhada, disponível em espanhol, inglês e
 português, com gráficos, aparências, widget, contador de FPS, otimização do
 sistema e instalador, baseada no projeto de código aberto SPECS — System Insight
 (https://github.com/unupunct/SPECS).
 
+NOVIDADES DA 3.1: desligamento programado (desligar, reiniciar ou suspender num
+horário, daqui a pouco ou quando as condições forem cumpridas, com aviso para
+cancelar ou adiar), manter o computador acordado, linha de comando, reinício no
+modo de segurança uma única vez, SPECS OPTIMUS funcionando dentro do modo de
+segurança e cinco skins animadas novas.
+
+AVISO: desligar, reiniciar, sair da conta e reiniciar no modo de segurança
+encerram a sessão do Windows e podem fazer perder o trabalho não salvo,
+principalmente com "Forçar o fechamento de programas". Salve antes o que
+estiver aberto. Para o modo de segurança você vai precisar da senha da conta
+(não do PIN) e, se o disco usa BitLocker, da chave de recuperação. O programa é
+fornecido sem garantias (veja a licença abaixo).
+
 Créditos: edição assinada por Dj Sonic. Contribuições desta edição:
+desligamento programado e modo de segurança;
 instalador próprio e nome SPECS OPTIMUS; tradução para inglês e português;
 interface com gráficos, temas, skins animadas e editor de temas; widgets de
 área de trabalho; monitor ao vivo com temperatura real e detalhe por núcleo;

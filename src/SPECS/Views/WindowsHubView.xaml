@@ -62,7 +62,7 @@
                             </Grid.ColumnDefinitions>
                             <Button Grid.Column="1" Style="{StaticResource ColumnHeader}" Content="PROGRAMA CON AUTOARRANQUE" Command="{Binding SortCommand}" CommandParameter="Programa"/>
                             <Button Grid.Column="2" Style="{StaticResource ColumnHeader}" Content="DESCRIPCIÓN" Command="{Binding SortCommand}" CommandParameter="Descripción"/>
-                            <Button Grid.Column="3" Style="{StaticResource ColumnHeader}" Content="PUBLISHER" Command="{Binding SortCommand}" CommandParameter="Publisher"/>
+                            <Button Grid.Column="3" Style="{StaticResource ColumnHeader}" Content="EDITOR" Command="{Binding SortCommand}" CommandParameter="Publisher"/>
                             <Button Grid.Column="4" Style="{StaticResource ColumnHeader}" Content="RUTA DE INSTALACIÓN" Command="{Binding SortCommand}" CommandParameter="Ruta"/>
                             <Button Grid.Column="5" Style="{StaticResource ColumnHeader}" Content="ÚLTIMA VEZ ABIERTO" Command="{Binding SortCommand}" CommandParameter="Última vez"/>
                         </Grid>
@@ -163,7 +163,7 @@
                                     <Grid Margin="0,8,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                         <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                                        <TextBlock Text="Publisher" Style="{StaticResource Dim}"/>
+                                        <TextBlock Text="Editor" Style="{StaticResource Dim}"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Selected.Publisher}" Foreground="{DynamicResource TextBrush}"/>
                                         <TextBlock Grid.Row="1" Text="Versión" Style="{StaticResource Dim}"/>
                                         <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Selected.Version}" Foreground="{DynamicResource TextBrush}"/>

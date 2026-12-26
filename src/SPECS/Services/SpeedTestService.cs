@@ -21,7 +21,7 @@ public sealed class SpeedTestResult
     /// <summary>Latencia mientras se descarga / se sube (mediana, ms).</summary>
     public double DownLoadedMs { get; set; }
     public double UpLoadedMs { get; set; }
-    /// <summary>Ciudad y código del centro de datos de Cloudflare («Buenos Aires · EZE»).</summary>
+    /// <summary>Ciudad y código del centro de datos de Cloudflare («San Pablo · GRU»).</summary>
     public string Server { get; set; } = "";
     /// <summary>Proveedor de internet según Cloudflare (no se guarda la IP).</summary>
     public string Provider { get; set; } = "";
@@ -77,7 +77,7 @@ public sealed class SpeedTestService
             UseCookies = false,
         })
         { Timeout = TimeSpan.FromSeconds(30) };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("SPECS-OPTIMUS/3.0");
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("SPECS-OPTIMUS/" + Core.AppInfo.ShortVersion);
         c.DefaultRequestHeaders.Accept.ParseAdd("*/*");
         return c;
     }
@@ -356,7 +356,7 @@ public sealed class SpeedTestService
         {
             using var p = new Process
             {
-                StartInfo = new ProcessStartInfo("netsh", "wlan show interfaces")
+                StartInfo = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "netsh.exe"), "wlan show interfaces")
                 { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true },
             };
             p.Start();

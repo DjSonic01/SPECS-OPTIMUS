@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO;
 using System.Security;
 using Microsoft.Win32;
@@ -27,7 +26,7 @@ public static class StartupService
 
     private static string? Exe => Environment.ProcessPath;
 
-    public static bool TaskExists => RunSchtasks($"/Query /TN \"{TaskName}\"", out _) == 0;
+    public static bool TaskExists => TaskSchedulerHelper.Run($"/Query /TN \"{TaskName}\"", out _) == 0;
 
     public static bool RunValueExists
     {
@@ -45,7 +44,7 @@ public static class StartupService
     {
         if (TaskExists)
         {
-            RunSchtasks($"/Query /TN \"{TaskName}\" /XML", out var xml);
+            TaskSchedulerHelper.Run($"/Query /TN \"{TaskName}\" /XML", out var xml);
             bool high = xml.Contains("HighestAvailable", StringComparison.OrdinalIgnoreCase);
             return high ? "Activo · Programador de tareas, con permisos de administrador (sin confirmación UAC)"
                         : "Activo · Programador de tareas (usuario estándar). Para arrancar con permisos de administrador, activalo con SPECS OPTIMUS abierto como administrador.";
@@ -63,7 +62,7 @@ public static class StartupService
         if (!enabled)
         {
             string msg = "Inicio automático desactivado.";
-            if (TaskExists && RunSchtasks($"/Delete /TN \"{TaskName}\" /F", out var err) != 0)
+            if (TaskExists && TaskSchedulerHelper.Run($"/Delete /TN \"{TaskName}\" /F", out var err) != 0)
             {
                 Log.Warn($"Startup task delete: {err}");
                 msg = "No se pudo quitar la tarea de inicio (fue creada como administrador). Abrí SPECS OPTIMUS como administrador y volvé a desactivarlo.";
@@ -94,7 +93,7 @@ public static class StartupService
         catch (Exception ex)
         {
             Log.Warn($"Startup Run value: {ex.Message}");
-            return $"No se pudo activar el inicio automático: {ex.Message}";
+            return Core.L.F("No se pudo activar el inicio automático: {0}", ex.Message);
         }
     }
 
@@ -108,9 +107,10 @@ public static class StartupService
             MigrateLegacy();
             if (TaskExists)
             {
-                RunSchtasks($"/Query /TN \"{TaskName}\" /XML", out var xml);
+                TaskSchedulerHelper.Run($"/Query /TN \"{TaskName}\" /XML", out var xml);
                 if (!xml.Contains(SecurityElement.Escape(exe), StringComparison.OrdinalIgnoreCase))
                     Set(true);
+                else if (RunValueExists) DeleteRunValue();   // tarea y clave Run a la vez: arrancaba dos veces
             }
             else if (RunValueExists && CleanupService.IsAdmin())
             {
@@ -135,12 +135,12 @@ public static class StartupService
     /// </summary>
     private static void MigrateLegacy()
     {
-        bool legacyTask = RunSchtasks($"/Query /TN \"{LegacyTaskName}\"", out _) == 0;
+        bool legacyTask = TaskSchedulerHelper.Run($"/Query /TN \"{LegacyTaskName}\"", out _) == 0;
         bool legacyRun = false;
         try { using var k = Registry.CurrentUser.OpenSubKey(RunKey); legacyRun = k?.GetValue(LegacyValueName) is string; } catch { }
         if (!legacyTask && !legacyRun) return;
 
-        if (legacyTask && RunSchtasks($"/Delete /TN \"{LegacyTaskName}\" /F", out var err) != 0)
+        if (legacyTask && TaskSchedulerHelper.Run($"/Delete /TN \"{LegacyTaskName}\" /F", out var err) != 0)
         {
             Log.Warn($"Legacy startup task could not be removed: {err}");
             return;
@@ -198,37 +198,7 @@ public static class StartupService
     </Exec>
   </Actions>
 </Task>";
-        string tmp = Path.Combine(Path.GetTempPath(), $"specs-startup-{Guid.NewGuid():N}.xml");
-        try
-        {
-            File.WriteAllText(tmp, xml, System.Text.Encoding.Unicode);
-            int code = RunSchtasks($"/Create /TN \"{TaskName}\" /XML \"{tmp}\" /F", out var output);
-            if (code != 0) Log.Warn($"Startup task create failed ({code}): {output}");
-            return code == 0;
-        }
-        catch (Exception ex) { Log.Warn($"Startup task: {ex.Message}"); return false; }
-        finally { try { File.Delete(tmp); } catch { } }
-    }
-
-    private static int RunSchtasks(string args, out string output)
-    {
-        output = "";
-        try
-        {
-            var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"), args)
-            {
-                UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true,
-            };
-            using var p = Process.Start(psi);
-            if (p is null) return -1;
-            var so = p.StandardOutput.ReadToEndAsync();
-            var se = p.StandardError.ReadToEndAsync();
-            if (!p.WaitForExit(15000)) { try { p.Kill(); } catch { } return -1; }
-            output = so.Result + se.Result;
-            return p.ExitCode;
-        }
-        catch (Exception ex) { output = ex.Message; return -1; }
+        return TaskSchedulerHelper.CreateFromXml(TaskName, xml);
     }
 
     // ---------------- clave Run ----------------

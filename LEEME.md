@@ -1,4 +1,4 @@
-# SPECS OPTIMUS 3.0 — Diagnóstico y Optimización del Sistema
+# SPECS OPTIMUS 3.1 — Diagnóstico y Optimización del Sistema
 
 Versión en español de [SPECS — System Insight](https://github.com/unupunct/SPECS) (MIT), con:
 
@@ -21,15 +21,80 @@ Versión en español de [SPECS — System Insight](https://github.com/unupunct/S
 - **Temperatura de la CPU sin PawnIO**: si el driver no se puede instalar (pasa en algunas notebooks), SPECS OPTIMUS lee la temperatura de cada núcleo desde **Core Temp** (gratuito, de ALCPU) mientras esté abierto, a través de su memoria compartida documentada. El botón «¿No se instala? Ver alternativa» del Panel (y «Opciones para la temperatura» en el Monitor en vivo y en Acerca de) abre una ventana con el estado del equipo, la descarga de PawnIO, el comando `winget install namazso.PawnIO -e` para instalarlo desde la terminal y la descarga de Core Temp portable (sin instalador).
 - **Placa de video: temperatura por zona** (Monitor en vivo, Panel y widget), con GPU-Z como referencia: un mapa de la placa pinta cada zona según su temperatura (chip, punto caliente, memoria, reguladores de voltaje y más, según la marca y el modelo: NVIDIA, AMD Radeon o Intel Arc), con el máximo alcanzado, el uso de cada motor de la GPU (3D, video, copia…), ventilador, relojes, consumo y VRAM. Avisa qué no informa cada modelo (por ejemplo, el punto caliente bloqueado en las RTX 50). En los gráficos integrados se muestra sólo la temperatura general, y si hay placa dedicada se ocultan por defecto (su temperatura repite la del procesador); se pueden volver a mostrar desde Configuración o desde el Monitor en vivo. En el widget se activa con «Zonas GPU».
 
+## Novedades de la 3.1
+
+- **Apagado programado** (menú Herramientas), **reinicio en modo seguro** y SPECS OPTIMUS **dentro del modo seguro**.
+- **Cinco skins animadas** nuevas (28 skins en total).
+- Accesibilidad: foco de teclado visible en todas las skins, avisos para lectores de pantalla en lo nuevo y opción **Animar los fondos**.
+- Correcciones: ya no puede arrancar dos veces con Windows, y el registro no se llena de avisos de sensores lentos.
+
+## Apagado programado
+
+- **Acciones:** apagar (con inicio rápido, si está activo), apagar por completo, reiniciar, suspender, hibernar, cerrar sesión, bloquear, apagar la pantalla, reiniciar en modo seguro (con o sin red), al menú de recuperación o a la BIOS/UEFI. Suspender e hibernar aparecen solo si el equipo los admite.
+- **Cuándo:** en un rato, a una hora, días fijos o cuando pase algo: sin usar teclado ni mouse, procesador o red tranquilos, se cierra un programa, batería baja o temperatura alta. Las condiciones se combinan (todas o cualquiera) y tienen que sostenerse el tiempo elegido.
+- **Aviso:** antes de actuar aparece una cuenta regresiva para **cancelar**, **posponer** 5, 15 o 30 minutos o hacerlo ya.
+- **Trabajo sin guardar:** un programa con cambios sin guardar puede frenar el apagado. «Forzar el cierre de programas» (apagado por defecto) lo evita, pero **se pierde lo no guardado**.
+- Lo programado a una hora funciona con SPECS cerrado (Programador de tareas de Windows); si se pasó la hora, no se ejecuta después. **Las condiciones necesitan SPECS abierto**, aunque sea en la bandeja.
+- También hay accesos en la bandeja, un elemento «Apagado» en el widget, **Mantener despierto** e historial.
+
+## Modo seguro
+
+«Reiniciar en modo seguro» vale **para un solo arranque**: se crea una entrada de arranque temporal (con copia de respaldo previa) y la entrada normal no se toca. Pide permiso de administrador.
+
+**Antes de confirmar:**
+- Tené la **contraseña** de tu cuenta: en modo seguro el PIN suele no funcionar.
+- Si el disco tiene **BitLocker**, tené a mano la **clave de recuperación**.
+
+**Si algo sale mal:**
+- ¿No podés iniciar sesión? **Reiniciá**: el arranque siguiente es el normal.
+- ¿Windows vuelve siempre al modo seguro (marca permanente, por ejemplo puesta con msconfig)? Usá «Volver al modo normal» en SPECS; o Windows + R → `msconfig` → Arranque → destildar «Arranque a prueba de errores»; o, en una consola de administrador, `bcdedit /deletevalue {current} safeboot`.
+- ¿Quedó la entrada «SPECS OPTIMUS - Modo seguro»? Abrí SPECS como administrador en modo normal: la borra.
+
+Dentro del modo seguro funcionan la información del equipo, almacenamiento y SMART (lo que responda), inicio automático, desinstalar programas (los MSI no), limpieza, archivos grandes, informe, apagar, reiniciar y volver al modo normal. No se inician widgets, contador de FPS, controlador de sensores, alertas, tareas programadas ni animaciones; speed test y controladores solo con red.
+
+## Skins nuevas
+
+**Buenos Aires de Noche**, **Glaciar Perito Moreno**, **Noche de Campeones**, **Velocidad 16-Bit** y **Aventura 8-Bit**. Son escenas originales dibujadas por código; se eligen en Apariencia y se detienen al minimizar. Con **Animar los fondos** (también en Apariencia) se dejan quietas; si no la tocás, se respeta «Mostrar animaciones en Windows».
+
+## Línea de comandos
+
+```powershell
+SPECS.exe --energia-ahora apagar --aviso 60                 # apaga tras 60 s de aviso
+SPECS.exe --energia-ahora reiniciar --aviso 120 --forzar    # cierra los programas a la fuerza
+SPECS.exe --energia-ahora suspender --abrir-specs
+SPECS.exe --energia-ahora modo-seguro-red                   # pide permiso de administrador
+SPECS.exe --energia-cancelar                                # cancela avisos y lo programado con hora
+```
+
+Acciones: `apagar`, `apagar-completo`, `reiniciar`, `suspender`, `hibernar`, `cerrar-sesion`, `bloquear`, `apagar-pantalla`, `modo-seguro`, `modo-seguro-red`, `recuperacion`, `bios`. `--aviso` va de 10 a 3600 segundos.
+
 ## Compilar
 
 Requiere el SDK de .NET 8 y NSIS.
 
 ```powershell
 dotnet publish src/SPECS/SPECS.csproj -c Release -r win-x64 --self-contained true -o publish
+copy src\SPECS\Assets\Fonts\OFL-fuentes.txt publish\
 cd installer
-makensis -DSRCDIR=..\publish SPECS.nsi   # → SPECS-OPTIMUS-3.0-Instalador.exe
+makensis -DSRCDIR=..\publish SPECS.nsi   # → SPECS-OPTIMUS-3.1-Instalador.exe
 ```
+
+## Probar
+
+```powershell
+dotnet run --project tests/energia        # reglas de programación, arranque y argumentos
+dotnet run --project tests/traducciones   # tabla de idiomas
+python3 tests/contraste.py                # contraste de temas y skins
+bash tests/escenas/ver.sh bench           # escenas de las skins (Linux con Wine)
+# ciclo completo en Wine, con una publicación hecha con -p:Pruebas=true y un prefijo descartable:
+python3 tests/extremo/probar.py --pub <publicación> --prefix <prefijo wine> --display 94
+```
+
+`-p:Pruebas=true` compila una versión **solo para pruebas**: con la variable `SPECS_ENERGIA_PRUEBA` las acciones de energía solo se anotan en el registro, y con `SPECS_MODO_SEGURO` (1 o 2) se simula el modo seguro. Nunca entregar esa compilación. Sin ella, **apagar, reiniciar y modo seguro actúan de verdad**.
+
+## Riesgo conocido
+
+Un programa .NET que corre como administrador puede cargar un *perfilador* indicado por variables de entorno del usuario. Alguien que ya ejecute código en tu sesión podría aprovecharlo para ganar permisos a través de SPECS. Se acepta porque exige ese acceso previo, afecta a cualquier programa .NET, Microsoft no considera a UAC una barrera de seguridad y evitarlo pediría un lanzador nativo o un servicio. Los ganchos de arranque de .NET (`DOTNET_STARTUP_HOOKS`) sí están desactivados.
 
 Licencia MIT — © 2026 unupunct (original) · modificaciones © 2026 Dj Sonic (créditos).
 

@@ -1,0 +1,17 @@
+namespace Specs.Controls;
+
+/// <summary>Clave de decoración del tema (<c>ThemePalette.Decoration</c>) → escena animada.</summary>
+internal static class SceneCatalog
+{
+    internal static readonly Dictionary<string, Func<ISkinScene>> Scenes = new()
+    {
+        ["buenosaires"] = () => new BuenosAiresScene(),
+        ["glaciar"] = () => new GlaciarScene(),
+        ["campeones"] = () => new CampeonesScene(),
+        ["veloz16"] = () => new Veloz16Scene(),
+        ["aventura8"] = () => new Aventura8Scene(),
+    };
+
+    /// <summary>Escena nueva para esa clave, o null si la decoración no es una escena.</summary>
+    public static ISkinScene? Create(string key) => Scenes.TryGetValue(key, out var make) ? make() : null;
+}

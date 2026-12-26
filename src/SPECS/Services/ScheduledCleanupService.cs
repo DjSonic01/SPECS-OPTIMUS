@@ -20,6 +20,7 @@ public sealed class ScheduledCleanupService
     public ScheduledCleanupService()
     {
         Instance = this;
+        if (SafeMode.Active) return;   // la limpieza manual sigue disponible
         _timer.Tick += (_, _) => { if (IsDue()) _ = RunAsync(scheduled: true); };
         _timer.Start();
         // primera comprobación 3 minutos después de abrir (no compite con el arranque de Windows)

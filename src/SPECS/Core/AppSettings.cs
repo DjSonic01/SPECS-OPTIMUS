@@ -88,6 +88,8 @@ public sealed class AppSettings : IWidgetConfig
     public double CustomCorner { get; set; } = 12;
     public string CustomImage { get; set; } = "";
     public double CustomImageOpacity { get; set; } = 0.35;
+    /// <summary>Fondos animados de las skins; null = lo que diga Windows.</summary>
+    public bool? AnimateSkins { get; set; }
 
     // Widget flotante de escritorio
     public bool WidgetEnabled { get; set; }
@@ -188,6 +190,9 @@ public sealed class AppSettings : IWidgetConfig
 
     public static AppSettings Current { get; } = Load();
 
+    /// <summary>Procesos cortos (apagado programado): leen las preferencias pero nunca las guardan.</summary>
+    public static bool ReadOnly { get; set; }
+
     /// <summary>true si el archivo de preferencias existe pero no se pudo leer (no se reemplaza a ciegas).</summary>
     public static bool LoadFailed { get; private set; }
 
@@ -219,6 +224,7 @@ public sealed class AppSettings : IWidgetConfig
     /// <summary>Guarda en forma diferida (300 ms): mover un control deslizante no escribe el archivo cien veces.</summary>
     public void Save()
     {
+        if (ReadOnly) return;
         lock (SaveGate)
         {
             _saveTimer ??= new System.Threading.Timer(_ =>
@@ -234,6 +240,7 @@ public sealed class AppSettings : IWidgetConfig
     /// <summary>Guarda inmediatamente (al salir del programa).</summary>
     public void SaveNow()
     {
+        if (ReadOnly) return;
         lock (SaveGate)
         {
             try

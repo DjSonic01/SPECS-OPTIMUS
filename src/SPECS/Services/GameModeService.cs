@@ -45,7 +45,7 @@ public sealed class GameModeService
 
     public static GameModeService? Instance { get; private set; }
     public bool IsActive => _gamePid != 0;
-    public string Status { get; private set; } = "Esperando un juego…";
+    public string Status { get; private set; } = SafeMode.Active ? "No disponible en modo seguro." : "Esperando un juego…";
     public event Action? StatusChanged;
 
     public GameModeService()
@@ -56,6 +56,7 @@ public sealed class GameModeService
 
     public void Sync()
     {
+        if (SafeMode.Active) return;
         if (AppSettings.Current.GameModeEnabled) { _timer.Start(); SetStatus(IsActive ? Status : "Activado: esperando un juego en pantalla completa."); }
         else
         {

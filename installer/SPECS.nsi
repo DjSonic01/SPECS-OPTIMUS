@@ -6,7 +6,7 @@ ManifestDPIAware true
 
 !define APPNAME   "SPECS OPTIMUS"
 !define FULLNAME  "SPECS OPTIMUS - Diagnóstico y Optimización del Sistema"
-!define VERSION   "3.0.0"
+!define VERSION   "3.1.0"
 !define PUBLISHER "Dj Sonic"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SPECS-OPTIMUS"
 !define RUNVALUE  "SPECS-OPTIMUS"
@@ -26,14 +26,14 @@ ManifestDPIAware true
 !endif
 
 Name "${APPNAME}"
-OutFile "SPECS-OPTIMUS-3.0-Instalador.exe"
+OutFile "SPECS-OPTIMUS-3.1-Instalador.exe"
 InstallDir "$PROGRAMFILES64\SPECS OPTIMUS"
 InstallDirRegKey HKLM "${UNINSTKEY}" "InstallLocation"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 BrandingText "${APPNAME} ${VERSION}"
 
-VIProductVersion "3.0.0.0"
+VIProductVersion "3.1.0.0"
 
 !define MUI_ICON   "optimus.ico"
 !define MUI_UNICON "optimus.ico"
@@ -66,12 +66,12 @@ LicenseLangString LicenseFile ${LANG_ENGLISH}      "LICENSE_en_u16.txt"
 LicenseLangString LicenseFile ${LANG_SPANISH}      "LICENCIA_u16.txt"
 LicenseLangString LicenseFile ${LANG_PORTUGUESEBR} "LICENCA_pt_u16.txt"
 
-LangString WelcomeTitle ${LANG_SPANISH}      "Bienvenido al instalador de ${APPNAME} 3.0"
-LangString WelcomeTitle ${LANG_ENGLISH}      "Welcome to the ${APPNAME} 3.0 installer"
-LangString WelcomeTitle ${LANG_PORTUGUESEBR} "Bem-vindo ao instalador do ${APPNAME} 3.0"
-LangString WelcomeText ${LANG_SPANISH}      "Este asistente instalará ${APPNAME} - Diagnóstico y Optimización del Sistema.$\r$\n$\r$\nAnaliza procesador, placa madre, memoria, gráficos, discos (salud SMART), sensores y red, con gráficos en tiempo real, contador de FPS con historial de partidas, widgets de escritorio, alertas, modo juego, inicio automático, desinstalador con búsqueda de restos, optimización del sistema y apariencias personalizables.$\r$\n$\r$\nSi tenés instalada una versión anterior de SPECS, se reemplaza y se conservan tus preferencias.$\r$\n$\r$\nHacé clic en Siguiente para continuar."
-LangString WelcomeText ${LANG_ENGLISH}      "This wizard will install ${APPNAME} - System Diagnostics and Optimization.$\r$\n$\r$\nIt analyzes the processor, motherboard, memory, graphics, disks (SMART health), sensors and network, with real-time charts, an FPS counter with game session history, desktop widgets, alerts, game mode, autostart manager, uninstaller with leftover search, system optimization and customizable looks.$\r$\n$\r$\nIf an earlier version of SPECS is installed, it's replaced and your preferences are kept.$\r$\n$\r$\nClick Next to continue."
-LangString WelcomeText ${LANG_PORTUGUESEBR} "Este assistente vai instalar o ${APPNAME} - Diagnóstico e Otimização do Sistema.$\r$\n$\r$\nAnalisa processador, placa-mãe, memória, gráficos, discos (saúde SMART), sensores e rede, com gráficos em tempo real, contador de FPS com histórico de partidas, widgets de área de trabalho, alertas, modo jogo, inicialização automática, desinstalador com busca de restos, otimização do sistema e aparências personalizáveis.$\r$\n$\r$\nSe houver uma versão anterior do SPECS instalada, ela será substituída e suas preferências serão mantidas.$\r$\n$\r$\nClique em Avançar para continuar."
+LangString WelcomeTitle ${LANG_SPANISH}      "Bienvenido al instalador de ${APPNAME} 3.1"
+LangString WelcomeTitle ${LANG_ENGLISH}      "Welcome to the ${APPNAME} 3.1 installer"
+LangString WelcomeTitle ${LANG_PORTUGUESEBR} "Bem-vindo ao instalador do ${APPNAME} 3.1"
+LangString WelcomeText ${LANG_SPANISH}      "Este asistente instalará ${APPNAME} - Diagnóstico y Optimización del Sistema.$\r$\n$\r$\nAnaliza procesador, placa madre, memoria, gráficos, discos (salud SMART), sensores y red, con gráficos en tiempo real, contador de FPS con historial de partidas, widgets de escritorio, alertas, modo juego, inicio automático, desinstalador con búsqueda de restos, optimización del sistema, apagado programado, reinicio en modo seguro y apariencias personalizables.$\r$\n$\r$\nSi tenés instalada una versión anterior de SPECS, se reemplaza y se conservan tus preferencias.$\r$\n$\r$\nHacé clic en Siguiente para continuar."
+LangString WelcomeText ${LANG_ENGLISH}      "This wizard will install ${APPNAME} - System Diagnostics and Optimization.$\r$\n$\r$\nIt analyzes the processor, motherboard, memory, graphics, disks (SMART health), sensors and network, with real-time charts, an FPS counter with game session history, desktop widgets, alerts, game mode, autostart manager, uninstaller with leftover search, system optimization, scheduled shutdown, restart into safe mode and customizable looks.$\r$\n$\r$\nIf an earlier version of SPECS is installed, it's replaced and your preferences are kept.$\r$\n$\r$\nClick Next to continue."
+LangString WelcomeText ${LANG_PORTUGUESEBR} "Este assistente vai instalar o ${APPNAME} - Diagnóstico e Otimização do Sistema.$\r$\n$\r$\nAnalisa processador, placa-mãe, memória, gráficos, discos (saúde SMART), sensores e rede, com gráficos em tempo real, contador de FPS com histórico de partidas, widgets de área de trabalho, alertas, modo jogo, inicialização automática, desinstalador com busca de restos, otimização do sistema, desligamento programado, reinício no modo de segurança e aparências personalizáveis.$\r$\n$\r$\nSe houver uma versão anterior do SPECS instalada, ela será substituída e suas preferências serão mantidas.$\r$\n$\r$\nClique em Avançar para continuar."
 LangString FinishRun ${LANG_SPANISH}      "Abrir ${APPNAME} ahora"
 LangString FinishRun ${LANG_ENGLISH}      "Open ${APPNAME} now"
 LangString FinishRun ${LANG_PORTUGUESEBR} "Abrir o ${APPNAME} agora"
@@ -171,12 +171,12 @@ FunctionEnd
 ; Si tenía el inicio con Windows activo, se recuerda para activarlo con el nombre nuevo.
 Function MigrateOld
   StrCpy $StartupWanted "0"
-  nsExec::ExecToStack 'schtasks /Query /TN "${OLDTASK}"'
+  nsExec::ExecToStack '"$SYSDIR\schtasks.exe" /Query /TN "${OLDTASK}"'
   Pop $0
   Pop $1
   ${If} $0 == 0
     StrCpy $StartupWanted "1"
-    nsExec::Exec 'schtasks /Delete /TN "${OLDTASK}" /F'
+    nsExec::Exec '"$SYSDIR\schtasks.exe" /Delete /TN "${OLDTASK}" /F'
   ${EndIf}
   ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${OLDRUN}"
   ${If} $0 != ""
@@ -202,7 +202,7 @@ FunctionEnd
 Section "$(SecMainName)" SecMain
   SectionIn RO
   ; Si hay una versión abierta, cerrarla
-  nsExec::Exec 'taskkill /IM SPECS.exe /F'
+  nsExec::Exec '"$SYSDIR\taskkill.exe" /IM SPECS.exe /F'
   Sleep 500
   Call MigrateOld
   SetOutPath "$INSTDIR"
@@ -273,17 +273,26 @@ SectionEnd
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Section "Uninstall"
-  nsExec::Exec 'taskkill /IM SPECS.exe /F'
+  nsExec::Exec '"$SYSDIR\taskkill.exe" /IM SPECS.exe /F'
+  ; Apagado programado: borra las tareas, la entrada de arranque del modo seguro y el RunOnce
+  ExecWait '"$INSTDIR\SPECS.exe" --desinstalar-energia'
+  ; Por si el programa no pudo hacerlo: RunOnce del modo seguro y marca en HKLM.
+  ; En modo seguro la tarea de limpieza, que solo usa programas de Windows, no depende de estos restos.
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\RunOnce" "*SPECSOPTIMUS"
+  DeleteRegKey HKLM "SOFTWARE\SPECS OPTIMUS"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${RUNVALUE}"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${OLDRUN}"
-  nsExec::Exec 'schtasks /Delete /TN "${TASKNAME}" /F'
-  nsExec::Exec 'schtasks /Delete /TN "${OLDTASK}" /F'
+  nsExec::Exec '"$SYSDIR\schtasks.exe" /Delete /TN "${TASKNAME}" /F'
+  nsExec::Exec '"$SYSDIR\schtasks.exe" /Delete /TN "${OLDTASK}" /F'
   Delete "$DESKTOP\${APPNAME}.lnk"
   RMDir /r "$SMPROGRAMS\${APPNAME}"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKLM "${UNINSTKEY}"
   DeleteRegKey HKCU "Software\SPECS OPTIMUS"   ; idioma recordado para el instalador
-  MessageBox MB_YESNO|MB_ICONQUESTION "$(AskDelete)" IDNO +3
-    RMDir /r "$APPDATA\SPECS"
-    RMDir /r "$LOCALAPPDATA\SPECS"
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$(AskDelete)" /SD IDNO IDNO fin
+    ; «RMDir /r» entra en las uniones y borraría la carpeta de destino; «rd» quita solo la unión. Son carpetas que
+    ; cualquier programa del usuario puede cambiar y esto corre como administrador. /d: sin comandos automáticos de cmd.
+    nsExec::Exec '"$SYSDIR\cmd.exe" /d /c rd /s /q "$APPDATA\SPECS"'
+    nsExec::Exec '"$SYSDIR\cmd.exe" /d /c rd /s /q "$LOCALAPPDATA\SPECS"'
+  fin:
 SectionEnd

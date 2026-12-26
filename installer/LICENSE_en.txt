@@ -1,11 +1,23 @@
-SPECS OPTIMUS — System Diagnostics and Optimization (version 3.0)
+SPECS OPTIMUS — System Diagnostics and Optimization (version 3.1)
 
 SPECS OPTIMUS is a redesigned edition, available in Spanish, English and
 Portuguese, with charts, skins, widget, FPS counter, system optimization and an
 installer, based on the open source project SPECS — System Insight
 (https://github.com/unupunct/SPECS).
 
-Credits: edition signed by Dj Sonic. Contributions of this edition: its own
+NEW IN 3.1: scheduled shutdown (shut down, restart or sleep at a set time,
+after a countdown or when conditions are met, with a warning to cancel or
+postpone), keep the computer awake, command line, one-time restart into safe
+mode, SPECS OPTIMUS running inside safe mode and five new animated skins.
+
+WARNING: shutting down, restarting, signing out and restarting into safe mode
+end your Windows session and unsaved work can be lost, especially with "Force
+programs to close". Save your work first. For safe mode you will need your
+account password (not the PIN) and, if the drive uses BitLocker, the recovery
+key. The program comes with no warranty (see the license below).
+
+Credits: edition signed by Dj Sonic. Contributions of this edition: scheduled
+shutdown and safe mode; its own
 installer and the SPECS OPTIMUS name; English and Portuguese translation;
 interface with charts, themes, animated skins and a theme editor; desktop
 widgets; live monitor with real temperature and per-core breakdown;

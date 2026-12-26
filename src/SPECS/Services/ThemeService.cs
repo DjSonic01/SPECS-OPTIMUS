@@ -13,9 +13,16 @@ public sealed record ThemePalette(
     string? FixedAccent = null)
 {
     public string Kind => IsSkin ? "SKIN" : "TEMA";
+    /// <summary>Lo que lee el lector de pantalla en la lista de Apariencia.</summary>
+    public override string ToString() => Core.L.T(Name);
+    /// <summary>Color de la etiqueta «SKIN» de la miniatura, que va sobre el acento del skin.</summary>
+    public string BadgeText => FixedAccent is { } a ? ThemeService.OnAccent(a) : "#000000";
 }
 
-public sealed record AccentOption(string Name, string Main, string DimDark, string DimLight);
+public sealed record AccentOption(string Name, string Main, string DimDark, string DimLight)
+{
+    public override string ToString() => Core.L.T(Name);
+}
 
 public static class ThemeService
 {
@@ -64,6 +71,26 @@ public static class ThemeService
             "#06020F", "#E00A0618", "#C2120C26", "#4B2E8C", "#F4F0FF", "#A79BD6",
             "#4CFFB0", "#4CC3FF", "#FFD34C", "#FF4C8A", "#4B2E8C", "#020106", 18,
             "Segoe UI", "Audiowide", "djpulse", true, "#FF4CD2"),
+        new("Buenos Aires de Noche", "La 9 de Julio mojada, el Obelisco iluminado, marquesinas de Corrientes, taxis, un colectivo fileteado y una pareja de tango", false,
+            "#0B0A1E", "#EB120F2A", "#E01A1638", "#4A3F6E", "#FFF4E6", "#BDB3D6",
+            "#4CF2A0", "#5AD1FF", "#FFC24C", "#FF6B86", "#4A3F6E", "#1A0F2E", 12,
+            "Segoe UI", "Righteous", "buenosaires", true, "#FFC247"),
+        new("Glaciar Perito Moreno", "La pared de hielo sobre el lago turquesa, la cordillera, las lengas de otoño y un cóndor; cada tanto se desprende un bloque", true,
+            "#DCEFF7", "#EBF0F9FD", "#E3FFFFFF", "#A9CFDF", "#0B2B3C", "#3F5F70",
+            "#17754A", "#1168A6", "#8F5600", "#B83A22", "#A9CFDF", "#BFE3F0", 14,
+            "Segoe UI", "Exo 2", "glaciar", true, "#1168A6"),
+        new("Noche de Campeones", "Un estadio lleno de banderas celestes y blancas: el silencio del penal, la red que se infla, los papelitos y tres estrellas doradas", false,
+            "#061226", "#EB08162E", "#E00C203E", "#2F5E8C", "#F4FAFF", "#A9C4DC",
+            "#4CE08A", "#74C7F2", "#FFD25A", "#FF7B7B", "#2F5E8C", "#0A2348", 10,
+            "Segoe UI", "Bebas Neue", "campeones", true, "#74C7F2"),
+        new("Velocidad 16-Bit", "Píxel art de 16 bits: un cañón de cristales y cascadas que corre de costado, del día a la noche con aurora", false,
+            "#0A1440", "#E6121E52", "#D9182660", "#3A4C9A", "#EEF6FF", "#A9BCEB",
+            "#1FE0A0", "#1FE0C8", "#FFD93B", "#FF8AA3", "#3A4C9A", "#1A1050", 0,
+            "Consolas", "Press Start 2P", "veloz16", true, "#FFD93B"),
+        new("Aventura 8-Bit", "Píxel art de 8 bits: un valle con molinos, globos aerostáticos, un barco a vapor, ovejas y girasoles", true,
+            "#8FD3FF", "#F0EAF6FF", "#EBFFFDF4", "#8292BE", "#1B2340", "#46506E",
+            "#1F6B33", "#1F5FA8", "#7A5200", "#B0232F", "#8292BE", null, 0,
+            "Consolas", "Press Start 2P", "aventura8", true, "#B8321F"),
         new("Arcade 16 bits", "Consola retro: letras pixeladas, esquinas rectas y cuadrícula", false,
             "#0A0F3C", "#E6111A5C", "#D9182473", "#3F5BFF", "#FFFFFF", "#9FB0FF",
             "#36E05A", "#36C7FF", "#FFD400", "#FF3B3B", "#3F5BFF", "#1B0B4D", 0,
@@ -249,7 +276,14 @@ public static class ThemeService
         res["AccentColor"] = C(a.Main);
         res["AccentBrush"] = B(a.Main);
         res["AccentDimBrush"] = B(t.IsLight ? a.DimLight : a.DimDark);
-        res["OnAccentBrush"] = B("#FFFFFF");
+        res["OnAccentBrush"] = B(OnAccent(a.Main));
+
+        // Placa detrás de los textos sueltos, solo si el fondo es un dibujo o una imagen.
+        bool art = Controls.SceneCatalog.Scenes.ContainsKey(t.Decoration) || t.Decoration is "image" or "citypop" or "tokyonight" or "pixelcity";
+        res["PlateBrush"] = art ? res["CardBrush"] : null;
+        // con fuentes de ancho fijo el menú lateral va un punto más chico para que los nombres entren
+        string bodyName = customBody ? body : t.BodyFont;
+        res["NavFontSize"] = bodyName.Contains("Consolas") || bodyName.Contains("Mono") ? 12.0 : 13.0;
 
         // Relieve clásico (tarjetas y botones), esquinas y barra de título
         bool w98 = t.Decoration == "w98", xp = t.Decoration == "xp", aero = t.Decoration?.StartsWith("aero") == true;
@@ -314,8 +348,11 @@ public static class ThemeService
         g.RelativeTransform = _rgbRotate;
         var anim = new System.Windows.Media.Animation.DoubleAnimation(0, 360, TimeSpan.FromSeconds(6))
         { RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever };
-        _rgbClock = anim.CreateClock();
-        _rgbRotate.ApplyAnimationClock(RotateTransform.AngleProperty, _rgbClock);
+        if (Controls.SkinBackdrop.CanAnimate)
+        {
+            _rgbClock = anim.CreateClock();
+            _rgbRotate.ApplyAnimationClock(RotateTransform.AngleProperty, _rgbClock);
+        }
         return g;
     }
 
@@ -330,6 +367,18 @@ public static class ThemeService
 
     /// <summary>Fuentes incluidas en el programa (Assets/Fonts) o instaladas en Windows.</summary>
     private static FontFamily Font(string name) => Core.FontCatalog.IsKnown(name) ? Core.FontCatalog.Get(name) : new FontFamily(name);
+
+    /// <summary>
+    /// Texto sobre el acento. Blanco, como siempre, mientras se lea bien (3,5:1, letra seminegrita); sobre acentos claros
+    /// (ámbar, amarillo, celeste, verde neón) pasa a negro.
+    /// </summary>
+    public static string OnAccent(string hex)
+    {
+        var c = C(hex);
+        static double Lin(byte v) => v <= 10 ? v / 255.0 / 12.92 : Math.Pow((v / 255.0 + 0.055) / 1.055, 2.4);
+        double l = 0.2126 * Lin(c.R) + 0.7152 * Lin(c.G) + 0.0722 * Lin(c.B);
+        return 1.05 / (l + 0.05) >= 3.5 ? "#FFFFFF" : "#000000";
+    }
 
     private static string Lighten(string hex)
     {

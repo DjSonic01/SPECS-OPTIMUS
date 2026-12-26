@@ -309,8 +309,9 @@ public static class AutorunsService
     {
         try
         {
-            if (File.Exists(path)) Process.Start("explorer.exe", $"/select,\"{path}\"");
-            else if (Directory.Exists(path)) Process.Start("explorer.exe", $"\"{path}\"");
+            var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+            if (File.Exists(path)) Process.Start(explorer, $"/select,\"{path}\"");
+            else if (Directory.Exists(path)) Process.Start(explorer, $"\"{path}\"");
         }
         catch { }
     }

@@ -52,6 +52,8 @@
             <DataTemplate DataType="{x:Type vm:WindowsHubViewModel}"><views:WindowsHubView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SpeedTestViewModel}"><views:SpeedTestView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:NetworkHubViewModel}"><views:NetworkHubView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PowerViewModel}"><views:PowerView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:NotInSafeModeViewModel}"><views:NotInSafeModeView/></DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

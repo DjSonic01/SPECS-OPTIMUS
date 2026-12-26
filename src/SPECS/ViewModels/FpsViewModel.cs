@@ -177,6 +177,7 @@ public sealed class FpsViewModel : ObservableObject
 
     public void Sync()
     {
+        if (SafeMode.Active) return;
         OnPropertyChanged(nameof(HotkeyText));
         SyncLive();
         if (IsEnabled)

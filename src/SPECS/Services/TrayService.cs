@@ -22,13 +22,17 @@ public sealed class TrayService : IDisposable
         _window.StateChanged += OnStateChanged;
         _window.Closing += OnClosing;
         _vm.LiveMonitor.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(LiveMonitorViewModel.Version)) UpdateTooltip(); };
+        PowerScheduleService.Instance.Changed += UpdateTooltip;
         Apply();
     }
+
+    public bool HasIcon => _icon is not null;
 
     /// <summary>Muestra u oculta el ícono según la configuración.</summary>
     public void Apply()
     {
-        if (AppSettings.Current.TrayIcon && _icon is null) Create();
+        // En modo seguro no hay ícono: así cerrar cierra y minimizar deja el programa en la barra de tareas.
+        if (AppSettings.Current.TrayIcon && _icon is null && !SafeMode.Active) Create();
         else if (!AppSettings.Current.TrayIcon && _icon is not null) { _icon.Visible = false; _icon.Dispose(); _icon = null; }
     }
 
@@ -43,8 +47,14 @@ public sealed class TrayService : IDisposable
         var fps = new WinForms.ToolStripMenuItem(L.T("Mostrar contador de FPS"), null, (_, _) => _vm.Fps.IsEnabled = !_vm.Fps.IsEnabled);
         var live = new WinForms.ToolStripMenuItem(L.T("Monitor en vivo"), null, (_, _) => { ShowWindow(); Navigate("Monitor en vivo"); });
         var bench = new WinForms.ToolStripMenuItem(L.T("Pruebas de rendimiento"), null, (_, _) => { ShowWindow(); Navigate("Pruebas de rendimiento"); });
+        var power = new WinForms.ToolStripMenuItem(L.T("Apagado programado")) { Visible = !SafeMode.Active };
+        foreach (var (text, minutes) in new[] { ("Apagar en 30 minutos", 30), ("Apagar en 1 hora", 60), ("Apagar en 2 horas", 120) })
+            power.DropDownItems.Add(new WinForms.ToolStripMenuItem(L.T(text), null, (_, _) => ShutdownIn(minutes)));
+        var cancelAll = new WinForms.ToolStripMenuItem(L.T("Cancelar todo"), null, (_, _) => PowerScheduleService.Instance.CancelAll());
+        power.DropDownItems.Add(new WinForms.ToolStripSeparator());
+        power.DropDownItems.Add(cancelAll);
         var exit = new WinForms.ToolStripMenuItem(L.T("Salir"), null, (_, _) => Exit());
-        menu.Items.AddRange(new WinForms.ToolStripItem[] { open, _widgetItem, fps, new WinForms.ToolStripSeparator(), live, bench, new WinForms.ToolStripSeparator(), exit });
+        menu.Items.AddRange(new WinForms.ToolStripItem[] { open, _widgetItem, fps, new WinForms.ToolStripSeparator(), live, bench, power, new WinForms.ToolStripSeparator(), exit });
         menu.Opening += (_, _) =>
         {
             if (_widgetItem is not null)
@@ -52,6 +62,7 @@ public sealed class TrayService : IDisposable
                 bool any = _vm.Widgets.All.Any(w => w.IsEnabled), many = _vm.Widgets.All.Count > 1;
                 _widgetItem.Text = L.T(any ? (many ? "Ocultar widgets" : "Ocultar widget") : (many ? "Mostrar widgets" : "Mostrar widget"));
             }
+            cancelAll.Enabled = PowerScheduleService.Instance.Plans.Count > 0 || PowerFlow.AnyOpen;
             fps.Text = L.T(_vm.Fps.IsEnabled ? "Ocultar contador de FPS" : "Mostrar contador de FPS");
         };
 
@@ -63,6 +74,15 @@ public sealed class TrayService : IDisposable
             Visible = true,
         };
         _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) ToggleWindow(); };
+        UpdateTooltip();
+    }
+
+    private void ShutdownIn(int minutes)
+    {
+        var at = DateTime.Now.AddMinutes(minutes);
+        var plan = new PowerPlan { Action = PowerAction.Shutdown, When = PowerWhen.Countdown, At = at };
+        var (ok, error) = PowerScheduleService.Instance.Add(plan);
+        Notify("Apagado programado", !ok || error.Length > 0 ? error : PowerPhrases.Summary(plan, DateTime.Now));
     }
 
     private void Navigate(string name)
@@ -76,6 +96,9 @@ public sealed class TrayService : IDisposable
         if (_icon is null) return;
         var l = _vm.LiveMonitor;
         var text = $"SPECS OPTIMUS\nCPU {l.Cpu.CurrentValue:0}%  RAM {l.Ram.CurrentValue:0}%  {l.CpuTemp}";
+        var now = DateTime.Now;
+        if (PowerPhrases.Next(PowerScheduleService.Instance.Plans, now) is { } next)
+            text += "\n" + PowerPhrases.Short(next.Plan.Action) + ": " + (next.At is { } at ? PowerPhrases.Day(at, now) : L.T("cuando se cumplan las condiciones"));
         _icon.Text = text.Length > 127 ? text[..127] : text;
     }
 

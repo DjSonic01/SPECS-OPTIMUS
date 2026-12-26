@@ -21,15 +21,19 @@ public sealed class HotkeyService
 
     public static HotkeyService? Instance { get; private set; }
 
-    private readonly HwndSource _source;
+    private readonly HwndSource? _source;   // null si no se pudo crear
     private readonly Dictionary<int, HotkeyAction> _registered = new();
     public IReadOnlyList<HotkeyAction> Actions { get; }
 
     public HotkeyService(IReadOnlyList<HotkeyAction> actions)
     {
         Actions = actions;
-        _source = new HwndSource(new HwndSourceParameters("SPECS-Optimus-Hotkeys") { Width = 0, Height = 0, WindowStyle = 0, ParentWindow = new IntPtr(-3) });
-        _source.AddHook(WndProc);
+        try
+        {
+            _source = new HwndSource(new HwndSourceParameters("SPECS-Optimus-Hotkeys") { Width = 0, Height = 0, WindowStyle = 0, ParentWindow = new IntPtr(-3) });
+            _source.AddHook(WndProc);
+        }
+        catch (Exception ex) { Log.Error("Hotkeys failed", ex); }
         var map = AppSettings.Current.Hotkeys;
         foreach (var a in actions)
             if (!map.ContainsKey(a.Id))
@@ -44,6 +48,7 @@ public sealed class HotkeyService
     {
         Suspend();
         var failed = new List<string>();
+        if (_source is null || SafeMode.Active) return failed;   // en modo seguro las acciones no están disponibles
         int id = 0x5100;
         foreach (var a in Actions)
         {
@@ -58,7 +63,7 @@ public sealed class HotkeyService
     /// <summary>Libera los atajos (mientras el usuario elige uno nuevo).</summary>
     public void Suspend()
     {
-        foreach (var id in _registered.Keys) UnregisterHotKey(_source.Handle, id);
+        foreach (var id in _registered.Keys) UnregisterHotKey(_source!.Handle, id);
         _registered.Clear();
     }
 

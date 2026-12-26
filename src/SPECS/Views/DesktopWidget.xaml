@@ -109,6 +109,7 @@
             <MenuItem Header="Red" Tag="Red" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
             <MenuItem Header="Batería" Tag="Batería" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
             <MenuItem Header="Puntaje" Tag="Puntaje" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
+            <MenuItem Header="Apagado programado" Tag="Apagado" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
             <MenuItem Header="Hora" Tag="Hora" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
             <MenuItem Header="Núcleos de la CPU" Tag="Núcleos CPU" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>
             <MenuItem Header="Zonas de la placa de video" Tag="Zonas GPU" IsCheckable="True" StaysOpenOnClick="True" Click="Toggle_Click"/>

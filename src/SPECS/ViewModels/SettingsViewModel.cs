@@ -152,6 +152,22 @@ public sealed class SettingsViewModel : ObservableObject
         set { AppSettings.Current.HeadFontOverride = value; AppSettings.Current.Save(); ThemeService.Apply(_theme.Name, _accent.Name); OnPropertyChanged(); }
     }
 
+    public bool AnimateSkins
+    {
+        get => AppSettings.Current.AnimateSkins ?? System.Windows.SystemParameters.ClientAreaAnimation;
+        set
+        {
+            AppSettings.Current.AnimateSkins = value;
+            Persist();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(AnimateHint));
+        }
+    }
+
+    public string AnimateHint => L.T(!AnimateSkins && AppSettings.Current.AnimateSkins is null
+        ? "Windows tiene las animaciones desactivadas. Activá esta opción para ver los fondos en movimiento igual."
+        : "Fondos en movimiento de las skins que los traen. Apagalo para dejarlos quietos y gastar menos.");
+
     public bool CompactNav
     {
         get => AppSettings.Current.CompactNav;

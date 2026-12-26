@@ -61,7 +61,7 @@ public sealed class LiveSeries : ObservableObject, IChartSeries
 /// <summary>Muestreo periódico de CPU, RAM, disco, GPU, red y temperaturas. Lo usan el Panel y el Monitor en vivo.</summary>
 public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
 {
-    private readonly LiveMonitorService _service = new();
+    private readonly LiveMonitorService? _service;   // null si no se pudo iniciar
     private readonly DispatcherTimer _timer;
     private readonly HashSet<object> _subscribers = new();
     private bool _paused;
@@ -127,8 +127,9 @@ public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
         get => _cpuTempMissing;
         set { if (Set(ref _cpuTempMissing, value)) { OnPropertyChanged(nameof(NeedsPawnIo)); OnPropertyChanged(nameof(NeedsAdmin)); } }
     }
-    public bool NeedsPawnIo => _cpuTempMissing == "pawnio";
-    public bool NeedsAdmin => _cpuTempMissing == "admin";
+    // En modo seguro los controladores no se cargan: no se sugiere instalar ni elevar nada.
+    public bool NeedsPawnIo => _cpuTempMissing == "pawnio" && !SafeMode.Active;
+    public bool NeedsAdmin => _cpuTempMissing == "admin" && !SafeMode.Active;
     public RelayCommand OpenPawnIoCommand { get; } = new(() => DriverService.Open("https://pawnio.eu/"));
     /// <summary>Ventana con las opciones para ver la temperatura: PawnIO o, si no se instala, Core Temp.</summary>
     public RelayCommand CpuTempHelpCommand { get; } = new(Views.CpuTempHelpWindow.ShowHelp);
@@ -260,7 +261,9 @@ public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
     {
         string[] keys = { "Chart1Brush", "Chart2Brush", "Chart3Brush", "Chart4Brush", "Chart5Brush" };
         int k = 0;
-        foreach (var letter in _service.DriveLetters)
+        try { _service = new(); }
+        catch (Exception ex) { Log.Error("Live monitor failed", ex); }
+        foreach (var letter in _service?.DriveLetters ?? Array.Empty<string>())
             DriveSeries.Add(new LiveSeries { Name = $"Disco {letter}", Letter = letter, ColorKey = keys[k++ % keys.Length] });
         UsageSeries = new[] { Cpu, Ram, Disk, Gpu };
         NetworkSeries = new[] { NetDown, NetUp };
@@ -285,13 +288,13 @@ public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
 
     private void Tick()
     {
-        if (IsPaused) return;
+        if (IsPaused || _service is not { } service) return;
         if (Interlocked.Exchange(ref _busy, 1) == 1) return;
         Task.Run(() =>
         {
             try
             {
-                var s = _service.Sample();
+                var s = service.Sample();
                 System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
                 {
                     Cpu.Push(s.CpuPercent, $"{s.CpuPercent:0} %");
@@ -303,7 +306,7 @@ public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
                     NetUp.Push(s.NetUpMbps, $"{s.NetUpMbps:0.0} Mbps");
                     if (s.GpuPercent is { } g) { Gpu.Push(g, $"{g:0} %"); HasGpu = true; }
                     if (s.CpuTempC is { } ct) { CpuTempSeries.Push(ct, $"{ct:0} °C"); CpuTempValue = ct; CpuTempHint = ""; }
-                    else { CpuTempValue = 0; CpuTempHint = SensorService.Instance.CpuTempHint; }   // sin lectura real no se muestra un valor viejo
+                    else { CpuTempValue = 0; CpuTempHint = SafeMode.Active ? "" : SensorService.Instance.CpuTempHint; }   // sin lectura real no se muestra un valor viejo
                     CpuTempMissing = SensorService.Instance.CpuTempMissing;
                     UpdateCoreTemps(s.CoreTemps);
                     UpdateCores(s.Cores);
@@ -325,7 +328,7 @@ public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _timer.Stop();
-        _service.Dispose();
+        _service?.Dispose();
     }
 }
 

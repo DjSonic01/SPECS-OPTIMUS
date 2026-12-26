@@ -1,20 +1,42 @@
 <UserControl x:Class="Specs.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Specs.Controls">
     <UserControl.Resources>
+        <ctl:SceneThumb x:Key="SceneThumb"/>
+        <ctl:IsScene x:Key="SceneKind"/>
 <DataTemplate x:Key="ThemeCard">
                         <!-- Mini vista previa del tema -->
                         <Border Width="210" CornerRadius="10" Background="{Binding Bg, Converter={StaticResource HexBrush}}"
                                 BorderBrush="{Binding Line, Converter={StaticResource HexBrush}}" BorderThickness="1" Padding="10">
                             <StackPanel>
-                                <Grid Height="70">
+                                <Grid>
+                                <!-- las skins con escena muestran su dibujo -->
+                                <Border x:Name="scene" Height="106" CornerRadius="6">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding Decoration, Converter={StaticResource SceneThumb}}" Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
+                                <Grid x:Name="mock" Height="70">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="40"/>
                                         <ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
                                     <Border CornerRadius="6" Background="{Binding Panel, Converter={StaticResource HexBrush}}" Margin="0,0,6,0">
                                         <StackPanel Margin="6">
-                                            <Border Height="5" CornerRadius="2" Background="{DynamicResource AccentBrush}" Margin="0,0,0,5"/>
+                                            <Border Height="5" CornerRadius="2" Margin="0,0,0,5">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                        <Style.Triggers>
+                                                            <!-- cada skin trae su propio color -->
+                                                            <DataTrigger Binding="{Binding IsSkin}" Value="True">
+                                                                <Setter Property="Background" Value="{Binding FixedAccent, Converter={StaticResource HexBrush}}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
                                             <Border Height="5" CornerRadius="2" Background="{Binding TextDim, Converter={StaticResource HexBrush}}" Margin="0,0,0,5"/>
                                             <Border Height="5" CornerRadius="2" Background="{Binding TextDim, Converter={StaticResource HexBrush}}"/>
                                         </StackPanel>
@@ -34,18 +56,27 @@
                                         </Border>
                                     </UniformGrid>
                                 </Grid>
-                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
-                                               Foreground="{Binding Text, Converter={StaticResource HexBrush}}"/>
-                                    <Border CornerRadius="4" Padding="5,0" Margin="8,0,0,0" Background="{Binding FixedAccent, Converter={StaticResource HexBrush}}"
+                                </Grid>
+                                <DockPanel Margin="0,8,0,0">
+                                    <Border DockPanel.Dock="Right" CornerRadius="4" Padding="5,0" Margin="8,0,0,0" VerticalAlignment="Top" Background="{Binding FixedAccent, Converter={StaticResource HexBrush}}"
                                             Visibility="{Binding IsSkin, Converter={StaticResource BoolVis}}">
-                                        <TextBlock Text="SKIN" FontSize="9" FontWeight="Bold" Foreground="#111"/>
+                                        <TextBlock Text="SKIN" FontSize="9" FontWeight="Bold" Foreground="{Binding BadgeText, Converter={StaticResource HexBrush}}"/>
                                     </Border>
-                                </StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                               Foreground="{Binding Text, Converter={StaticResource HexBrush}}"/>
+                                </DockPanel>
                                 <TextBlock Text="{Binding Description}" FontSize="10.5" TextWrapping="Wrap"
                                            Foreground="{Binding TextDim, Converter={StaticResource HexBrush}}"/>
                             </StackPanel>
                         </Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Decoration, Converter={StaticResource SceneThumb}}" Value="{x:Null}">
+                                <Setter TargetName="scene" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Decoration, Converter={StaticResource SceneKind}}" Value="True">
+                                <Setter TargetName="mock" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
                     </DataTemplate>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -61,6 +92,16 @@
             <TextBlock Text="SKINS" Style="{StaticResource SectionLabel}" Margin="2,10,0,2"/>
             <TextBlock Text="Cambian fondo, tipografía, bordes y efectos. Traen su propio color; podés cambiarlo eligiendo otro acento."
                        Style="{StaticResource Dim}" Margin="2,0,0,10"/>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                <DockPanel>
+                    <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding AnimateSkins}"
+                              AutomationProperties.LabeledBy="{Binding ElementName=AnimateLabel}" AutomationProperties.HelpText="{Binding AnimateHint}"/>
+                    <StackPanel>
+                        <TextBlock x:Name="AnimateLabel" Text="Animar los fondos" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding AnimateHint}" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
             <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Skins}" SelectedItem="{Binding SelectedTheme}"
                      ItemTemplate="{StaticResource ThemeCard}"/>
 

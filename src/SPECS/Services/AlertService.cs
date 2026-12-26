@@ -28,6 +28,7 @@ public sealed class AlertService
 
     public void Sync()
     {
+        if (SafeMode.Active) return;
         var s = AppSettings.Current;
         bool needLive = s.AlertsEnabled && (s.AlertCpuTemp || s.AlertGpuTemp);
         if (needLive && !_subscribed) { _live.Subscribe(this); _subscribed = true; }

@@ -12,14 +12,14 @@
     <RootNamespace>Specs</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\optimus.ico</ApplicationIcon>
-    <Version>3.0.0</Version>
+    <Version>3.1.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>SPECS OPTIMUS - Diagnóstico y Optimización del Sistema</Product>
     <Company>SPECS OPTIMUS</Company>
     <Authors>unupunct; Dj Sonic</Authors>
     <Copyright>Basado en SPECS © 2026 unupunct (MIT) · Créditos: Dj Sonic</Copyright>
     <AssemblyTitle>SPECS OPTIMUS</AssemblyTitle>
-    <NeutralLanguage>es-AR</NeutralLanguage>
+    <NeutralLanguage>es</NeutralLanguage>
     <!-- Versión instalable: publicación en carpeta (sin single-file), empaquetada luego con el instalador -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
@@ -31,6 +31,14 @@
     <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Sin ganchos de arranque: DOTNET_STARTUP_HOOKS no puede meter código en el proceso (que corre elevado). -->
+    <StartupHookSupport>false</StartupHookSupport>
+    <NoWarn>$(NoWarn);CS0162</NoWarn><!-- PowerActionService.TestMode es constante en la compilación normal -->
+  </PropertyGroup>
+
+  <!-- -p:Pruebas=true: habilita SPECS_ENERGIA_PRUEBA y SPECS_MODO_SEGURO. Nunca en lo que se entrega. -->
+  <PropertyGroup Condition="'$(Pruebas)' == 'true'">
+    <DefineConstants>$(DefineConstants);PRUEBAS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

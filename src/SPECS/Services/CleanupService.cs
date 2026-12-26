@@ -326,14 +326,14 @@ public static class CleanupService
 
     // ---------------- herramientas de Windows ----------------
 
-    public static void OpenDiskCleanup() => Start("cleanmgr.exe");
+    public static void OpenDiskCleanup() => Start(System.IO.Path.Combine(Environment.SystemDirectory, "cleanmgr.exe"));
     public static void OpenStorageSense() => Start("ms-settings:storagesense");
     public static void OpenAppsSettings() => Start("ms-settings:appsfeatures");
 
     /// <summary>Limpieza de componentes de Windows (WinSxS) con DISM. Requiere administrador y puede tardar varios minutos.</summary>
     public static Task<int> RunComponentCleanupAsync() => Task.Run(() =>
     {
-        var psi = new ProcessStartInfo("dism.exe", "/Online /Cleanup-Image /StartComponentCleanup")
+        var psi = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "dism.exe"), "/Online /Cleanup-Image /StartComponentCleanup")
         { UseShellExecute = false, CreateNoWindow = true };
         using var p = Process.Start(psi);
         p?.WaitForExit();

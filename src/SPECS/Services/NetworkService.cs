@@ -48,7 +48,7 @@ public static class NetworkService
         }
         catch (Exception ex)
         {
-            summary.Add("Error", ex.Message, Severity.Warning);
+            summary.Add(L.T("Error"), ex.Message, Severity.Warning);
         }
         return groups;
     }
@@ -59,7 +59,7 @@ public static class NetworkService
         {
             using var p = new System.Diagnostics.Process
             {
-                StartInfo = new System.Diagnostics.ProcessStartInfo("netsh", "wlan show interfaces")
+                StartInfo = new System.Diagnostics.ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "netsh.exe"), "wlan show interfaces")
                 {
                     RedirectStandardOutput = true,
                     UseShellExecute = false,

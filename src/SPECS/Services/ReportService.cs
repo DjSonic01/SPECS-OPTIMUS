@@ -24,6 +24,15 @@ public static class ReportService
 {
     public static void Export(ReportData data, string path)
     {
+        if (SafeMode.Active)
+        {
+            // Primero de todo, en cualquier formato.
+            var rest = data.Sections.ToList();
+            data.Sections.Clear();
+            data.Sections["Modo seguro"] = new() { new InfoGroup("Modo seguro").Add("Aviso",
+                "Este informe se generó en modo seguro: pueden faltar datos y lecturas de sensores.", Severity.Warning) };
+            foreach (var (name, groups) in rest) data.Sections[name] = groups;
+        }
         switch (Path.GetExtension(path).ToLowerInvariant())
         {
             case ".json": ExportJson(data, path); break;
@@ -145,7 +154,7 @@ public static class ReportService
     {
         var obj = new
         {
-            generator = "SPECS OPTIMUS 3.0",
+            generator = Core.AppInfo.Product,
             generated = d.Generated,
             computer = d.ComputerName,
             user = d.UserName,

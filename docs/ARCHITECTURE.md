@@ -7,15 +7,18 @@ SPECS.sln
 └── src/SPECS/                 WPF app, .NET 8, MVVM
     ├── App.xaml(.cs)          startup, theme, VM→View DataTemplates, global exception guard
     ├── app.manifest           asInvoker, PerMonitorV2 DPI, Win10/11
-    ├── Core/                  ObservableObject, RelayCommand/AsyncRelayCommand, Log, value converters
+    ├── Core/                  ObservableObject, RelayCommand, Log, converters, localization, AppInfo (version),
+    │                          SafeMode, and the pure power logic (PowerRules, SafeBoot, PowerSupport)
     ├── Models/                InfoItem/InfoGroup (generic fact cards), StorageDevice + SmartAttribute,
     │                          benchmark results, score models
     ├── Services/              all data collection & processing (no UI dependencies)
     ├── ViewModels/            MainViewModel (nav/search/export) + one VM per page
     ├── Views/                 MainWindow + one UserControl per page
-    ├── Controls/Sparkline.cs  custom-drawn realtime chart
+    ├── Controls/              custom-drawn charts and gauges, SkinBackdrop and Scenes/ (animated skins)
     ├── Themes/Dark.xaml       palette + control templates (buttons, combo, meter, nav, scrollbar)
-    └── Assets/optimus.ico
+    └── Assets/                optimus.ico, logo.png, Fonts/, Lang/strings.tsv
+installer/                     NSIS script and licenses
+tests/                         energia, traducciones, escenas, extremo, contraste.py
 ```
 
 ## Design decisions
@@ -75,3 +78,26 @@ HTML with CSS bar charts, and PDF via `PdfWriter` — a ~150-line dependency-fre
 available RAM), `NetworkInterface` byte deltas, GPU load from LHM or the `GPU Engine` counter category,
 temperatures from LHM. `LiveMonitorViewModel` keeps 60-sample ring buffers rendered by the `Sparkline`
 control (custom `OnRender`, no chart library). The timer only runs while the page is visible.
+
+## Scheduled shutdown (3.1)
+
+In short:
+
+- Pure rules live in `Core/` (no WPF, no Windows API) so `tests/energia` runs them anywhere.
+- `PowerActionService.Execute` is the only door to shutdown/restart/sleep. Our own countdown replaces
+  `shutdown /t`, because a timeout above 0 implies `/f` and loses unsaved work.
+- Timed plans use Windows Task Scheduler (`SPECS.exe --energia <id>`), handled before the single-instance mutex.
+  Conditions are sampled by the main instance, where "no data" is never read as zero.
+- Plans and history: `%APPDATA%\SPECS\energia.json`.
+- Safe mode restart uses a temporary boot entry plus `/bootsequence`, so it applies to one boot only and the
+  normal entry is never modified.
+
+## Safe mode
+
+`SafeMode.Active` (`SM_CLEANBOOT`) is checked at startup: software rendering, still skins and no background
+services (widgets, FPS, alerts, drivers, schedules).
+
+## Skin scenes
+
+Each scene implements `ISkinScene` (a cached still layer plus a moving layer at 20 fps) and is registered in
+`Controls/Scenes/SceneCatalog.cs`.

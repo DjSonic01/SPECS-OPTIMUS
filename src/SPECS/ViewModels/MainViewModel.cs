@@ -60,6 +60,9 @@ public sealed class MainViewModel : ObservableObject
     public ConfigViewModel Config { get; }
     public OptimizationViewModel Optimization { get; }
     public FpsViewModel Fps { get; }
+    public PowerViewModel Power { get; } = new();
+    /// <summary>Franja de modo seguro (null en un arranque normal).</summary>
+    public SafeModeViewModel? SafeStrip { get; }
 
     public ObservableCollection<NavItem> NavItems { get; } = new();
     public ObservableCollection<SearchHit> SearchResults { get; } = new();
@@ -93,6 +96,7 @@ public sealed class MainViewModel : ObservableObject
             new("clean", "Limpieza rápida (categorías de la limpieza programada)", "", () => _ = CleanupScheduler.RunAsync(scheduled: false)),
             new("gamemode", "Activar o desactivar el modo juego", "", () => Optimization.GameMode.Enabled = !Optimization.GameMode.Enabled),
             new("open", "Abrir SPECS OPTIMUS", "", () => App.Tray?.ShowWindow()),
+            new("power-cancel", "Cancelar apagados programados", "", () => PowerScheduleService.Instance.CancelAll()),
         });
         ConfigExtras = new ConfigExtrasViewModel(Alerts, Hotkeys);
         ConfigExtras.HotkeysChanged += () => Fps.RefreshHotkey();
@@ -100,7 +104,7 @@ public sealed class MainViewModel : ObservableObject
         Optimization = new OptimizationViewModel(Dashboard, GameMode);
 
         void Nav(string group, string name, string glyph, object vm, string tip)
-            => NavItems.Add(new NavItem { Group = group, Name = name, Glyph = glyph, ViewModel = vm, Tip = tip });
+            => NavItems.Add(new NavItem { Group = group, Name = name, Glyph = glyph, ViewModel = NotInSafeModeViewModel.Replace(vm), Tip = tip });
 
         Nav("GENERAL", "Panel", "", Dashboard, "Resumen visual del equipo y su estado");
         Nav("GENERAL", "Monitor en vivo", "", LiveMonitor, "Gráficos en tiempo real de uso, red y temperaturas");
@@ -120,6 +124,7 @@ public sealed class MainViewModel : ObservableObject
             Icon = (System.Windows.Media.Geometry)System.Windows.Application.Current.FindResource("OptimizeIconGeometry"),
             Tip = "Limpiar archivos basura, caché y cookies de navegadores, liberar espacio en disco y memoria RAM" });
         Nav("HERRAMIENTAS", "Pruebas de rendimiento", "", Benchmarks, "Pruebas de disco, CPU y RAM");
+        Nav("HERRAMIENTAS", "Apagado programado", "\uE7E8", Power, "Apagar, reiniciar o suspender el equipo más tarde, y mantenerlo despierto");
         Nav("HERRAMIENTAS", "Apariencia", "", Settings, "Temas, skins, transparencia y widget");
         Nav("HERRAMIENTAS", "Widget", "", Widgets, "Contenido, gráficos, fuentes y aspecto del widget de escritorio");
         Nav("HERRAMIENTAS", "Configuración", "", Config, "Inicio con Windows, bandeja del sistema y widget");
@@ -137,6 +142,7 @@ public sealed class MainViewModel : ObservableObject
         OpenSettingsCommand = new RelayCommand(() => SelectedNav = NavItems.First(n => n.ViewModel == Settings));
         NavigateCommand = new RelayCommand<NavItem>(n => { if (n is not null) SelectedNav = n; });
         Settings.PageNames = NavItems.Select(n => n.Name).ToArray();
+        if (SafeMode.Active) SafeStrip = new SafeModeViewModel(this);
     }
 
     public object? CurrentViewModel
@@ -273,7 +279,11 @@ public sealed class MainViewModel : ObservableObject
         GpuSection.SetGroups(await gpuTask);
         OsSection.SetGroups(new[] { await osTask });
         var netGroups = await netTask;
-        if (SpeedTestViewModel.LastResultGroup() is { } speedGroup) netGroups.Insert(Math.Min(1, netGroups.Count), speedGroup);
+        try
+        {
+            if (SpeedTestViewModel.LastResultGroup() is { } speedGroup) netGroups.Insert(Math.Min(1, netGroups.Count), speedGroup);
+        }
+        catch (Exception ex) { Log.Error("Speed test result failed", ex); }
         NetworkSection.SetGroups(netGroups);
 
         var peripherals = new List<InfoGroup> { await usbTask, await audioTask };
@@ -295,17 +305,21 @@ public sealed class MainViewModel : ObservableObject
         IsBusy = false;
 
         var sensorGroups = await Safe(() => SensorService.Instance.CollectAll().ToList(), new List<InfoGroup>(), "sensors");
+        try
+        {
         bool pawn = SensorService.IsPawnIoInstalled();
         SensorService.Instance.CpuTemperature();   // deja calculado el origen de la lectura
         sensorGroups.Insert(0, new InfoGroup("Driver de sensores")
             .Add("PawnIO", pawn ? "Instalado" : "No instalado — sin él no se leen temperatura de CPU, ventiladores ni voltajes",
                  pawn ? Severity.Good : Severity.Warning)
-            .AddIf(!pawn, "Cómo instalarlo", "Descargalo del sitio oficial (pawnio.eu) desde Acerca de → «Descargar driver PawnIO». Es un driver firmado que reemplaza a WinRing0, el que Windows Defender bloquea. Si no se puede instalar, abrí Core Temp (alcpu.com) y SPECS OPTIMUS toma la temperatura de ahí.")
+            .AddIf(!pawn && !SafeMode.Active, "Cómo instalarlo", "Descargalo del sitio oficial (pawnio.eu) desde Acerca de → «Descargar driver PawnIO». Es un driver firmado que reemplaza a WinRing0, el que Windows Defender bloquea. Si no se puede instalar, abrí Core Temp (alcpu.com) y SPECS OPTIMUS toma la temperatura de ahí.")
             .Add("Origen de la temperatura de CPU", SensorService.Instance.CpuTempSource,
                  SensorService.Instance.CpuTempIsReal ? Severity.Good : Severity.Warning)
             .AddIf(!SensorService.Instance.CpuTempIsReal, "Temperatura real del procesador", SensorService.Instance.CpuTempHint)
             .Add("Permisos", IsAdministrator ? "Administrador" : "Usuario estándar — usá «Ejecutar como administrador» para todos los sensores",
                  IsAdministrator ? Severity.Good : Severity.None));
+        }
+        catch (Exception ex) { Log.Error("Sensor driver info failed", ex); }
         SensorsSection.SetGroups(sensorGroups);
 
         var score = await Safe(() => ScoreService.Compute(_storageDevices, null, null, null), null, "score");
@@ -335,7 +349,7 @@ public sealed class MainViewModel : ObservableObject
             new() { Title = "Equipo", Value = Environment.MachineName, Sub = L.F("Usuario: {0}", Environment.UserName), Glyph = "", Target = NavItems.First(n => n.ViewModel == WindowsHub) },
             new() { Title = "Windows", Value = Get(os, "Edición").Replace("Microsoft ", ""), Sub = L.F("Compilación {0}", Get(os, "Compilación")), Glyph = "", Target = NavItems.First(n => n.ViewModel == WindowsHub) },
             new() { Title = "Procesador", Value = Get(CpuSection, "Modelo"), Sub = Get(CpuSection, "Núcleos / Hilos"), Glyph = "", Target = NavItems.First(n => n.ViewModel == CpuSection) },
-            new() { Title = "Gráficos", Value = gpuGroup?.Items.FirstOrDefault(i => i.Name == "Modelo")?.Value ?? "—", Sub = $"Controlador {gpuGroup?.Items.FirstOrDefault(i => i.Name == "Versión del controlador")?.Value ?? "—"}", Glyph = "", Target = NavItems.First(n => n.ViewModel == GpuSection) },
+            new() { Title = "Gráficos", Value = gpuGroup?.Items.FirstOrDefault(i => i.Name == "Modelo")?.Value ?? "—", Sub = L.F("Controlador {0}", gpuGroup?.Items.FirstOrDefault(i => i.Name == "Versión del controlador")?.Value ?? "—"), Glyph = "", Target = NavItems.First(n => n.ViewModel == GpuSection) },
             new() { Title = "Memoria", Value = Get(MemorySection, "RAM instalada"), Sub = L.F("En uso: {0}", Get(MemorySection, "Uso actual")), Glyph = "", Target = NavItems.First(n => n.ViewModel == MemorySection) },
             new() { Title = "Placa madre", Value = $"{Get(BoardSection, "Fabricante")} {Get(BoardSection, "Modelo")}", Sub = $"BIOS {Get(BoardSection, "Versión del BIOS")}", Glyph = "", Target = NavItems.First(n => n.ViewModel == BoardSection) },
             new() { Title = "Almacenamiento", Value = L.F("{0} unidad(es), {1}", _storageDevices.Count, Format.Bytes(_storageDevices.Aggregate(0UL, (a, d) => a + d.SizeBytes))), Sub = string.Join(" · ", _storageDevices.Take(3).Select(d => d.TypeDisplay)), Glyph = "", Target = NavItems.First(n => n.ViewModel == Storage) },
@@ -347,8 +361,9 @@ public sealed class MainViewModel : ObservableObject
             worstHealth >= 90 ? Severity.Excellent : worstHealth >= 70 ? Severity.Good :
             worstHealth >= 40 ? Severity.Warning : Severity.Critical;
 
-        SensorService.Instance.Update();
-        float? cpuTemp = SensorService.Instance.CpuTemperature();
+        float? cpuTemp = null;
+        try { SensorService.Instance.Update(); cpuTemp = SensorService.Instance.CpuTemperature(); }
+        catch (Exception ex) { Log.Error("CPU temperature failed", ex); }
         double? maxDiskTemp = _storageDevices.Where(d => d.TemperatureC is not null).Select(d => d.TemperatureC).Max();
         double? hottest = new[] { (double?)cpuTemp, maxDiskTemp }.Where(t => t is not null).Max();
         var tempSev = hottest is null ? Severity.None :

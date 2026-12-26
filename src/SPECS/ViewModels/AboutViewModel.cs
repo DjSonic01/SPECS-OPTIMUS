@@ -1,13 +1,11 @@
 using System.Diagnostics;
-using System.Reflection;
 using Specs.Core;
 
 namespace Specs.ViewModels;
 
 public sealed class AboutViewModel : ObservableObject
 {
-    public string Version =>
-        Assembly.GetExecutingAssembly().GetName().Version is { } v ? L.F("Versión {0}.{1}.{2}", v.Major, v.Minor, v.Build) : "Versión 3.0";
+    public string Version => L.F("Versión {0}", AppInfo.Version);
 
     public string Signature => "Dj Sonic";
 
@@ -15,17 +13,19 @@ public sealed class AboutViewModel : ObservableObject
     private static readonly string[] Contributions =
     {
         "Aportes de esta edición a SPECS — System Insight:",
-        "• Instalador propio (menú Inicio, escritorio, desinstalador y actualización desde versiones anteriores), nombre SPECS OPTIMUS e ícono nuevo.",
-        "• Español, inglés y portugués (Brasil): se elige al instalar o en Configuración, que reinicia el programa y lo aplica al instante.",
-        "• Interfaz con gráficos: Panel con medidores en vivo, puntaje del sistema, estado y espacio de los discos y núcleos del procesador.",
-        "• Apariencia: 7 temas, editor de temas con imagen de fondo, 23 skins (12 animadas: DJ Neón y sus variantes Negro, Láser, Vinilo y Pulso, Clásico 98 y XP, tres Frutiger Aero y dos submarinas), 19 fuentes y transparencia.",
-        "• Widgets de escritorio: varios a la vez, 11 estilos, reloj de agujas, núcleos de la CPU, zonas de la GPU, color, orden y tamaño por elemento, bloqueo, transparencia y estirado suave.",
+        "• Apagado programado: apagar, reiniciar o suspender a una hora, en un rato o cuando se cumplan condiciones, con aviso para cancelar o posponer; mantener despierto y línea de comandos.",
+        "• Modo seguro: reinicio de una sola vez (el siguiente vuelve al modo normal) y SPECS OPTIMUS funcionando dentro, con funciones limitadas.",
+        "• Apariencia: 7 temas, editor de temas con imagen de fondo, 28 skins (17 animadas, con opción para dejarlas quietas; las 5 nuevas: Buenos Aires de Noche, Glaciar Perito Moreno, Noche de Campeones, Velocidad 16-Bit y Aventura 8-Bit), 19 fuentes y transparencia.",
         "• Monitor en vivo con gráficos de CPU, RAM, GPU, red y discos; temperatura real del procesador (con PawnIO o, como alternativa, Core Temp), uso y temperatura por núcleo (al estilo de SpeedFan) y temperatura por zona de la placa de video sobre un mapa de la placa (NVIDIA, AMD e Intel Arc).",
         "• Contador de FPS sobre los juegos (método de PresentMon) con tiempo de cuadro, 1 % bajo, datos de CPU, GPU y RAM e historial de partidas.",
         "• Optimización: limpieza de basura y navegadores (también programada), liberación de RAM, archivos grandes y duplicados, y modo juego.",
         "• Sistema → Windows: gestor de inicio automático y desinstalador con búsqueda de restos, ambos con respaldo.",
         "• Controladores: antigüedad, sitio oficial y actualización automática de cada uno desde Windows Update, con punto de restauración.",
         "• Red: Speed test con Cloudflare (bajada, subida, latencia con carga, calificación por uso, plan contratado e historial).",
+        "• Widgets de escritorio: varios a la vez, 11 estilos, reloj de agujas, núcleos de la CPU, zonas de la GPU, color, orden y tamaño por elemento, bloqueo, transparencia y estirado suave.",
+        "• Interfaz con gráficos: Panel con medidores en vivo, puntaje del sistema, estado y espacio de los discos y núcleos del procesador.",
+        "• Español, inglés y portugués (Brasil): se elige al instalar o en Configuración, que reinicia el programa y lo aplica al instante.",
+        "• Instalador propio (menú Inicio, escritorio, desinstalador y actualización desde versiones anteriores), nombre SPECS OPTIMUS e ícono nuevo.",
         "• Pruebas de rendimiento con historial, puntaje con recomendaciones, alertas, atajos de teclado, aviso de versiones nuevas, bandeja del sistema e inicio con Windows.",
         "• Informes en HTML, PDF con gráficos, JSON, CSV y TXT.",
     };
@@ -38,7 +38,7 @@ public sealed class AboutViewModel : ObservableObject
         "gráficos con temperatura por zona, almacenamiento con salud SMART, sensores, red, monitor en vivo con gráficos, núcleos del procesador, contador de FPS, " +
         "historial de partidas, varios widgets de escritorio, alertas, modo juego, gestor de inicio automático, " +
         "desinstalador con búsqueda de restos, limpieza programada, buscador de archivos grandes y duplicados, " +
-        "controladores con actualización automática, pruebas de rendimiento con historial y un puntaje general con recomendaciones.";
+        "controladores con actualización automática, apagado programado y reinicio en modo seguro, pruebas de rendimiento con historial y un puntaje general con recomendaciones.";
 
     /// <summary>
     /// Créditos y referencias, una línea por entrada (cada una se traduce por separado). Cada función nueva
@@ -51,6 +51,13 @@ public sealed class AboutViewModel : ObservableObject
         "Fuentes incluidas (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots y Chakra Petch.",
         "La optimización del sistema toma como modelo a BleachBit (limpieza) y Mem Reduct (memoria), proyectos de código abierto.",
         "El contador de FPS usa el mismo método que PresentMon (Intel, licencia MIT): eventos de Windows ETW.",
+        "",
+        "Referencias para la versión 3.1 (ideas; no se copió código de ninguno):",
+        "• AMP WinOFF — AMPsoft: la idea de las funciones de apagado programado (hora, cuenta regresiva, inactividad, procesador y red, con aviso).",
+        "• KShutdown — GPL-2.0: ideas, como actuar cuando se cierra un programa.",
+        "• Shutter — den4b, gratuito (código cerrado): ideas para los disparadores y sus combinaciones.",
+        "• Shutdown Timer Classic — Lukas Langrock, licencia MIT: ideas para la cuenta regresiva y la línea de comandos.",
+        "• PowerToys Awake — Microsoft, licencia MIT: ideas para mantener el equipo despierto.",
         "",
         "Referencias para la versión 3.0 (ideas y documentación; no se copió su código):",
         "• Bulk Crap Uninstaller — Marcin Szeniak (Klocman), licencia Apache 2.0: búsqueda de restos después de desinstalar, con niveles de confianza y respaldo antes de borrar.",

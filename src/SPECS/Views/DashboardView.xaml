@@ -58,10 +58,12 @@
                             </InlineUIContainer>
                         </TextBlock>
                         <!-- si PawnIO no se puede instalar (algunas notebooks): alternativa con Core Temp -->
-                        <Button Content="¿No se instala? Ver alternativa" Command="{Binding Live.CpuTempHelpCommand}" HorizontalAlignment="Center"
+                        <Button Command="{Binding Live.CpuTempHelpCommand}" HorizontalAlignment="Center"
                                 FontSize="11" Padding="8,3" Margin="0,4,0,0" Cursor="Hand"
                                 ToolTip="Opciones para ver la temperatura: instalar PawnIO con winget o usar Core Temp"
-                                Visibility="{Binding Live.NeedsPawnIo, Converter={StaticResource BoolVis}}"/>
+                                Visibility="{Binding Live.NeedsPawnIo, Converter={StaticResource BoolVis}}">
+                            <TextBlock Text="¿No se instala? Ver alternativa" TextWrapping="Wrap" TextAlignment="Center"/>
+                        </Button>
                         <TextBlock FontSize="11" TextWrapping="Wrap" TextAlignment="Center" Margin="2,4,2,0" Foreground="{DynamicResource SevWarningBrush}"
                                    Visibility="{Binding Live.NeedsAdmin, Converter={StaticResource BoolVis}}">
                             <Run Text="Para ver la temperatura de la CPU, abrí SPECS OPTIMUS como administrador:"/>

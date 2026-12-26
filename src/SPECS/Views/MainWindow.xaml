@@ -4,6 +4,7 @@
         xmlns:vm="clr-namespace:Specs.ViewModels"
         xmlns:core="clr-namespace:Specs.Core"
         xmlns:ctl="clr-namespace:Specs.Controls"
+        xmlns:views="clr-namespace:Specs.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
@@ -52,6 +53,8 @@
                 <Button Style="{StaticResource CaptionCloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Cerrar"/>
             </StackPanel>
         </Grid>
+        <views:SafeModeStrip DockPanel.Dock="Top" DataContext="{Binding SafeStrip}"
+                             Visibility="{Binding DataContext.SafeStrip, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NullVis}}"/>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="{Binding Settings.CompactNav, Converter={StaticResource NavWidth}}"/>
@@ -103,6 +106,7 @@
                             <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
                             <Setter Property="Padding" Value="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ItemPad}}"/>
                             <Setter Property="Margin" Value="8,1"/>
+                            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
                             <Setter Property="Cursor" Value="Hand"/>
                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                             <Setter Property="Template">
@@ -138,7 +142,7 @@
                     </ListBox.GroupStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Orientation="Horizontal" ToolTip="{Binding Tip}"
+                            <DockPanel ToolTip="{Binding Tip}"
                                         HorizontalAlignment="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource CompactAlign}}">
                                 <TextBlock Text="{Binding Glyph}" Visibility="{Binding HasGlyph, Converter={StaticResource BoolVis}}" Style="{StaticResource Icon}" FontSize="16"
                                            Margin="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource IconGap}}"/>
@@ -147,9 +151,9 @@
                                     <Path Data="{Binding Icon}" Width="16" Height="16" Stretch="None"
                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
                                 </Viewbox>
-                                <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center"
+                                <TextBlock Text="{Binding Name}" FontSize="{DynamicResource NavFontSize}" VerticalAlignment="Center" TextWrapping="Wrap"
                                            Visibility="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolVis}}"/>
-                            </StackPanel>
+                            </DockPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
@@ -207,7 +211,7 @@
                      Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}"/>
 
         <!-- ============ Contenido / resultados de búsqueda ============ -->
-        <Grid Grid.Column="1" Grid.Row="1">
+        <Grid Grid.Column="1" Grid.Row="1" ctl:Plate.IsBackdrop="True">
             <ContentControl x:Name="PageHost" Content="{Binding CurrentViewModel}" Margin="22,18,8,0"
                             Visibility="{Binding IsSearchActive, Converter={StaticResource InvBoolVis}}"/>
 
@@ -267,7 +271,7 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding PrivilegeNote}" Style="{StaticResource Dim}"/>
                     <TextBlock Text="  ·  " Style="{StaticResource Dim}"/>
-                    <TextBlock Text="SPECS OPTIMUS 3.0" Style="{StaticResource Dim}" FontWeight="SemiBold"
+                    <TextBlock Text="{x:Static core:AppInfo.Product}" Style="{StaticResource Dim}" FontWeight="SemiBold"
                                Foreground="{DynamicResource AccentBrush}"/>
                 </StackPanel>
             </Grid>

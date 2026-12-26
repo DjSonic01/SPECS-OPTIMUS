@@ -60,7 +60,7 @@ public sealed class FileFinderViewModel : ObservableObject
         OpenCommand = new RelayCommand<FoundFile>(f =>
         {
             if (f is null) return;
-            try { Process.Start("explorer.exe", $"/select,\"{f.Path}\""); } catch { }
+            try { Process.Start(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"/select,\"{f.Path}\""); } catch { }
         });
     }
 
@@ -189,7 +189,7 @@ public sealed class DriversViewModel : ObservableObject
     public RelayCommand<DriverInfo> AutoUpdateCommand { get; }
     public RelayCommand<DriverInfo> OpenCommand { get; } = new(d => { if (d is not null) DriverService.Open(d.DownloadUrl); });
     public RelayCommand WindowsUpdateCommand { get; } = new(() => DriverService.Open("ms-settings:windowsupdate-optionalupdates"));
-    public RelayCommand DeviceManagerCommand { get; } = new(() => DriverService.Open("devmgmt.msc"));
+    public RelayCommand DeviceManagerCommand { get; } = new(() => DriverService.Open(System.IO.Path.Combine(Environment.SystemDirectory, "devmgmt.msc")));
 
     public DriversViewModel()
     {

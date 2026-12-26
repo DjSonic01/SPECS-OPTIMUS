@@ -1,4 +1,10 @@
-# Building SPECS
+# Building SPECS OPTIMUS 3.1
+
+> The delivered product is the **installer** (self-contained folder publish packaged with NSIS): see
+> "Compilar" and "Probar" in `README.md`. Output: `installer/SPECS-OPTIMUS-3.1-Instalador.exe`.
+> Tests: `tests/energia`, `tests/traducciones`, `tests/contraste.py`, `tests/escenas`, `tests/extremo`.
+> `-p:Pruebas=true` enables the test-only environment variables `SPECS_ENERGIA_PRUEBA` and `SPECS_MODO_SEGURO`;
+> never ship that build.
 
 ## Prerequisites
 
@@ -17,23 +23,14 @@ dotnet run --project src/SPECS/SPECS.csproj
 # Release build
 dotnet build SPECS.sln -c Release
 
-# Portable single-file EXE  →  publish\SPECS.exe
-.\publish.ps1
-# equivalent to:
-dotnet publish src/SPECS/SPECS.csproj -c Release -r win-x64 -o publish
+# Folder publish used by the installer
+dotnet publish src/SPECS/SPECS.csproj -c Release -r win-x64 --self-contained true -o publish
 ```
-
-In Visual Studio: right-click the **SPECS** project → *Publish…* → the **Portable** profile
-(`src/SPECS/Properties/PublishProfiles/Portable.pubxml`) is pre-configured.
 
 ## What the publish produces
 
-A single `SPECS.exe` (~64 MB):
-
-- self-contained .NET 8 runtime (no install needed on the target machine)
-- all managed and native dependencies embedded (`IncludeNativeLibrariesForSelfExtract`)
-- compressed single file, embedded PDB
-- app icon and Win10/11 manifest (`asInvoker` — no UAC prompt, per-monitor-V2 DPI aware)
+A self-contained folder with `SPECS.exe`, the .NET 8 runtime and its dependencies (`PublishSingleFile` is off).
+The manifest is `asInvoker`, per-monitor-V2 DPI aware.
 
 ## Verification checklist
 

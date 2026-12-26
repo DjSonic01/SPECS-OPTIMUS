@@ -13,7 +13,7 @@ public static class UpdateService
 {
     public sealed record Release(Version Version, string Tag, string Name, string Url);
 
-    public static Version Current => Assembly.GetExecutingAssembly().GetName().Version ?? new Version(3, 0, 0);
+    public static Version Current => Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0, 0);
 
     public static bool IsConfigured => System.Text.RegularExpressions.Regex.IsMatch(AppSettings.Current.UpdateRepo.Trim(), @"^[\w.-]+/[\w.-]+$");
 

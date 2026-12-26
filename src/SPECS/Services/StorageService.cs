@@ -121,7 +121,7 @@ public static class StorageService
         {
             using var p = new System.Diagnostics.Process
             {
-                StartInfo = new System.Diagnostics.ProcessStartInfo("fsutil", "behavior query DisableDeleteNotify")
+                StartInfo = new System.Diagnostics.ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "fsutil.exe"), "behavior query DisableDeleteNotify")
                 {
                     RedirectStandardOutput = true,
                     UseShellExecute = false,
