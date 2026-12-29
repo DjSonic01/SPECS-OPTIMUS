@@ -1,0 +1,34 @@
+<UserControl x:Class="Specs.Views.UpdatesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <!-- ============ ACTUALIZACIONES ============ -->
+        <TextBlock Text="ACTUALIZACIONES" Style="{StaticResource SectionLabel}"/>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="{Binding Updates.InstalledText}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                <TextBlock Text="Una vez por día, SPECS OPTIMUS hace una consulta a GitHub para ver si hay una versión nueva. No envía datos del equipo." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                <DockPanel Margin="0,0,0,10">
+                    <ComboBox DockPanel.Dock="Right" Width="260" Margin="16,0,0,0" ItemsSource="{Binding UpdateModes}" SelectedIndex="{Binding UpdateModeIndex}"
+                              AutomationProperties.Name="Qué hacer cuando hay una versión nueva"/>
+                    <TextBlock Text="Qué hacer cuando hay una versión nueva" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+                <TextBlock Text="En automático hay que abrir el programa como administrador; si no, descarga y te avisa." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                <WrapPanel>
+                    <Button Style="{StaticResource AccentButton}" Content="Buscar actualizaciones" Command="{Binding CheckUpdateCommand}" Margin="0,0,10,4"/>
+                    <Button Content="{Binding Updates.UpdateButtonText}" AutomationProperties.Name="{Binding Updates.UpdateButtonText}" Command="{Binding UpdateNowCommand}" Margin="0,0,10,4"
+                            Visibility="{Binding Updates.CanUpdate, Converter={StaticResource BoolVis}}"/>
+                    <Button Content="Ver novedades" Command="{Binding ShowUpdateCommand}" Margin="0,0,10,4"
+                            Visibility="{Binding Updates.HasInfo, Converter={StaticResource BoolVis}}"/>
+                    <Button Content="Cancelar" Command="{Binding CancelUpdateCommand}" Margin="0,0,10,4"
+                            Visibility="{Binding Updates.IsDownloading, Converter={StaticResource BoolVis}}"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding Updates.Message, NotifyOnTargetUpdated=True}" TargetUpdated="UpdateStatus_Changed" Foreground="{DynamicResource TextBrush}"
+                           TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"
+                           Visibility="{Binding Updates.Message, Converter={StaticResource NullVis}}"/>
+                <ProgressBar Style="{StaticResource Meter}" Height="10" Maximum="100" Value="{Binding Updates.Progress, Mode=OneWay}" Margin="0,8,0,0"
+                             AutomationProperties.Name="Avance de la descarga" Visibility="{Binding Updates.IsDownloading, Converter={StaticResource BoolVis}}"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

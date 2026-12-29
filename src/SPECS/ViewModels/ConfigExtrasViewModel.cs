@@ -17,7 +17,7 @@ public sealed class HotkeyItem : ObservableObject
         get => HotkeyService.Get(Action.Id);
         set { AppSettings.Current.Hotkeys[Action.Id] = value ?? ""; AppSettings.Current.Save(); OnPropertyChanged(); OnPropertyChanged(nameof(Display)); _changed(); }
     }
-    public string Display => string.IsNullOrEmpty(Combo) ? "Sin atajo" : Combo;
+    public string Display => string.IsNullOrEmpty(Combo) ? L.T("Sin atajo") : Combo;
     public RelayCommand ClearCommand => new(() => Combo = "");
 }
 
@@ -26,16 +26,17 @@ public sealed class ConfigExtrasViewModel : ObservableObject
 {
     private readonly AlertService _alerts;
     private readonly HotkeyService _hotkeys;
-    private string _hotkeyMessage = "", _updateMessage = "", _updateUrl = "";
+    private string _hotkeyMessage = "";
 
     public ConfigExtrasViewModel(AlertService alerts, HotkeyService hotkeys)
     {
         _alerts = alerts; _hotkeys = hotkeys;
         foreach (var a in hotkeys.Actions) Hotkeys.Add(new HotkeyItem(a, ApplyHotkeys));
-        CheckUpdateCommand = new RelayCommand(async () => await CheckUpdateAsync());
-        OpenUpdateCommand = new RelayCommand(() => DriverService.Open(_updateUrl));
+        CheckUpdateCommand = new RelayCommand(async () => await Updates.CheckAsync(manual: true));
+        UpdateNowCommand = new RelayCommand(async () => await Updates.UpdateNowAsync());
+        ShowUpdateCommand = new RelayCommand(Views.UpdateWindow.Open);
+        CancelUpdateCommand = new RelayCommand(() => Updates.Cancel());
         TestAlertCommand = new RelayCommand(() => App.Tray?.Notify("Prueba de alerta", "Así se verán las alertas de SPECS OPTIMUS."));
-        if (AppSettings.Current.UpdateLastCheck != default) _updateMessage = L.F("Última comprobación: {0:dd/MM/yyyy HH:mm}.", AppSettings.Current.UpdateLastCheck);
     }
 
     private void SaveAlerts() { AppSettings.Current.Save(); _alerts.Sync(); }
@@ -66,24 +67,12 @@ public sealed class ConfigExtrasViewModel : ObservableObject
     public event Action? HotkeysChanged;
 
     // ---------- actualizaciones ----------
-    public string UpdateRepo { get => AppSettings.Current.UpdateRepo; set { AppSettings.Current.UpdateRepo = (value ?? "").Trim(); AppSettings.Current.Save(); OnPropertyChanged(); } }
-    public bool UpdateAuto { get => AppSettings.Current.UpdateAuto; set { AppSettings.Current.UpdateAuto = value; AppSettings.Current.Save(); OnPropertyChanged(); } }
-    public string CurrentVersion => L.F("Versión instalada: {0}.{1}.{2}", UpdateService.Current.Major, UpdateService.Current.Minor, Math.Max(0, UpdateService.Current.Build));
-    public string UpdateMessage { get => _updateMessage; set => Set(ref _updateMessage, value); }
-    public bool HasUpdate => _updateUrl.Length > 0;
+    public UpdateService Updates => UpdateService.Instance;
+    /// <summary>En el orden de <see cref="UpdateMode"/>.</summary>
+    public string[] UpdateModes { get; } = { L.T("No buscar"), L.T("Solo avisar"), L.T("Descargar y preguntar"), L.T("Actualizar automáticamente") };
+    public int UpdateModeIndex { get => (int)Updates.Mode; set { if (value >= 0) Updates.Mode = (UpdateMode)value; } }
     public RelayCommand CheckUpdateCommand { get; }
-    public RelayCommand OpenUpdateCommand { get; }
-
-    private async Task CheckUpdateAsync()
-    {
-        UpdateMessage = "Buscando…";
-        try
-        {
-            var r = await UpdateService.CheckAsync();
-            _updateUrl = r?.Url ?? "";
-            UpdateMessage = r is null ? L.F("Tenés la última versión. Comprobado el {0:dd/MM/yyyy HH:mm}.", DateTime.Now) : L.F("Hay una versión nueva: {0} ({1}).", r.Name, r.Tag);
-        }
-        catch (Exception ex) { _updateUrl = ""; UpdateMessage = L.F("No se pudo comprobar: {0}", ex.Message); }
-        OnPropertyChanged(nameof(HasUpdate));
-    }
+    public RelayCommand UpdateNowCommand { get; }
+    public RelayCommand ShowUpdateCommand { get; }
+    public RelayCommand CancelUpdateCommand { get; }
 }

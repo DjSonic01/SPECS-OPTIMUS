@@ -29,7 +29,9 @@ public partial class App : Application
     private void OnStartup(object sender, StartupEventArgs e)
     {
         bool fromStartup = e.Args.Contains(Services.StartupService.StartupArg);
-        bool relaunch = e.Args.Contains(RelaunchArg);
+        bool updated = e.Args.Contains(Services.UpdateRelaunch.UpdatedArg);
+        // Tras actualizar también hay que esperar a que termine de cerrarse la versión anterior.
+        bool relaunch = updated || e.Args.Contains(RelaunchArg);
         OpenConfigOnStart = e.Args.Contains(OpenConfigArg);
         Log.Info($"SPECS starting (args: {string.Join(' ', e.Args)}; admin: {Services.CleanupService.IsAdmin()}).");
 
@@ -40,6 +42,9 @@ public partial class App : Application
             Controls.SkinBackdrop.AnimationsAllowed = false;
             Log.Info($"Safe mode (network: {SafeMode.Network}).");
         }
+
+        // Fin de una actualización: proceso corto que vuelve a abrir el programa.
+        if (Services.UpdateRelaunch.TryRun(this, e.Args)) return;
 
         // Apagado programado: procesos cortos que no toman la instancia única.
         if (Services.PowerProcess.TryRun(this, e.Args)) return;
@@ -147,17 +152,22 @@ public partial class App : Application
         MainWindow = window;
         window.Closed += (_, _) => Shutdown();
         Try("Tray icon", () => Tray = new Services.TrayService(window, _vm));
-        if (fromStartup && AppSettings.Current.StartMinimized)
+        // Tras actualizar en segundo plano se vuelve como estaba: sin ventana a la vista.
+        bool hidden = updated && AppSettings.Current.UpdateReopenHidden;
+        if (hidden || (fromStartup && AppSettings.Current.StartMinimized))
         {
             // Arranque con Windows: directo a la bandeja (o minimizado si no hay ícono de bandeja).
             if (Tray is { HasIcon: true })
             {
                 window.ShowInTaskbar = false;
-                Tray.Notify("SPECS OPTIMUS se inició con Windows", "Está en la bandeja, junto al reloj. Hacé clic en el ícono para abrirlo.");
+                if (!hidden) Tray.Notify("SPECS OPTIMUS se inició con Windows", "Está en la bandeja, junto al reloj. Hacé clic en el ícono para abrirlo.");
             }
             else { window.WindowState = WindowState.Minimized; window.Show(); }
         }
         else window.Show();
+
+        // Cómo terminó una actualización, haya vuelto a abrirse sola o no.
+        Try("Update result", () => Services.UpdateService.Instance.ResolveAfterUpdate(Services.UpdateRelaunch.CodeFrom(e.Args), hidden));
 
         // En modo seguro no se inicia nada en segundo plano.
         if (!SafeMode.Active) StartBackground(_vm);
@@ -204,10 +214,8 @@ public partial class App : Application
         });
         Try("Alerts", vm.Alerts.Sync);
         Try("Game mode", vm.GameMode.Sync);
-        // Aviso de versión nueva: un minuto después de abrir, sólo si hay un repositorio configurado
-        var updTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
-        updTimer.Tick += async (_, _) => { updTimer.Stop(); await Services.UpdateService.AutoCheckAsync(); };
-        updTimer.Start();
+        // Versiones nuevas: un minuto después de abrir y después cada hora, según el modo elegido
+        Try("Updates", Services.UpdateService.Instance.Start);
     }
 
     /// <summary>true mientras SPECS OPTIMUS se cierra para volver a abrirse (cambio de idioma).</summary>
@@ -272,7 +280,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         // Los procesos de energía no abrieron nada de lo que se cierra acá (y no deben tocar lo de la instancia principal).
-        if (Services.PowerProcess.Active) { base.OnExit(e); return; }
+        if (Services.PowerProcess.Active || Services.UpdateRelaunch.Active) { base.OnExit(e); return; }
         try { Services.KeepAwakeService.Instance.Stop(); } catch { }
         try { AppSettings.Current.SaveNow(); } catch { }
         // Las preferencias ya quedaron guardadas: si se está reiniciando, la instancia nueva puede arrancar mientras
@@ -286,5 +294,7 @@ public partial class App : Application
         ReleaseSingleInstance();
         Log.Info("SPECS exiting.");
         base.OnExit(e);
+        // El instalador espera que se suelten los archivos: con todo guardado, no se deja nada para después.
+        if (Services.UpdateService.Closing) Environment.Exit(0);
     }
 }

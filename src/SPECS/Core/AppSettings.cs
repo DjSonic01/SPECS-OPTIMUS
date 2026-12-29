@@ -73,9 +73,23 @@ public sealed class AppSettings : IWidgetConfig
     public Dictionary<string, string> Hotkeys { get; set; } = new();
 
     // Actualizaciones
-    public string UpdateRepo { get; set; } = "";
+    /// <summary>Nombre de un <see cref="UpdateMode"/>; "" = lo que diga <see cref="UpdateAuto"/>.</summary>
+    public string UpdateModeName { get; set; } = "";
+    /// <summary>Casilla de la 3.1: solo se lee para elegir el modo la primera vez.</summary>
     public bool UpdateAuto { get; set; } = true;
     public DateTime UpdateLastCheck { get; set; }
+    /// <summary>Última versión nueva vista (para el acceso de la barra de estado tras reabrir).</summary>
+    public string UpdateSeen { get; set; } = "";
+    public string UpdateSkipped { get; set; } = "";
+    public DateTime UpdateRemindFrom { get; set; }
+    /// <summary>Versión que se mandó a instalar, hasta saber cómo terminó.</summary>
+    public string UpdatePending { get; set; } = "";
+    /// <summary>El modo automático no insiste antes de esta fecha.</summary>
+    public DateTime UpdateAutoWaitUntil { get; set; }
+    /// <summary>Versión que no se pudo instalar: el automático no la vuelve a intentar.</summary>
+    public string UpdateFailed { get; set; } = "";
+    /// <summary>Al instalar, la ventana no estaba a la vista: se vuelve a abrir igual.</summary>
+    public bool UpdateReopenHidden { get; set; }
 
     // Tema personalizado
     public string CustomBg { get; set; } = "#101418";

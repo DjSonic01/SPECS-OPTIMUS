@@ -1,107 +1,122 @@
-# SPECS OPTIMUS 3.1 — Diagnóstico y Optimización del Sistema
+**English** · [Español](LEEME.md)
 
-Versión en español de [SPECS — System Insight](https://github.com/unupunct/SPECS) (MIT), con:
+# SPECS OPTIMUS 3.2 — System Diagnostics and Optimization
 
-- Interfaz completamente traducida (pantallas, recomendaciones, atributos SMART, informes HTML/PDF/TXT/CSV).
-- Panel nuevo con medidores circulares en vivo (CPU, RAM, GPU, temperatura y puntaje), donas de espacio en disco y tarjetas que llevan a cada sección.
-- Monitor en vivo con gráfico combinado, mínimo/promedio/máximo, red y temperaturas; intervalo configurable y pausa.
-- Puntaje del sistema con medidor y gráfico de radar.
-- 7 temas (Medianoche, Grafito, Claro, Océano, Retro Neón, Bosque, Alto contraste) y 8 colores de acento, con preferencias guardadas.
-- Menú agrupado y compactable, búsqueda con Ctrl+F, doble clic para copiar valores, botón "Ejecutar como administrador".
-- Versión **instalable** (no portable): instalador NSIS con menú Inicio, escritorio y desinstalador.
-- **Sistema → Windows → Inicio automático**: lista estilo Autoruns (registro Run, carpetas de Inicio y tareas programadas) con columnas Programa, Descripción, Publisher, Ruta de instalación y Última vez abierto; se activa o desactiva con una casilla, igual que el Administrador de tareas (no borra nada).
-- **Sistema → Windows → Desinstalar programas**: abre el desinstalador original y después busca restos (carpetas, accesos directos, registro, inicio automático y tareas) con nivel de confianza. Los archivos van a la Papelera y el registro y las tareas se respaldan en `%APPDATA%\SPECS\respaldos` antes de borrarlos.
-- Skins animadas nuevas: **Escritorio Clásico XP** y tres **Frutiger Aero** (Acuático, Naturaleza y Aurora).
-- Skins animadas nuevas: tres variantes de **DJ Neón** (Láser, Vinilo y Pulso) y dos submarinas originales, **Ciudad Abisal** y **Fosa Bioluminiscente**.
-- **Speed test** (Sistema → Red, pestaña «Speed test») con la red de Cloudflare: bajada, subida, latencia y jitter, latencia con la línea cargada (lo que se siente como lag al descargar), calificación para juegos, videollamadas, streaming y transmisiones, comparación con la velocidad contratada, avisos de Wi-Fi y de conexión de uso medido, prueba corta e historial. Sólo se conecta cuando la iniciás; si Cloudflare rechaza la prueba, ofrece abrir speed.cloudflare.com en el navegador.
-- **Idiomas: español, inglés y portugués (Brasil).** El instalador pregunta el idioma y arranca marcado el que ya se usa en el programa (en una instalación nueva, el de Windows, o inglés si Windows está en otro idioma); después se cambia en **Configuración → Idioma**: al elegir otro, SPECS OPTIMUS ofrece reiniciarse y vuelve a abrirse en Configuración con todos los menús, ventanas, widget y bandeja en el idioma nuevo. Los textos están en `src/SPECS/Assets/Lang/strings.tsv` (columnas: español, inglés, portugués): para corregir o agregar una traducción alcanza con editar ese archivo. Si falta alguna, el programa la anota en `%LOCALAPPDATA%\SPECS\logs\traducciones-faltantes-xx.txt`.
-- **Widget:** la hora se muestra como reloj (con fecha o reloj de agujas, nunca con barras) y el tamaño del texto se ajusta en general y por elemento.
-- **Controladores → «Actualizar automáticamente»** (un botón por cada controlador): busca la versión nueva de ese controlador en Windows Update (API oficial de Microsoft) y, si existe, la descarga e instala creando antes un punto de restauración. Si no está en Windows Update, queda «Sitio de descarga».
-- **Núcleos del procesador** (Panel, Monitor en vivo y widget), al estilo de SpeedFan: uso de cada núcleo y de cada hilo, y temperatura núcleo por núcleo en Intel (por CCD en AMD Ryzen). La temperatura necesita el driver PawnIO y abrir el programa como administrador; en el Panel aparece un aviso con un ícono para descargar el driver si falta. En el widget se activa con «Núcleos CPU».
-- **Temperatura de la CPU sin PawnIO**: si el driver no se puede instalar (pasa en algunas notebooks), SPECS OPTIMUS lee la temperatura de cada núcleo desde **Core Temp** (gratuito, de ALCPU) mientras esté abierto, a través de su memoria compartida documentada. El botón «¿No se instala? Ver alternativa» del Panel (y «Opciones para la temperatura» en el Monitor en vivo y en Acerca de) abre una ventana con el estado del equipo, la descarga de PawnIO, el comando `winget install namazso.PawnIO -e` para instalarlo desde la terminal y la descarga de Core Temp portable (sin instalador).
-- **Placa de video: temperatura por zona** (Monitor en vivo, Panel y widget), con GPU-Z como referencia: un mapa de la placa pinta cada zona según su temperatura (chip, punto caliente, memoria, reguladores de voltaje y más, según la marca y el modelo: NVIDIA, AMD Radeon o Intel Arc), con el máximo alcanzado, el uso de cada motor de la GPU (3D, video, copia…), ventilador, relojes, consumo y VRAM. Avisa qué no informa cada modelo (por ejemplo, el punto caliente bloqueado en las RTX 50). En los gráficos integrados se muestra sólo la temperatura general, y si hay placa dedicada se ocultan por defecto (su temperatura repite la del procesador); se pueden volver a mostrar desde Configuración o desde el Monitor en vivo. En el widget se activa con «Zonas GPU».
+An edition of [SPECS — System Insight](https://github.com/unupunct/SPECS) (MIT), in Spanish, English and Portuguese, with:
 
-## Novedades de la 3.1
+- Fully translated interface (screens, recommendations, SMART attributes, HTML/PDF/TXT/CSV reports).
+- A dashboard with live circular gauges (CPU, RAM, GPU, temperature and score), disk space donuts and cards that lead to each section.
+- Live monitor with a combined chart, minimum/average/maximum, network and temperatures; adjustable interval and pause.
+- System score with a gauge and a radar chart.
+- 7 themes (Midnight, Graphite, Light, Ocean, Retro Neon, Forest, High contrast) and 8 accent colors, with saved preferences.
+- Grouped, collapsible menu, search with Ctrl+F, double click to copy values, "Run as administrator" button.
+- **Installable** (not portable): NSIS installer with Start menu, desktop and uninstaller, which never leaves a version half installed.
+- **System → Windows → Autostart**: an Autoruns-style list (Run registry keys, Startup folders and scheduled tasks) with program, description, publisher, install path and last opened; each entry is turned on or off with a checkbox, like in Task Manager (nothing is deleted).
+- **System → Windows → Uninstall programs**: opens the original uninstaller and then looks for leftovers (folders, shortcuts, registry, autostart and tasks) with a confidence level. Files go to the Recycle Bin, and the registry and tasks are backed up in `%APPDATA%\SPECS\respaldos` before being removed.
+- Animated skins: **Classic Desktop XP** and three **Frutiger Aero** ones (aquatic, nature and aurora).
+- Animated skins: three **DJ Neon** variants (laser, vinyl and pulse) and two original underwater ones, **Abyssal City** and **Bioluminescent Trench**.
+- **Speed test** (System → Network, "Speed test" tab) over Cloudflare's network: download, upload, latency and jitter, loaded latency (what feels like lag while downloading), rating for gaming, video calls, streaming and broadcasting, comparison with your plan's speed, Wi-Fi and metered connection warnings, short test and history. It only connects when you start it; if Cloudflare rejects the test, it offers to open speed.cloudflare.com in the browser.
+- **Languages: Spanish, English and Portuguese (Brazil).** The installer asks for the language and preselects the one the program already uses (on a new install, the Windows one, or English if Windows is in another language); you can change it later in **Settings → Program language**: SPECS OPTIMUS offers to restart and reopens with menus, windows, widget and tray in the new language. The texts are in `src/SPECS/Assets/Lang/strings.tsv` (columns: Spanish, English, Portuguese): editing that file is enough to fix or add a translation. Missing ones are logged to `%LOCALAPPDATA%\SPECS\logs\traducciones-faltantes-xx.txt`.
+- **Widget:** the time is shown as a clock (with date, or as an analog clock, never as bars) and the text size can be set globally and per item.
+- **Drivers → "Update automatically"** (one button per driver): looks for a new version of that driver on Windows Update (official Microsoft API) and, if there is one, downloads and installs it after creating a restore point. If it isn't on Windows Update, there is still "Download site".
+- **Processor cores** (Dashboard, Live monitor and widget), SpeedFan style: usage of each core and thread, and per-core temperature on Intel (per CCD on AMD Ryzen). Temperature needs the PawnIO driver and running the program as administrator; the Dashboard shows a notice with an icon to download the driver if it is missing. In the widget, turn on "CPU cores".
+- **CPU temperature without PawnIO**: if the driver can't be installed (it happens on some laptops), SPECS OPTIMUS reads each core's temperature from **Core Temp** (free, by ALCPU) while it is open, through its documented shared memory. The "Won't install? See alternative" button on the Dashboard (and "Temperature options" in Live monitor and About) opens a window with the computer's status, the PawnIO download, the `winget install namazso.PawnIO -e` command to install it from the terminal and the portable Core Temp download.
+- **Graphics card: temperature by zone** (Live monitor, Dashboard and widget), with GPU-Z as a reference: a map of the card paints each zone by its temperature (chip, hot spot, memory, voltage regulators and more, depending on brand and model: NVIDIA, AMD Radeon or Intel Arc), with the maximum reached, usage of each GPU engine (3D, video, copy…), fan, clocks, power and VRAM. It tells you what each model doesn't report (for example, the locked hot spot on RTX 50). Integrated graphics only show the general temperature, and are hidden by default when there is a dedicated card (their temperature repeats the processor's); you can show them again from Settings or Live monitor. In the widget, turn on "GPU zones".
 
-- **Apagado programado** (menú Herramientas), **reinicio en modo seguro** y SPECS OPTIMUS **dentro del modo seguro**.
-- **Cinco skins animadas** nuevas (28 skins en total).
-- Accesibilidad: foco de teclado visible en todas las skins, avisos para lectores de pantalla en lo nuevo y opción **Animar los fondos**.
-- Correcciones: ya no puede arrancar dos veces con Windows, y el registro no se llena de avisos de sensores lentos.
+## Download
 
-## Apagado programado
+Installers are in the [repository releases](https://github.com/DjSonic01/SPECS-OPTIMUS/releases).
 
-- **Acciones:** apagar (con inicio rápido, si está activo), apagar por completo, reiniciar, suspender, hibernar, cerrar sesión, bloquear, apagar la pantalla, reiniciar en modo seguro (con o sin red), al menú de recuperación o a la BIOS/UEFI. Suspender e hibernar aparecen solo si el equipo los admite.
-- **Cuándo:** en un rato, a una hora, días fijos o cuando pase algo: sin usar teclado ni mouse, procesador o red tranquilos, se cierra un programa, batería baja o temperatura alta. Las condiciones se combinan (todas o cualquiera) y tienen que sostenerse el tiempo elegido.
-- **Aviso:** antes de actuar aparece una cuenta regresiva para **cancelar**, **posponer** 5, 15 o 30 minutos o hacerlo ya.
-- **Trabajo sin guardar:** un programa con cambios sin guardar puede frenar el apagado. «Forzar el cierre de programas» (apagado por defecto) lo evita, pero **se pierde lo no guardado**.
-- Lo programado a una hora funciona con SPECS cerrado (Programador de tareas de Windows); si se pasó la hora, no se ejecuta después. **Las condiciones necesitan SPECS abierto**, aunque sea en la bandeja.
-- También hay accesos en la bandeja, un elemento «Apagado» en el widget, **Mantener despierto** e historial.
+- **Recommended version: 3.2.**
+- **3.1**, **3.0** and **2.9** remain available as previous versions. **They have no automatic updates**: to move to a newer one you have to install it by hand.
+- 3.1 and 3.0 had an optional notice of new versions that required typing the repository by hand; they don't download or install anything.
 
-## Modo seguro
+## Updates
 
-«Reiniciar en modo seguro» vale **para un solo arranque**: se crea una entrada de arranque temporal (con copia de respaldo previa) y la entrada normal no se toca. Pide permiso de administrador.
+In **Settings → Updates**, the **"Search for updates"** button checks right away whether there is a new version. You can also choose between "Don't check", "Only notify" (default), "Download and ask" or "Update automatically". The automatic check is one request a day to GitHub, with no data about your computer. When updating, the installer keeps the language, shortcuts and preferences; if something fails, the version you had stays.
 
-**Antes de confirmar:**
-- Tené la **contraseña** de tu cuenta: en modo seguro el PIN suele no funcionar.
-- Si el disco tiene **BitLocker**, tené a mano la **clave de recuperación**.
+- Versions and downloads: [SPECS OPTIMUS repository](https://github.com/DjSonic01/SPECS-OPTIMUS) · [releases](https://github.com/DjSonic01/SPECS-OPTIMUS/releases)
+- What changed in each version: [CHANGELOG.md](CHANGELOG.md)
 
-**Si algo sale mal:**
-- ¿No podés iniciar sesión? **Reiniciá**: el arranque siguiente es el normal.
-- ¿Windows vuelve siempre al modo seguro (marca permanente, por ejemplo puesta con msconfig)? Usá «Volver al modo normal» en SPECS; o Windows + R → `msconfig` → Arranque → destildar «Arranque a prueba de errores»; o, en una consola de administrador, `bcdedit /deletevalue {current} safeboot`.
-- ¿Quedó la entrada «SPECS OPTIMUS - Modo seguro»? Abrí SPECS como administrador en modo normal: la borra.
+## Scheduled shutdown
 
-Dentro del modo seguro funcionan la información del equipo, almacenamiento y SMART (lo que responda), inicio automático, desinstalar programas (los MSI no), limpieza, archivos grandes, informe, apagar, reiniciar y volver al modo normal. No se inician widgets, contador de FPS, controlador de sensores, alertas, tareas programadas ni animaciones; speed test y controladores solo con red.
+- **Actions:** shut down (with fast startup, if enabled), full shutdown, restart, sleep, hibernate, sign out, lock, turn off the screen, restart into safe mode (with or without networking), into the recovery menu or into BIOS/UEFI. Sleep and hibernate only appear if the computer supports them.
+- **When:** after a while, at a given time, on fixed days or when something happens: no keyboard or mouse use, processor or network idle, a program closes, low battery or high temperature. Conditions can be combined (all or any) and must hold for the chosen time.
+- **Warning:** before acting, a countdown lets you **cancel**, **postpone** 5, 15 or 30 minutes or do it now.
+- **Unsaved work:** a program with unsaved changes can hold the shutdown. "Force programs to close" (off by default) avoids that, but **unsaved work is lost**.
+- Actions scheduled for a given time work with SPECS closed (Windows Task Scheduler); if the time has passed, they don't run later. **Conditions need SPECS running**, at least in the tray.
+- There are also shortcuts in the tray, a "Shutdown" item in the widget, **Keep awake** and history.
 
-## Skins nuevas
+## Safe mode
 
-**Buenos Aires de Noche**, **Glaciar Perito Moreno**, **Noche de Campeones**, **Velocidad 16-Bit** y **Aventura 8-Bit**. Son escenas originales dibujadas por código; se eligen en Apariencia y se detienen al minimizar. Con **Animar los fondos** (también en Apariencia) se dejan quietas; si no la tocás, se respeta «Mostrar animaciones en Windows».
+"Restart in safe mode" applies **to a single boot**: a temporary boot entry is created (after a backup) and the normal one isn't touched. It asks for administrator permission.
 
-## Línea de comandos
+**Before confirming:**
+- Have your account **password** ready: in safe mode the PIN usually doesn't work.
+- If the drive uses **BitLocker**, have the **recovery key** at hand.
+
+**If something goes wrong:**
+- Can't sign in? **Restart**: the next boot is the normal one.
+- Does Windows keep going back to safe mode (a permanent flag, for example set with msconfig)? Use "Return to normal mode" in SPECS; or Windows + R → `msconfig` → Boot → uncheck "Safe boot"; or, in an administrator console, `bcdedit /deletevalue {current} safeboot`.
+- Is the "SPECS OPTIMUS - Modo seguro" boot entry still there? Open SPECS as administrator in normal mode: it removes it.
+
+Inside safe mode these work: computer information, storage and SMART (whatever responds), autostart, uninstalling programs (not MSI ones), cleanup, large files, report, shut down, restart and return to normal mode. Widgets, FPS counter, sensor driver, alerts, scheduled tasks and animations don't start; speed test and drivers only with networking.
+
+## Scene skins
+
+**Buenos Aires by Night**, **Perito Moreno Glacier**, **Champions' Night**, **16-Bit Speed** and **8-Bit Adventure**. They are original scenes drawn by code; choose them in Appearance, and they stop when the window is minimized. With **Animate backgrounds** (also in Appearance) you can keep them still; if you don't touch it, the Windows animation setting is respected.
+
+## Command line
+
+The arguments and action names are in Spanish.
 
 ```powershell
-SPECS.exe --energia-ahora apagar --aviso 60                 # apaga tras 60 s de aviso
-SPECS.exe --energia-ahora reiniciar --aviso 120 --forzar    # cierra los programas a la fuerza
+SPECS.exe --energia-ahora apagar --aviso 60                 # shut down after a 60 s warning
+SPECS.exe --energia-ahora reiniciar --aviso 120 --forzar    # force programs to close
 SPECS.exe --energia-ahora suspender --abrir-specs
-SPECS.exe --energia-ahora modo-seguro-red                   # pide permiso de administrador
-SPECS.exe --energia-cancelar                                # cancela avisos y lo programado con hora
+SPECS.exe --energia-ahora modo-seguro-red                   # asks for administrator permission
+SPECS.exe --energia-cancelar                                # cancels warnings and timed actions
 ```
 
-Acciones: `apagar`, `apagar-completo`, `reiniciar`, `suspender`, `hibernar`, `cerrar-sesion`, `bloquear`, `apagar-pantalla`, `modo-seguro`, `modo-seguro-red`, `recuperacion`, `bios`. `--aviso` va de 10 a 3600 segundos.
+Actions: `apagar` (shut down), `apagar-completo` (full shutdown), `reiniciar` (restart), `suspender` (sleep), `hibernar` (hibernate), `cerrar-sesion` (sign out), `bloquear` (lock), `apagar-pantalla` (screen off), `modo-seguro` (safe mode), `modo-seguro-red` (safe mode with networking), `recuperacion` (recovery), `bios`. `--aviso` (warning) goes from 10 to 3600 seconds.
 
-## Compilar
+## Building
 
-Requiere el SDK de .NET 8 y NSIS.
+Requires the .NET 8 SDK and NSIS. More detail in [BUILD.md](BUILD.md).
 
 ```powershell
 dotnet publish src/SPECS/SPECS.csproj -c Release -r win-x64 --self-contained true -o publish
 copy src\SPECS\Assets\Fonts\OFL-fuentes.txt publish\
 cd installer
-makensis -DSRCDIR=..\publish SPECS.nsi   # → SPECS-OPTIMUS-3.1-Instalador.exe
+makensis -DSRCDIR=..\publish SPECS.nsi   # → SPECS-OPTIMUS-3.2-Instalador.exe
 ```
 
-## Probar
+## Testing
 
 ```powershell
-dotnet run --project tests/energia        # reglas de programación, arranque y argumentos
-dotnet run --project tests/traducciones   # tabla de idiomas
-python3 tests/contraste.py                # contraste de temas y skins
-bash tests/escenas/ver.sh bench           # escenas de las skins (Linux con Wine)
-# ciclo completo en Wine, con una publicación hecha con -p:Pruebas=true y un prefijo descartable:
-python3 tests/extremo/probar.py --pub <publicación> --prefix <prefijo wine> --display 94
+dotnet run --project tests/energia        # scheduling, boot and argument rules
+dotnet run --project tests/actualizacion  # new versions: published data, notes and when to update
+dotnet run --project tests/traducciones   # language table
+python3 tests/contraste.py                # theme and skin contrast
+bash tests/escenas/ver.sh bench           # skin scenes (Linux with Wine)
+# installer in Wine (see the script header):
+bash tests/instalador/probar.sh --pub <publish folder> --prefix <wine prefix>
+# full cycle in Wine, with a publish made with -p:Pruebas=true and a disposable prefix:
+python3 tests/extremo/probar.py --pub <publish folder> --prefix <wine prefix> --display 94
 ```
 
-`-p:Pruebas=true` compila una versión **solo para pruebas**: con la variable `SPECS_ENERGIA_PRUEBA` las acciones de energía solo se anotan en el registro, y con `SPECS_MODO_SEGURO` (1 o 2) se simula el modo seguro. Nunca entregar esa compilación. Sin ella, **apagar, reiniciar y modo seguro actúan de verdad**.
+`-p:Pruebas=true` builds a **test-only** version: with the `SPECS_ENERGIA_PRUEBA` variable the power actions are only written to the log, and with `SPECS_MODO_SEGURO` (1 or 2) safe mode is simulated. Never ship that build. Without it, **shut down, restart and safe mode really happen**.
 
-## Riesgo conocido
+## Known risk
 
-Un programa .NET que corre como administrador puede cargar un *perfilador* indicado por variables de entorno del usuario. Alguien que ya ejecute código en tu sesión podría aprovecharlo para ganar permisos a través de SPECS. Se acepta porque exige ese acceso previo, afecta a cualquier programa .NET, Microsoft no considera a UAC una barrera de seguridad y evitarlo pediría un lanzador nativo o un servicio. Los ganchos de arranque de .NET (`DOTNET_STARTUP_HOOKS`) sí están desactivados.
+A .NET program running as administrator can load a *profiler* named by the user's environment variables. Someone who already runs code in your session could use it to gain permissions through SPECS. This is accepted because it requires that prior access, it affects any .NET program, Microsoft does not consider UAC a security boundary, and preventing it would require a native launcher or a service. .NET startup hooks (`DOTNET_STARTUP_HOOKS`) are disabled.
 
-Licencia MIT — © 2026 unupunct (original) · modificaciones © 2026 Dj Sonic (créditos).
+MIT License ([LICENSE](LICENSE)) — Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic
 
-## Firma digital (opcional)
+## Code signing (optional)
 
-Para que Windows SmartScreen y Defender muestren menos advertencias, el programa y el instalador se pueden firmar con un certificado de firma de código (se compra a una autoridad certificadora, por ejemplo Certum, Sectigo o DigiCert).
+So that Windows SmartScreen and Defender show fewer warnings, the program and the installer can be signed with a code signing certificate (bought from a certificate authority, for example Certum, Sectigo or DigiCert).
 
-1. Instalá el Windows SDK (trae `signtool.exe`) y configurá `SPECS_PFX` y `SPECS_PFX_PASS` con la ruta y la contraseña del certificado.
-2. Firmá el programa: `installer\firmar.cmd publish\SPECS.exe`
-3. Generá el instalador firmado: `makensis -DSIGNCMD="firmar.cmd" -DSRCDIR=..\publish SPECS.nsi`
+1. Install the Windows SDK (it includes `signtool.exe`) and set `SPECS_PFX` and `SPECS_PFX_PASS` to the certificate path and password.
+2. Sign the program: `installer\firmar.cmd publish\SPECS.exe`
+3. Build the signed installer: `makensis -DSIGNCMD="firmar.cmd" -DSRCDIR=..\publish SPECS.nsi`

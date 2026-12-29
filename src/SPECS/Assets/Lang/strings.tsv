@@ -56,11 +56,13 @@ A las	At	Às
 A una hora	At a time	Num horário
 Abre la herramienta clásica de Windows (incluye restos de instalaciones anteriores como Windows.old).	Opens the classic Windows tool (includes leftovers of previous installations such as Windows.old).	Abre a ferramenta clássica do Windows (inclui restos de instalações anteriores como o Windows.old).
 Abriendo el desinstalador del programa…	Opening the program's uninstaller…	Abrindo o desinstalador do programa…
+Abriendo el instalador…	Opening the installer…	Abrindo o instalador…
 Abrir	Open	Abrir
 Abrir antes	Open first	Abrir antes
 Abrir carpeta de registros	Open logs folder	Abrir pasta de registros
 Abrir carpeta de respaldos	Open backups folder	Abrir pasta de backups
 Abrir la carpeta	Open folder	Abrir a pasta
+Abrir la página	Open the page	Abrir a página
 Abrir la sección	Open the section	Abrir a seção
 Abrir Liberador de espacio	Open Disk Cleanup	Abrir Limpeza de Disco
 Abrir pawnio.eu para descargar el driver	Open pawnio.eu to download the driver	Abrir pawnio.eu para baixar o driver
@@ -89,11 +91,14 @@ Activo · Programador de tareas (usuario estándar). Para arrancar con permisos 
 Activo · Programador de tareas, con permisos de administrador (sin confirmación UAC)	On · Task Scheduler, with administrator rights (no UAC prompt)	Ativo · Agendador de Tarefas, com permissões de administrador (sem confirmação do UAC)
 Actual	Current	Atual
 ACTUALIZACIONES	UPDATES	ATUALIZAÇÕES
+Actualizaciones	Updates	Atualizações
 Actualizaciones opcionales de Windows	Windows optional updates	Atualizações opcionais do Windows
 Actualización automática	Automatic update	Atualização automática
+Actualización de SPECS OPTIMUS	SPECS OPTIMUS update	Atualização do SPECS OPTIMUS
 Actualización disponible en Windows Update · {0}	Update available on Windows Update · {0}	Atualização disponível no Windows Update · {0}
 Actualizando cada {0} s · últimos 120 registros	Updating every {0} s · last 120 samples	Atualizando a cada {0} s · últimos 120 registros
 Actualizar	Update	Atualizar
+Actualizar ahora	Update now	Atualizar agora
 Actualizar automáticamente	Update automatically	Atualizar automaticamente
 Actualizar lista	Refresh list	Atualizar lista
 Adaptadores, IP, DNS y Wi-Fi	Adapters, IP, DNS and Wi-Fi	Adaptadores, IP, DNS e Wi-Fi
@@ -113,6 +118,7 @@ Ahora mismo	Right now	Agora mesmo
 AHORA MISMO	RIGHT NOW	AGORA MESMO
 Aire que entra al disipador.	Air entering the heatsink.	Ar que entra no dissipador.
 Aire que sale del disipador.	Air leaving the heatsink.	Ar que sai do dissipador.
+Al actualizar, el programa se cierra y se vuelve a abrir. Windows puede pedirte permiso.	To update, the program closes and opens again. Windows may ask for your permission.	Ao atualizar, o programa fecha e abre de novo. O Windows pode pedir sua permissão.
 Al arrancar con el sistema, ir directo a la bandeja	When starting with Windows, go straight to the tray	Ao iniciar com o sistema, ir direto para a bandeja
 Al cerrar un juego (después de jugar al menos un minuto) se guardan FPS promedio, 1 % bajo, mínimo, máximo y el gráfico de toda la partida, para comparar con las anteriores.	When you close a game (after playing for at least a minute), the average FPS, 1 % low, minimum, maximum and a chart of the whole session are saved, to compare with previous ones.	Ao fechar um jogo (depois de jogar pelo menos um minuto), são salvos o FPS médio, 1 % baixa, mínimo, máximo e o gráfico da partida inteira, para comparar com as anteriores.
 Al estilo de Windows 98: grises con relieve, barra de título azul marino y protector de pantalla animado sobre el escritorio verde azulado	Windows 98 style: beveled grays, navy blue title bar and an animated screensaver over the teal desktop	No estilo do Windows 98: cinzas com relevo, barra de título azul-marinho e protetor de tela animado sobre a área de trabalho verde-azulada
@@ -190,6 +196,7 @@ Atributo	Attribute	Atributo
 Atributo del fabricante 0x{0:X2}	Vendor-specific attribute 0x{0:X2}	Atributo do fabricante 0x{0:X2}
 ATRIBUTOS SMART	SMART ATTRIBUTES	ATRIBUTOS SMART
 Automático	Automatic	Automático
+Avance de la descarga	Download progress	Progresso do download
 Aventura 8-Bit	8-Bit Adventure	Aventura 8-Bit
 Avisar al activar y al terminar	Notify when it turns on and off	Avisar ao ativar e ao terminar
 Avisarme antes	Warn me before	Avisar antes
@@ -242,7 +249,6 @@ Buscando restos…	Searching for leftovers…	Procurando restos…
 Buscando…	Searching…	Procurando…
 Buscar	Search	Buscar
 Buscar actualizaciones	Search for updates	Procurar atualizações
-Buscar ahora	Check now	Verificar agora
 Buscar por nombre o publisher	Search by name or publisher	Buscar por nome ou publisher
 Buscar: SSD, BIOS, RAM, número de serie…  (Ctrl+F)	Search: SSD, BIOS, RAM, serial number…  (Ctrl+F)	Buscar: SSD, BIOS, RAM, número de série…  (Ctrl+F)
 Buscá las actualizaciones de nuevo antes de instalar.	Search for updates again before installing.	Busque as atualizações novamente antes de instalar.
@@ -376,6 +382,7 @@ Copiado: {0}	Copied: {0}	Copiado: {0}
 Copiar	Copy	Copiar
 Copiar comando de winget	Copy winget command	Copiar comando do winget
 Copiar el comando para activar la hibernación	Copy the command that turns on hibernation	Copiar o comando que ativa a hibernação
+Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic	Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic	Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic
 Core Temp (núcleo más caliente)	Core Temp (hottest core)	Core Temp (núcleo mais quente)
 Core Temp: abierto, informa {0} núcleos (el más caliente a {1:0} °C).	Core Temp: open, reporting {0} cores (the hottest at {1:0} °C).	Core Temp: aberto, informa {0} núcleos (o mais quente a {1:0} °C).
 Core Temp: no está abierto.	Core Temp: not open.	Core Temp: não está aberto.
@@ -428,13 +435,15 @@ Desactivar	Turn off	Desativar
 Desbloqueá la posición del widget para cambiar su tamaño	Unlock the widget's position to change its size	Desbloqueie a posição do widget para mudar o tamanho
 Descarga	Download	Download
 Descarga e instala esta actualización desde Windows Update	Downloads and installs this update from Windows Update	Baixa e instala esta atualização do Windows Update
+Descarga: {0}.	Download: {0}.	Download: {0}.
 Descargalo del sitio oficial (pawnio.eu) desde Acerca de → «Descargar driver PawnIO». Es un driver firmado que reemplaza a WinRing0, el que Windows Defender bloquea. Si no se puede instalar, abrí Core Temp (alcpu.com) y SPECS OPTIMUS toma la temperatura de ahí.	Download it from the official site (pawnio.eu) from About → "Download PawnIO driver". It is a signed driver that replaces WinRing0, the one Windows Defender blocks. If it can't be installed, open Core Temp (alcpu.com) and SPECS OPTIMUS takes the temperature from there.	Baixe-o do site oficial (pawnio.eu) em Sobre → "Baixar driver PawnIO". É um driver assinado que substitui o WinRing0, aquele que o Windows Defender bloqueia. Se não for possível instalá-lo, abra o Core Temp (alcpu.com) e o SPECS OPTIMUS pega a temperatura de lá.
 Descargando	Discharging	Descarregando
 Descargando {0} controlador(es) desde Windows Update…	Downloading {0} driver(s) from Windows Update…	Baixando {0} driver(s) do Windows Update…
+Descargando…	Downloading…	Baixando…
 Descargar Core Temp portable (sin instalador)	Download portable Core Temp (no installer)	Baixar Core Temp portátil (sem instalador)
 Descargar driver PawnIO (sitio oficial)	Download PawnIO driver (official site)	Baixar driver PawnIO (site oficial)
-Descargar la versión nueva	Download the new version	Baixar a nova versão
 Descargar PawnIO (pawnio.eu)	Download PawnIO (pawnio.eu)	Baixar PawnIO (pawnio.eu)
+Descargar y preguntar	Download and ask	Baixar e perguntar
 Descargas de Windows Update	Windows Update downloads	Downloads do Windows Update
 Desconocido	Unknown	Desconhecido
 Desconocido (requiere administrador)	Unknown (requires administrator)	Desconhecido (requer administrador)
@@ -495,6 +504,7 @@ Ejecutando prueba de RAM…	Running the RAM test…	Executando o teste de RAM…
 Ejecutar ahora	Run now	Executar agora
 Ejecutar como administrador	Run as administrator	Executar como administrador
 El análisis falló: {0}	The scan failed: {0}	A análise falhou: {0}
+El archivo descargado no coincide con el publicado. Se borró.	The downloaded file doesn't match the published one. It was deleted.	O arquivo baixado não corresponde ao publicado. Ele foi apagado.
 El archivo ya no existe	The file no longer exists	O arquivo não existe mais
 El aviso tiene que ser de entre 10 segundos y 60 minutos.	The warning must be between 10 seconds and 60 minutes.	O aviso deve ser de 10 segundos a 60 minutos.
 El BIOS es de {0:MM/yyyy} — buscá actualizaciones de firmware en el sitio del fabricante.	The BIOS is from {0:MM/yyyy} — look for firmware updates on the manufacturer's website.	O BIOS é de {0:MM/yyyy} — procure atualizações de firmware no site do fabricante.
@@ -508,6 +518,7 @@ El desinstalador sigue trabajando…	The uninstaller is still working…	O desin
 El desinstalador terminó pero el programa sigue figurando como instalado (quizás cancelaste o pide reiniciar).	The uninstaller finished but the program is still listed as installed (maybe you canceled or it needs a restart).	O desinstalador terminou, mas o programa continua listado como instalado (talvez você tenha cancelado ou seja necessário reiniciar).
 El disco {0} perdió salud	Disk {0} lost health	O disco {0} perdeu saúde
 El driver de esta placa no está informando temperaturas. Actualizá el driver de video y volvé a abrir SPECS OPTIMUS.	This card's driver is not reporting temperatures. Update the graphics driver and reopen SPECS OPTIMUS.	O driver desta placa não está informando temperaturas. Atualize o driver de vídeo e abra o SPECS OPTIMUS de novo.
+El equipo está en uso.	The computer is in use.	O computador está em uso.
 El equipo se suspende como siempre.	The computer sleeps as usual.	O computador suspende normalmente.
 El equipo se va a apagar.	The computer will shut down.	O computador vai desligar.
 El equipo se va a bloquear.	The computer will be locked.	O computador vai ser bloqueado.
@@ -551,11 +562,13 @@ Eliminando restos…	Deleting leftovers…	Apagando restos…
 Eliminar entradas rotas ({0})	Delete broken entries ({0})	Apagar entradas quebradas ({0})
 Eliminar esta entrada del inicio automático (se guarda un respaldo)	Delete this autostart entry (a backup is saved)	Apagar esta entrada da inicialização automática (um backup é salvo)
 Eliminar los restos marcados	Delete checked leftovers	Apagar os restos marcados
+En automático hay que abrir el programa como administrador; si no, descarga y te avisa.	Automatic mode needs the program opened as administrator; otherwise it downloads and tells you.	O modo automático exige abrir o programa como administrador; senão, ele baixa e avisa.
 En el grupo {0} marcaste todas las copias: dejá al menos una sin marcar.	In group {0} you checked all the copies: leave at least one unchecked.	No grupo {0} você marcou todas as cópias: deixe pelo menos uma desmarcada.
 en espera	waiting	aguardando
 En la serie RTX 50, NVIDIA bloqueó la lectura del punto caliente para los programas externos: se muestran el chip y la memoria.	On the RTX 50 series, NVIDIA blocked hot spot readings for third-party programs: the chip and memory are shown.	Na série RTX 50, a NVIDIA bloqueou a leitura do ponto quente para programas externos: são mostrados o chip e a memória.
 En modo seguro lo programado y el historial son de solo lectura: se retoman en el modo normal.	In safe mode, scheduled items and history are read-only: they resume in normal mode.	No modo seguro, o que está agendado e o histórico são somente leitura: voltam a funcionar no modo normal.
 En modo seguro no se abren los widgets de escritorio. Tu configuración se conserva.	Desktop widgets don't open in safe mode. Your settings are kept.	Os widgets da área de trabalho não abrem no modo de segurança. Sua configuração é mantida.
+En modo seguro no se puede actualizar.	Updating isn't possible in safe mode.	Não é possível atualizar no modo de segurança.
 En modo seguro no se puede programar: el Programador de tareas y las condiciones no funcionan.	You can't schedule in safe mode: Task Scheduler and conditions don't work.	No modo seguro não dá para agendar: o Agendador de Tarefas e as condições não funcionam.
 En pausa	Paused	Em pausa
 EN TIEMPO REAL	REAL TIME	EM TEMPO REAL
@@ -591,7 +604,6 @@ Escala automática en Mbps	Automatic scale in Mbps	Escala automática em Mbps
 Escalado multinúcleo	Multi-core scaling	Escalonamento multinúcleo
 Escribe a disco la memoria pendiente; puede causar una breve pausa. Requiere administrador.	Writes pending memory to disk; it may cause a brief pause. Requires administrator.	Grava no disco a memória pendente; pode causar uma breve pausa. Requer administrador.
 Escribí cuántos minutos: por ejemplo 45, o 1:30.	Enter how many minutes: 45, for example, or 1:30.	Digite quantos minutos: por exemplo 45, ou 1:30.
-Escribí el repositorio de GitHub donde publicás las versiones (usuario/repositorio).	Enter the GitHub repository where you publish the releases (user/repository).	Digite o repositório do GitHub onde você publica as versões (usuário/repositório).
 Escritorio Clásico 98	Classic Desktop 98	Área de Trabalho Clássica 98
 Escritorio Clásico XP	Classic Desktop XP	Área de Trabalho Clássica XP
 Escritura aleatoria 4K	Random 4K write	Gravação aleatória 4K
@@ -616,6 +628,8 @@ Esperando a que termine el desinstalador (seguí sus pasos en su ventana)…	Wai
 Esperando un juego o programa que esté dibujando cuadros (abrí un juego en modo ventana o pantalla completa sin bordes).	Waiting for a game or program that's drawing frames (open a game in windowed or borderless full-screen mode).	Aguardando um jogo ou programa que esteja desenhando quadros (abra um jogo em modo janela ou tela cheia sem bordas).
 Esperando un juego…	Waiting for a game…	Aguardando um jogo…
 Esta plataforma no informa datos de capacidad	This platform doesn't report capacity data	Esta plataforma não informa dados de capacidade
+Esta versión no se puede instalar desde el programa: abrí la página de descargas.	This version can't be installed from the program: open the download page.	Esta versão não pode ser instalada pelo programa: abra a página de downloads.
+Esta versión no trae notas.	This version has no release notes.	Esta versão não traz notas.
 ESTADO	STATUS	ESTADO
 Estado	Status	Estado
 Estado desconocido	Unknown status	Estado desconhecido
@@ -698,6 +712,7 @@ Funcionan en cualquier momento, incluso dentro de un juego. Hacé clic en el rec
 GB/s de lectura	GB/s read	GB/s de leitura
 Generación	Generation	Geração
 GENERAL	GENERAL	GERAL
+GitHub no atiende más consultas por ahora. Probá de nuevo más tarde.	GitHub isn't taking more requests for now. Try again later.	O GitHub não está aceitando mais consultas por enquanto. Tente de novo mais tarde.
 Glaciar Perito Moreno	Perito Moreno Glacier	Geleira Perito Moreno
 GPU	GPU	GPU
 GPU: uso y temperatura	GPU: usage and temperature	GPU: uso e temperatura
@@ -714,6 +729,7 @@ Gráficos integrados al procesador: no tienen sensor propio y comparten el chip 
 Gráficos integrados con placa dedicada	Integrated graphics with a dedicated card	Gráficos integrados com placa dedicada
 Guardá lo que tengas abierto.	Save anything you have open.	Salve o que estiver aberto.
 Guardá lo que tengas abierto. ¿Seguir?	Save your open work. Continue?	Salve o que estiver aberto. Continuar?
+Había archivos en uso.	Some files were in use.	Havia arquivos em uso.
 hace instantes	moments ago	há instantes
 hace {0:0.#} años	{0:0.#} years ago	há {0:0.#} anos
 hace {0:0} años	{0:0} years ago	há {0:0} anos
@@ -723,15 +739,27 @@ hace {0:0} meses	{0:0} months ago	há {0:0} meses
 Hacerlo ahora	Do it now	Fazer agora
 Hacé clic en este ícono para abrirlo.	Click this icon to open it.	Clique neste ícone para abri-lo.
 Hacé clic en «Analizar» para ver cuánto espacio se puede liberar.	Click "Analyze" to see how much space can be freed.	Clique em "Analisar" para ver quanto espaço pode ser liberado.
+Hacé clic para ver las novedades.	Click to see what's new.	Clique para ver as novidades.
 Hacé clic y apretá la combinación	Click and press the combination	Clique e pressione a combinação
 Hasta que lo desactive	Until I turn it off	Até eu desativar
+Hay archivos extraños junto a la descarga. No se instaló.	There are unexpected files next to the download. It wasn't installed.	Há arquivos estranhos junto ao download. Não foi instalado.
+Hay otra copia de SPECS OPTIMUS abierta.	Another copy of SPECS OPTIMUS is running.	Há outra cópia do SPECS OPTIMUS aberta.
+Hay un apagado por condiciones activo.	A condition-based shutdown is active.	Há um desligamento por condições ativo.
+Hay un apagado programado en menos de 10 minutos.	A shutdown is scheduled in less than 10 minutes.	Há um desligamento programado em menos de 10 minutos.
+Hay un aviso de apagado abierto.	A shutdown warning is open.	Há um aviso de desligamento aberto.
+Hay un Speed test en curso.	A speed test is running.	Há um Speed test em andamento.
+Hay una desinstalación en curso.	An uninstall is running.	Há uma desinstalação em andamento.
+Hay una limpieza en curso.	A cleanup is running.	Há uma limpeza em andamento.
+Hay una partida en curso.	A game session is in progress.	Há uma partida em andamento.
+Hay una prueba de rendimiento en curso.	A benchmark is running.	Há um teste de desempenho em andamento.
 Hay una versión nueva de SPECS OPTIMUS	A new version of SPECS OPTIMUS is available	Há uma nova versão do SPECS OPTIMUS
 Hay una versión nueva de «{0}» en Windows Update:\n\n{1}\nFecha: {2}\n\n¿Descargarla e instalarla ahora? Antes se crea un punto de restauración (si la Protección del sistema está activada). Durante la instalación la pantalla o la red pueden cortarse unos segundos, y puede hacer falta reiniciar.	There's a new version of "{0}" on Windows Update:\n\n{1}\nDate: {2}\n\nDownload and install it now? A restore point is created first (if System Protection is on). During installation the screen or the network may drop for a few seconds, and a restart may be needed.	Há uma versão nova de "{0}" no Windows Update:\n\n{1}\nData: {2}\n\nBaixar e instalar agora? Antes é criado um ponto de restauração (se a Proteção do sistema estiver ativada). Durante a instalação a tela ou a rede podem cair por alguns segundos, e pode ser necessário reiniciar.
 Hay una versión nueva disponible (no se instaló).	A new version is available (it wasn't installed).	Há uma versão nova disponível (não foi instalada).
 Hay una versión nueva. Para instalarla automáticamente, abrí SPECS OPTIMUS como administrador.	There's a new version. To install it automatically, open SPECS OPTIMUS as administrator.	Há uma versão nova. Para instalá-la automaticamente, abra o SPECS OPTIMUS como administrador.
-Hay una versión nueva: {0} ({1}).	A new version is available: {0} ({1}).	Há uma nova versão: {0} ({1}).
+Hay una versión nueva: {0}	A new version is available: {0}	Há uma nova versão: {0}
 HD; el 4K se va a cortar.	HD; 4K will stutter.	HD; o 4K vai travar.
 hecho	done	feito
+Herramienta todo-en-uno para analizar y optimizar tu PC: procesador, placa madre, memoria, gráficos con temperatura por zona, almacenamiento con salud SMART, sensores, red, monitor en vivo con gráficos, núcleos del procesador, contador de FPS, historial de partidas, varios widgets de escritorio, alertas, modo juego, gestor de inicio automático, desinstalador con búsqueda de restos, limpieza programada, buscador de archivos grandes y duplicados, controladores con actualización automática, apagado programado y reinicio en modo seguro, pruebas de rendimiento con historial y un puntaje general con recomendaciones.	All-in-one tool to analyze and optimize your PC: processor, motherboard, memory, graphics with temperature by zone, storage with SMART health, sensors, network, live monitor with charts, processor cores, FPS counter, game session history, multiple desktop widgets, alerts, game mode, autostart manager, uninstaller with leftover search, scheduled cleanup, large and duplicate file finder, drivers with automatic updates, scheduled shutdown and restart into safe mode, benchmarks with history and an overall score with recommendations.	Ferramenta tudo-em-um para analisar e otimizar seu PC: processador, placa-mãe, memória, gráficos com temperatura por zona, armazenamento com saúde SMART, sensores, rede, monitor ao vivo com gráficos, núcleos do processador, contador de FPS, histórico de partidas, vários widgets de área de trabalho, alertas, modo jogo, gerenciador de inicialização automática, desinstalador com busca de restos, limpeza agendada, localizador de arquivos grandes e duplicados, drivers com atualização automática, desligamento programado e reinício no modo de segurança, testes de desempenho com histórico e uma pontuação geral com recomendações.
 HERRAMIENTAS	TOOLS	FERRAMENTAS
 HERRAMIENTAS PARA LIBERAR ESPACIO	TOOLS TO FREE UP SPACE	FERRAMENTAS PARA LIBERAR ESPAÇO
 Hibernar	Hibernate	Hibernar
@@ -794,6 +822,7 @@ la batería esté en {0} % o menos durante {1} min	the battery is at {0}% or les
 La carpeta no existe.	The folder doesn't exist.	A pasta não existe.
 La compilación de Windows está desactualizada — instalá las actualizaciones.	The Windows build is outdated — install the updates.	A compilação do Windows está desatualizada — instale as atualizações.
 La CPU está a {0:0} °C (límite {1:0} °C). Revisá la ventilación y qué programas están usando el procesador.	The CPU is at {0:0} °C (limit {1:0} °C). Check the cooling and which programs are using the processor.	A CPU está a {0:0} °C (limite {1:0} °C). Verifique a ventilação e quais programas estão usando o processador.
+La descarga terminó y se comprobó: lista para instalar.	Download finished and verified: ready to install.	Download concluído e verificado: pronto para instalar.
 La fecha y hora elegidas ya pasaron.	The chosen date and time have already passed.	A data e hora escolhidas já passaram.
 La GPU está a {0:0} °C (límite {1:0} °C).	The GPU is at {0:0} °C (limit {1:0} °C).	A GPU está a {0:0} °C (limite {1:0} °C).
 La hora no es válida.	The time is not valid.	O horário não é válido.
@@ -993,6 +1022,7 @@ Muy redondeados	Very rounded	Muito arredondadas
 Más caliente: {0} ({1:0} °C)	Hottest: {0} ({1:0} °C)	Mais quente: {0} ({1:0} °C)
 Más caliente: {0} ({1:0} °C) · promedio {2:0} °C · diferencia entre núcleos {3:0} °C	Hottest: {0} ({1:0} °C) · average {2:0} °C · spread between cores {3:0} °C	Mais quente: {0} ({1:0} °C) · média {2:0} °C · diferença entre núcleos {3:0} °C
 Más opciones (fuente, colores, encabezado)…	More options (font, colors, header)…	Mais opções (fonte, cores, cabeçalho)…
+Más tarde	Later	Mais tarde
 máx. {0:0}	max. {0:0}	máx. {0:0}
 máx. {0:0} °C	max. {0:0} °C	máx. {0:0} °C
 Máxima legibilidad: negro puro y bordes marcados	Maximum readability: pure black and sharp borders	Máxima legibilidade: preto puro e bordas marcadas
@@ -1022,6 +1052,7 @@ Nivel de carga	Charge level	Nível de carga
 Nivel de desgaste	Wear level	Nível de desgaste
 Nivelación de desgaste	Wear leveling	Nivelamento de desgaste
 No / no informado	No / not reported	Não / não informado
+No buscar	Don't check	Não verificar
 No compatible / desconocido	Not supported / unknown	Não compatível / desconhecido
 No corregibles / bloques defectuosos	Uncorrectable / bad blocks	Não corrigíveis / blocos defeituosos
 No detectado	Not detected	Não detectado
@@ -1049,25 +1080,34 @@ No se encontraron duplicados.	No duplicates were found.	Nenhum duplicado foi enc
 No se encontraron problemas — el sistema está bien configurado.	No problems found — the system is well configured.	Nenhum problema encontrado — o sistema está bem configurado.
 No se encontró ninguna placa de video con sensores.	No graphics card with sensors was found.	Nenhuma placa de vídeo com sensores foi encontrada.
 No se encontró ninguna placa de video con sensores. Si el monitor de sensores está apagado en Configuración, encendelo para ver la temperatura por zona.	No graphics card with sensors was found. If the sensor monitor is turned off in Settings, turn it on to see the temperature by zone.	Nenhuma placa de vídeo com sensores foi encontrada. Se o monitor de sensores estiver desligado em Configurações, ligue-o para ver a temperatura por zona.
+No se pudieron copiar los archivos.	The files couldn't be copied.	Não foi possível copiar os arquivos.
 No se pudieron eliminar {0}: {1}	{0} couldn't be deleted: {1}	Não foi possível apagar {0}: {1}
 No se pudieron leer los atributos SMART detallados con los permisos actuales. Ejecutá SPECS OPTIMUS como administrador para ver SMART completo, temperatura y desgaste.	Detailed SMART attributes couldn't be read with the current permissions. Run SPECS OPTIMUS as administrator to see full SMART data, temperature and wear.	Não foi possível ler os atributos SMART detalhados com as permissões atuais. Execute o SPECS OPTIMUS como administrador para ver o SMART completo, temperatura e desgaste.
 No se pudo abrir el desinstalador: {0}	Couldn't open the uninstaller: {0}	Não foi possível abrir o desinstalador: {0}
+No se pudo abrir el instalador: {0}	Couldn't open the installer: {0}	Não foi possível abrir o instalador: {0}
 No se pudo activar el inicio automático: {0}	Could not enable automatic startup: {0}	Não foi possível ativar a inicialização automática: {0}
 No se pudo cerrar «{0}» (protegido o requiere administrador).	Couldn't close "{0}" (protected or requires administrator).	Não foi possível fechar "{0}" (protegido ou requer administrador).
 No se pudo completar la prueba con el servidor de Cloudflare. Revisá que haya conexión a internet y que ningún firewall o antivirus bloquee a SPECS OPTIMUS.	The test with the Cloudflare server could not be completed. Check that there is an internet connection and that no firewall or antivirus is blocking SPECS OPTIMUS.	Não foi possível concluir o teste com o servidor da Cloudflare. Verifique se há conexão com a internet e se nenhum firewall ou antivírus bloqueia o SPECS OPTIMUS.
+No se pudo comprobar dónde quedó la descarga. No se instaló.	Couldn't verify where the download ended up. It wasn't installed.	Não foi possível verificar onde o download ficou. Não foi instalado.
 No se pudo comprobar la marca de modo seguro, así que no se reinició.\n\nPresioná Windows + R, escribí msconfig, abrí la pestaña «Arranque», destildá «Arranque a prueba de errores», aceptá y reiniciá.	The safe mode setting could not be checked, so the computer was not restarted.\n\nPress Windows + R, type msconfig, open the “Boot” tab, clear “Safe boot”, click OK and restart.	Não foi possível verificar a marca do modo de segurança, por isso o computador não foi reiniciado.\n\nPressione Windows + R, digite msconfig, abra a guia “Inicialização do Sistema”, desmarque “Inicialização segura”, clique em OK e reinicie.
+No se pudo comprobar: GitHub respondió con el error {0}.	Couldn't check: GitHub returned error {0}.	Não foi possível verificar: o GitHub respondeu com o erro {0}.
+No se pudo comprobar: la respuesta de GitHub no se entendió.	Couldn't check: GitHub's answer couldn't be understood.	Não foi possível verificar: a resposta do GitHub não foi entendida.
+No se pudo comprobar: revisá la conexión a internet.	Couldn't check: verify your internet connection.	Não foi possível verificar: confira a conexão com a internet.
 No se pudo comprobar: {0}	Couldn't check: {0}	Não foi possível verificar: {0}
 No se pudo consultar Windows Update: {0}	Couldn't check Windows Update: {0}	Não foi possível consultar o Windows Update: {0}
 No se pudo copiar: escribilo a mano.	Couldn't copy: type it by hand.	Não foi possível copiar: digite manualmente.
 No se pudo crear la entrada de arranque para el modo seguro.	The safe mode boot entry could not be created.	Não foi possível criar a entrada de inicialização do modo de segurança.
 No se pudo crear la tarea de Windows.	The Windows task could not be created.	Não foi possível criar a tarefa do Windows.
 No se pudo crear la tarea de Windows: la programación solo va a funcionar con SPECS OPTIMUS abierto.	The Windows task could not be created: the schedule will only work while SPECS OPTIMUS is open.	Não foi possível criar a tarefa do Windows: a programação só vai funcionar com o SPECS OPTIMUS aberto.
+No se pudo descargar la versión nueva: revisá la conexión y probá de nuevo.	Couldn't download the new version: check the connection and try again.	Não foi possível baixar a nova versão: confira a conexão e tente de novo.
+No se pudo descargar la versión nueva: {0}	Couldn't download the new version: {0}	Não foi possível baixar a nova versão: {0}
 No se pudo determinar la ubicación de SPECS OPTIMUS.	Couldn't determine where SPECS OPTIMUS is installed.	Não foi possível determinar o local do SPECS OPTIMUS.
 No se pudo eliminar.	Couldn't delete it.	Não foi possível apagar.
 No se pudo guardar el respaldo: no se borró nada.	The backup couldn't be saved: nothing was deleted.	Não foi possível salvar o backup: nada foi apagado.
 No se pudo guardar la programación.	The schedule could not be saved.	Não foi possível salvar a programação.
 No se pudo hacer la copia de respaldo del arranque.	The boot configuration backup could not be made.	Não foi possível fazer o backup da inicialização.
 No se pudo iniciar el contador: {0}	Couldn't start the counter: {0}	Não foi possível iniciar o contador: {0}
+No se pudo instalar la {0}; seguís con la {1}	Version {0} couldn't be installed; you're still on {1}	Não foi possível instalar a {0}; você continua com a {1}
 No se pudo instalar: {0}	Couldn't install: {0}	Não foi possível instalar: {0}
 No se pudo leer esta información (ver registro)	This information couldn't be read (see the log)	Não foi possível ler estas informações (veja o registro)
 No se pudo leer la configuración de arranque.	The boot configuration could not be read.	Não foi possível ler a configuração de inicialização.
@@ -1095,6 +1135,7 @@ Notas	Notes	Notas
 Notificaciones de Windows junto al reloj (cada alerta se repite como mucho cada 15 minutos). Las temperaturas necesitan los sensores, que dan más datos con SPECS OPTIMUS abierto como administrador.	Windows notifications next to the clock (each alert repeats at most every 15 minutes). Temperatures need the sensors, which give more data with SPECS OPTIMUS opened as administrator.	Notificações do Windows ao lado do relógio (cada alerta se repete no máximo a cada 15 minutos). As temperaturas precisam dos sensores, que fornecem mais dados com o SPECS OPTIMUS aberto como administrador.
 Notificación (no activado)	Notification (not activated)	Notificação (não ativado)
 Notificación junto al reloj.	Notification next to the clock.	Notificação ao lado do relógio.
+Novedades	What's new	Novidades
 NVIDIA informa el chip, el punto caliente y la memoria.	NVIDIA reports the chip, the hot spot and the memory.	A NVIDIA informa o chip, o ponto quente e a memória.
 Núcleo {0}	Core {0}	Núcleo {0}
 Núcleo {0}{1}	Core {0}{1}	Núcleo {0}{1}
@@ -1112,6 +1153,7 @@ Ocultar widget	Hide widget	Ocultar widget
 Ocultar widgets	Hide widgets	Ocultar widgets
 Ocurrió un error inesperado:\n{0}\n\nSPECS OPTIMUS sigue funcionando. Los detalles se guardaron en el registro.	An unexpected error occurred:\n{0}\n\nSPECS OPTIMUS is still running. The details were saved to the log.	Ocorreu um erro inesperado:\n{0}\n\nO SPECS OPTIMUS continua funcionando. Os detalhes foram salvos no registro.
 Océano	Ocean	Oceano
+Omitir esta versión	Skip this version	Ignorar esta versão
 Opcional: un programa o archivo que se abre cuando empieza el aviso	Optional: a program or file opened when the warning starts	Opcional: um programa ou arquivo aberto quando o aviso começa
 Opciones para la temperatura	Temperature options	Opções de temperatura
 Opciones para la temperatura de la CPU	CPU temperature options	Opções de temperatura da CPU
@@ -1207,7 +1249,7 @@ PROGRAMAS QUE MÁS MEMORIA USAN	PROGRAMS USING THE MOST MEMORY	PROGRAMAS QUE MAI
 Programas que se abren solos al iniciar Windows. Destildá los que no querés que arranquen: no se desinstala ni se borra nada, y podés volver a tildarlos cuando quieras.	Programs that open by themselves when Windows starts. Uncheck the ones you don't want to start: nothing is uninstalled or deleted, and you can check them again whenever you want.	Programas que abrem sozinhos ao iniciar o Windows. Desmarque os que você não quer que iniciem: nada é desinstalado nem apagado, e você pode marcá-los de novo quando quiser.
 Promedio {0:0} FPS · 1 % bajo {1:0} · mín. {2:0} · máx. {3:0}	Average {0:0} FPS · 1 % low {1:0} · min. {2:0} · max. {3:0}	Média {0:0} FPS · 1 % baixa {1:0} · mín. {2:0} · máx. {3:0}
 Proveedor	Provider	Provedor
-Proyecto original en GitHub	Original project on GitHub	Projeto original no GitHub
+Proyecto original: SPECS	Original project: SPECS	Projeto original: SPECS
 prueba	test	teste
 Prueba cancelada.	Test canceled.	Teste cancelado.
 Prueba corta (menos datos)	Short test (less data)	Teste curto (menos dados)
@@ -1256,6 +1298,7 @@ Quitar este widget	Remove this widget	Remover este widget
 Quitar la condición «{0}»	Remove the “{0}” condition	Remover a condição “{0}”
 Qué hacer	What to do	O que fazer
 QUÉ HACER AL EMPEZAR UN JUEGO	WHAT TO DO WHEN A GAME STARTS	O QUE FAZER AO INICIAR UM JOGO
+Qué hacer cuando hay una versión nueva	What to do when there's a new version	O que fazer quando há uma nova versão
 QUÉ LIBERAR	WHAT TO FREE	O QUE LIBERAR
 Qué mostrar	What to show	O que mostrar
 Qué muestra este widget y cómo se ve. Los cambios se aplican al instante.	What this widget shows and how it looks. Changes are applied instantly.	O que este widget mostra e como ele aparece. As mudanças são aplicadas na hora.
@@ -1285,6 +1328,7 @@ Redondeadas	Rounded	Arredondados
 Redondeados	Rounded	Arredondadas
 Redondeo de las esquinas	Corner rounding	Arredondamento dos cantos
 Referencias para la versión 3.0 (ideas y documentación; no se copió su código):	References for version 3.0 (ideas and documentation; their code was not copied):	Referências para a versão 3.0 (ideias e documentação; o código deles não foi copiado):
+Referencias para la versión 3.1 (ideas; no se copió código de ninguno):	References for version 3.1 (ideas only; no code was copied from any of them):	Referências para a versão 3.1 (apenas ideias; nenhum código foi copiado):
 Registrar cada partida	Record every session	Registrar cada partida
 Registrar también con el contador oculto	Record even with the counter hidden	Registrar também com o contador oculto
 Registro	Registry	Registro
@@ -1323,6 +1367,7 @@ Rendimiento de transferencia	Throughput performance	Desempenho de transferência
 Rendimiento del tiempo de búsqueda	Seek time performance	Desempenho do tempo de busca
 Rendimiento estimado	Estimated performance	Desempenho estimado
 Reportes de fallas ya enviados o en cola.	Crash reports already sent or queued.	Relatórios de falhas já enviados ou na fila.
+Repositorio de SPECS OPTIMUS	SPECS OPTIMUS repository	Repositório do SPECS OPTIMUS
 requiere administrador	requires administrator	requer administrador
 Requiere administrador: el contador lee los eventos de video de Windows (ETW). Usá «Ejecutar como administrador».	Requires administrator: the counter reads Windows video events (ETW). Use "Run as administrator".	Requer administrador: o contador lê os eventos de vídeo do Windows (ETW). Use "Executar como administrador".
 Requiere atención	Needs attention	Requer atenção
@@ -1345,7 +1390,6 @@ Retro Neón	Retro Neon	Retrô Neon
 Revisados {0:N0} archivos.	Checked {0:N0} files.	Verificados {0:N0} arquivos.
 Revisados {0:N0} archivos: {1:N0} grupos de duplicados.	Checked {0:N0} files: {1:N0} groups of duplicates.	Verificados {0:N0} arquivos: {1:N0} grupos de duplicados.
 Revisados {0:N0} archivos…	Checked {0:N0} files…	Verificados {0:N0} arquivos…
-Revisar una vez por día	Check once a day	Verificar uma vez por dia
 Revisá el resultado arriba	Check the result above	Veja o resultado acima
 Rojo	Red	Vermelho
 Rosa	Pink	Rosa
@@ -1370,7 +1414,9 @@ Salud del almacenamiento	Storage health	Saúde do armazenamento
 Salud reducida en {0}: {1}	Reduced health on {0}: {1}	Saúde reduzida em {0}: {1}
 Saludable	Healthy	Saudável
 Se abre automáticamente al iniciar sesión. Si lo activás con SPECS OPTIMUS abierto como administrador, arranca con todos los permisos y sin pedir confirmación.	It opens automatically when you sign in. If you turn it on with SPECS OPTIMUS opened as administrator, it starts with full permissions and without asking for confirmation.	Abre automaticamente ao fazer login. Se você ativar com o SPECS OPTIMUS aberto como administrador, ele inicia com todas as permissões e sem pedir confirmação.
+Se canceló la descarga.	The download was canceled.	O download foi cancelado.
 Se canceló la elevación a administrador.	Elevation to administrator was canceled.	A elevação para administrador foi cancelada.
+Se canceló. Seguís con la versión {0}.	Canceled. You're still on version {0}.	Cancelado. Você continua na versão {0}.
 Se cerraron {0} proceso(s) de «{1}».	Closed {0} process(es) of "{1}".	Foram fechados {0} processo(s) de "{1}".
 Se cierra un programa	A program closes	Um programa é fechado
 se cierre {0}	{0} closes	{0} for fechado
@@ -1380,6 +1426,7 @@ Se detectó throttling en la CPU (caída del {0:0}% bajo carga). Revisá la refr
 Se eliminaron {0} entradas rotas.	{0} broken entries were deleted.	Foram apagadas {0} entradas quebradas.
 Se eliminó «{0}» del inicio automático (con respaldo en la carpeta de respaldos).	"{0}" was removed from autostart (backed up in the backups folder).	"{0}" foi removido da inicialização automática (com backup na pasta de backups).
 Se encontraron {0} restos. Revisá la lista: lo marcado se envía a la Papelera y el registro se respalda antes de borrarlo.	{0} leftovers found. Review the list: checked items go to the Recycle Bin and the registry is backed up before deleting.	Foram encontrados {0} restos. Revise a lista: o que estiver marcado vai para a Lixeira e o registro é salvo em backup antes de ser apagado.
+Se están actualizando controladores.	Drivers are being updated.	Os drivers estão sendo atualizados.
 Se informaron {0:N0} errores de medio.	{0:N0} media errors were reported.	Foram informados {0:N0} erros de mídia.
 Se instalaron {0} de {1} controlador(es).	{0} of {1} driver(s) were installed.	Foram instalados {0} de {1} driver(s).
 Se les pide que se cierren como si tocaras la X (pueden preguntar si querés guardar).	They're asked to close as if you clicked the X (they may ask whether you want to save).	É pedido que eles fechem como se você clicasse no X (podem perguntar se você quer salvar).
@@ -1436,14 +1483,15 @@ Sistema operativo	Operating system	Sistema operacional
 Sitio de descarga	Download site	Site de download
 SKIN	SKIN	SKIN
 Sol poniente, palmeras y neón turquesa sobre rosa y naranja	Setting sun, palm trees and turquoise neon over pink and orange	Sol poente, palmeiras e neon turquesa sobre rosa e laranja
+Solo avisar	Only notify	Apenas avisar
 Solo gráficos integrados — alcanza para ofimática, limitado para juegos o cómputo con GPU.	Integrated graphics only — fine for office work, limited for gaming or GPU computing.	Somente gráficos integrados — suficiente para tarefas de escritório, limitado para jogos ou computação com GPU.
 Solo {0:0} GB de RAM — ampliá a 16 GB o más para mejorar la multitarea.	Only {0:0} GB of RAM — upgrade to 16 GB or more for better multitasking.	Apenas {0:0} GB de RAM — amplie para 16 GB ou mais para melhorar a multitarefa.
 SPECS OPTIMUS  -  Diagnóstico y Optimización del Sistema	SPECS OPTIMUS  -  System Diagnostics and Optimization	SPECS OPTIMUS  -  Diagnóstico e Otimização do Sistema
 SPECS OPTIMUS - Diagnóstico y Optimización del Sistema - Informe	SPECS OPTIMUS - System Diagnostics and Optimization - Report	SPECS OPTIMUS - Diagnóstico e Otimização do Sistema - Relatório
-SPECS OPTIMUS avisa cuando hay una versión nueva publicada en GitHub («Releases»). Escribí el repositorio donde se publican las versiones; sin repositorio no se conecta a internet.	SPECS OPTIMUS lets you know when a new version is published on GitHub ("Releases"). Enter the repository where the releases are published; without a repository it doesn't connect to the internet.	O SPECS OPTIMUS avisa quando há uma nova versão publicada no GitHub ("Releases"). Digite o repositório onde as versões são publicadas; sem repositório ele não se conecta à internet.
 SPECS OPTIMUS cuenta cada cuadro que el juego entrega a Windows, con los mismos eventos del sistema que usan PresentMon (Intel) y FrameView (NVIDIA). Por eso funciona igual con gráficos integrados y placas NVIDIA, AMD e Intel, sin inyectarse en el juego (no lo detectan los antitrampas). Se ve encima de juegos en ventana y en «pantalla completa sin bordes»; en pantalla completa exclusiva Windows no deja dibujar encima: en ese caso conviene cambiar el juego a «sin bordes».	SPECS OPTIMUS counts every frame the game hands to Windows, using the same system events as PresentMon (Intel) and FrameView (NVIDIA). That's why it works the same with integrated graphics and NVIDIA, AMD and Intel cards, without injecting into the game (anti-cheats don't detect it). It's shown on top of windowed and "borderless full-screen" games; in exclusive full screen Windows doesn't allow drawing on top: in that case, switch the game to "borderless".	O SPECS OPTIMUS conta cada quadro que o jogo entrega ao Windows, com os mesmos eventos do sistema usados pelo PresentMon (Intel) e pelo FrameView (NVIDIA). Por isso funciona igual com gráficos integrados e placas NVIDIA, AMD e Intel, sem se injetar no jogo (os anti-cheats não o detectam). Aparece sobre jogos em janela e em "tela cheia sem bordas"; em tela cheia exclusiva o Windows não deixa desenhar por cima: nesse caso, mude o jogo para "sem bordas".
 SPECS OPTIMUS no pudo abrirse:\n{0}\n\nLos detalles se guardaron en el registro.	SPECS OPTIMUS could not open:\n{0}\n\nDetails were saved to the log.	O SPECS OPTIMUS não pôde abrir:\n{0}\n\nOs detalhes foram salvos no registro.
 SPECS OPTIMUS no se está ejecutando como administrador (PawnIO lo necesita; Core Temp no).	SPECS OPTIMUS is not running as administrator (PawnIO needs it; Core Temp doesn't).	O SPECS OPTIMUS não está sendo executado como administrador (o PawnIO precisa; o Core Temp não).
+SPECS OPTIMUS se actualizó a la {0}	SPECS OPTIMUS was updated to {0}	O SPECS OPTIMUS foi atualizado para a {0}
 SPECS OPTIMUS se está ejecutando como administrador.	SPECS OPTIMUS is running as administrator.	O SPECS OPTIMUS está sendo executado como administrador.
 SPECS OPTIMUS se inició con Windows	SPECS OPTIMUS started with Windows	O SPECS OPTIMUS foi iniciado com o Windows
 SPECS OPTIMUS sigue funcionando	SPECS OPTIMUS is still running	O SPECS OPTIMUS continua funcionando
@@ -1517,6 +1565,7 @@ Temperatura real del procesador	Real processor temperature	Temperatura real do p
 Temperaturas	Temperatures	Temperaturas
 Temperaturas, carga de la GPU y salud de discos (LibreHardwareMonitor). CPU y GPU cada muestra; discos y placa madre cada 10 s.	Temperatures, GPU load and disk health (LibreHardwareMonitor). CPU and GPU every sample; disks and motherboard every 10 s.	Temperaturas, carga da GPU e saúde dos discos (LibreHardwareMonitor). CPU e GPU a cada amostra; discos e placa-mãe a cada 10 s.
 Temperaturas, ventiladores, voltajes y consumo	Temperatures, fans, voltages and power draw	Temperaturas, ventoinhas, tensões e consumo
+Tenés la {0}.	You have {0}.	Você tem a {0}.
 Tenés la última versión. Comprobado el {0:dd/MM/yyyy HH:mm}.	You have the latest version. Checked on {0:dd/MM/yyyy HH:mm}.	Você tem a versão mais recente. Verificado em {0:dd/MM/yyyy HH:mm}.
 Terminal hacker	Hacker terminal	Terminal hacker
 TEXTO	TEXT	TEXTO
@@ -1545,6 +1594,7 @@ todas	all of them	todas
 Todavía no hay nada anotado.	Nothing recorded yet.	Ainda não há nada registrado.
 Todavía no hay partidas registradas.	No sessions recorded yet.	Ainda não há partidas registradas.
 Todavía no hay pruebas guardadas.	No saved tests yet.	Ainda não há testes salvos.
+Todavía no hay versiones publicadas.	No versions have been published yet.	Ainda não há versões publicadas.
 Todavía no se ejecutó.	It hasn't run yet.	Ainda não foi executada.
 Todos los archivos	All files	Todos os arquivos
 Todos los días	Every day	Todos os dias
@@ -1578,6 +1628,7 @@ Un núcleo	Single core	Um núcleo
 Un núcleo {0:0} / Multinúcleo {1:0}	Single core {0:0} / Multi-core {1:0}	Um núcleo {0:0} / Multinúcleo {1:0}
 Un núcleo {0:N0} · multinúcleo {1:N0} puntos	Single core {0:N0} · multi-core {1:N0} points	Um núcleo {0:N0} · multinúcleo {1:N0} pontos
 Una CPU de dos núcleos limita la multitarea; conviene actualizar la plataforma.	A dual-core CPU limits multitasking; upgrading the platform is recommended.	Uma CPU de dois núcleos limita a multitarefa; é recomendável atualizar a plataforma.
+Una vez por día, SPECS OPTIMUS hace una consulta a GitHub para ver si hay una versión nueva. No envía datos del equipo.	Once a day, SPECS OPTIMUS asks GitHub whether there is a new version. It doesn't send any data about your computer.	Uma vez por dia, o SPECS OPTIMUS consulta o GitHub para ver se há uma nova versão. Não envia dados do computador.
 Une páginas de memoria repetidas (Windows 10/11). Requiere administrador.	Merges repeated memory pages (Windows 10/11). Requires administrator.	Une páginas de memória repetidas (Windows 10/11). Requer administrador.
 Unidad más gastada	Most worn drive	Unidade mais desgastada
 Unidades	Drives	Unidades
@@ -1598,7 +1649,6 @@ Usuario	User	Usuário
 Usuario estándar — algunos sensores limitados	Standard user — some sensors limited	Usuário padrão — alguns sensores limitados
 Usuario estándar — usá «Ejecutar como administrador» para todos los sensores	Standard user — use "Run as administrator" for all sensors	Usuário padrão — use "Executar como administrador" para todos os sensores
 Usuario registrado	Registered user	Usuário registrado
-usuario/repositorio	user/repository	usuário/repositório
 Usuario: {0}	User: {0}	Usuário: {0}
 Vaciar la papelera de reciclaje	Empty the Recycle Bin	Esvaziar a Lixeira
 Vaciar papelera	Empty bin	Esvaziar lixeira
@@ -1623,6 +1673,7 @@ Ver cada núcleo	Show each core	Ver cada núcleo
 Ver cada zona	Show each zone	Ver cada zona
 Ver detalle	See details	Ver detalhes
 Ver más	Show more	Ver mais
+Ver novedades	See what's new	Ver novidades
 Ver también los gráficos integrados	Also show integrated graphics	Ver também os gráficos integrados
 Verde	Green	Verde
 Verdes oscuros y tonos tierra	Dark greens and earth tones	Verdes escuros e tons terrosos
@@ -1633,6 +1684,7 @@ Versión instalada: {0}.{1}.{2}	Installed version: {0}.{1}.{2}	Versão instalada
 Versión y antigüedad de los controladores, con enlace al fabricante	Driver versions and age, with a link to the manufacturer	Versão e idade dos drivers, com link para o fabricante
 Versión y fecha de los controladores de video, chipset, red, audio, almacenamiento, USB y Bluetooth, con el sitio oficial de descarga de cada fabricante.	Version and date of the video, chipset, network, audio, storage, USB and Bluetooth drivers, with each manufacturer's official download site.	Versão e data dos drivers de vídeo, chipset, rede, áudio, armazenamento, USB e Bluetooth, com o site oficial de download de cada fabricante.
 Versión y fecha de los controladores de video, chipset, red, audio, almacenamiento, USB y Bluetooth. Cada uno tiene «Actualizar automáticamente», que busca su versión nueva en Windows Update y la instala si existe, y «Sitio de descarga», la página oficial del fabricante.	Version and date of the video, chipset, network, audio, storage, USB and Bluetooth drivers. Each one has "Update automatically", which searches Windows Update for its new version and installs it if there is one, and "Download site", the manufacturer's official page.	Versão e data dos drivers de vídeo, chipset, rede, áudio, armazenamento, USB e Bluetooth. Cada um tem "Atualizar automaticamente", que procura a versão nova no Windows Update e a instala se existir, e "Site de download", a página oficial do fabricante.
+Versión {0}	Version {0}	Versão {0}
 Versión, créditos y licencia	Version, credits and license	Versão, créditos e licença
 Vida restante	Remaining life	Vida restante
 Vida restante del SSD	SSD remaining life	Vida restante do SSD
@@ -1700,7 +1752,8 @@ Zócalo	Socket	Soquete
 {0} de {1} archivo(s) enviados a la Papelera.	{0} of {1} file(s) sent to the Recycle Bin.	{0} de {1} arquivo(s) enviados para a Lixeira.
 {0} de {1} programas arrancan con Windows.	{0} of {1} programs start with Windows.	{0} de {1} programas iniciam com o Windows.
 {0} dejó la pantalla completa	{0} left full screen	{0} saiu da tela cheia
-{0} está disponible. Abrí Configuración → Actualizaciones para descargarla.	{0} is available. Open Settings → Updates to download it.	{0} está disponível. Abra Configurações → Atualizações para baixá-la.
+{0} está descargada y lista para instalar. Hacé clic acá.	{0} is downloaded and ready to install. Click here.	{0} foi baixada e está pronta para instalar. Clique aqui.
+{0} está disponible. Hacé clic acá para ver las novedades.	{0} is available. Click here to see what's new.	{0} está disponível. Clique aqui para ver as novidades.
 {0} grupos de archivos idénticos: {1} ocupados por copias. Quedan marcadas las copias (se conserva un archivo de cada grupo).	{0} groups of identical files: {1} taken up by copies. The copies are checked (one file of each group is kept).	{0} grupos de arquivos idênticos: {1} ocupados por cópias. As cópias ficam marcadas (um arquivo de cada grupo é mantido).
 {0} hilos	{0} threads	{0} threads
 {0} horas	{0} hours	{0} horas
@@ -1737,6 +1790,7 @@ Zócalo	Socket	Soquete
 ~Navegador · {0}	Browser · {0}	Navegador · {0}
 «Automático» usa el color de acento y se pone naranja o rojo cuando la carga es alta	"Automatic" uses the accent color and turns orange or red when the load is high	"Automático" usa a cor de destaque e fica laranja ou vermelha quando a carga é alta
 «Del tema» usa la tipografía del tema o skin elegido	"Theme default" uses the typography of the chosen theme or skin	"Do tema" usa a tipografia do tema ou skin escolhido
+«Mantener despierto» está activo.	"Keep awake" is on.	"Manter acordado" está ativo.
 «{0}» {1} con Windows. Se aplica en el próximo inicio de sesión.	"{0}" {1} with Windows. It takes effect at the next sign-in.	"{0}" {1} com o Windows. Vale a partir do próximo login.
 °C o más	°C or more	°C ou mais
 ·  proveedor: 	·  provider: 	·  fornecedor: 
@@ -1770,7 +1824,11 @@ Zócalo	Socket	Soquete
 —  Diagnóstico y Optimización del Sistema	—  System Diagnostics and Optimization	—  Diagnóstico e Otimização do Sistema
 — ¡Windows lo tiene deshabilitado en Aplicaciones de arranque!	— Windows has it disabled in Startup apps!	— O Windows está com ele desativado em Aplicativos de inicialização!
 • 98.css — Jordan Scales y XP.css — Adam Hammad, licencia MIT: referencia visual de las skins clásicas estilo 98 y XP.	• 98.css — Jordan Scales and XP.css — Adam Hammad, MIT license: visual reference for the classic 98 and XP style skins.	• 98.css — Jordan Scales e XP.css — Adam Hammad, licença MIT: referência visual das skins clássicas no estilo 98 e XP.
+• Actualizaciones: aviso de versiones nuevas y actualización desde el programa, con un instalador que no deja una versión a medias.	• Updates: notice of new versions and updates from within the program, with an installer that never leaves a version half installed.	• Atualizações: aviso de versões novas e atualização pelo próprio programa, com um instalador que não deixa uma versão pela metade.
 • amdgpu_top — Umio Yasuno, licencia MIT: referencia de las zonas de las Radeon (Edge, Junction, memoria y reguladores de voltaje).	• amdgpu_top — Umio Yasuno, MIT license: reference for the Radeon zones (Edge, Junction, memory and voltage regulators).	• amdgpu_top — Umio Yasuno, licença MIT: referência das zonas das Radeon (Edge, Junction, memória e reguladores de tensão).
+• AMP WinOFF — AMPsoft: la idea de las funciones de apagado programado (hora, cuenta regresiva, inactividad, procesador y red, con aviso).	• AMP WinOFF — AMPsoft: the idea for the scheduled shutdown features (time, countdown, idle, processor and network, with a warning).	• AMP WinOFF — AMPsoft: a ideia das funções de desligamento programado (horário, contagem regressiva, inatividade, processador e rede, com aviso).
+• Apagado programado: apagar, reiniciar o suspender a una hora, en un rato o cuando se cumplan condiciones, con aviso para cancelar o posponer; mantener despierto y línea de comandos.	• Scheduled shutdown: shut down, restart or sleep at a set time, after a countdown or when conditions are met, with a warning to cancel or postpone; keep awake and command line.	• Desligamento programado: desligar, reiniciar ou suspender num horário, daqui a pouco ou quando as condições forem cumpridas, com aviso para cancelar ou adiar; manter acordado e linha de comando.
+• Apariencia: 7 temas, editor de temas con imagen de fondo, 28 skins (17 animadas, con opción para dejarlas quietas; las 5 nuevas: Buenos Aires de Noche, Glaciar Perito Moreno, Noche de Campeones, Velocidad 16-Bit y Aventura 8-Bit), 19 fuentes y transparencia.	• Appearance: 7 themes, theme editor with background image, 28 skins (17 animated, with an option to keep them still; the 5 new ones: Buenos Aires by Night, Perito Moreno Glacier, Champions' Night, 16-Bit Speed and 8-Bit Adventure), 19 fonts and transparency.	• Aparência: 7 temas, editor de temas com imagem de fundo, 28 skins (17 animadas, com opção para deixá-las paradas; as 5 novas: Buenos Aires à Noite, Geleira Perito Moreno, Noite de Campeões, Velocidade 16-Bit e Aventura 8-Bit), 19 fontes e transparência.
 • Autoruns — Mark Russinovich, Sysinternals (Microsoft): ubicaciones de inicio automático y columnas Descripción y Publisher.	• Autoruns — Mark Russinovich, Sysinternals (Microsoft): autostart locations and the Description and Publisher columns.	• Autoruns — Mark Russinovich, Sysinternals (Microsoft): locais de inicialização automática e as colunas Descrição e Publisher.
 • Bulk Crap Uninstaller — Marcin Szeniak (Klocman), licencia Apache 2.0: búsqueda de restos después de desinstalar, con niveles de confianza y respaldo antes de borrar.	• Bulk Crap Uninstaller — Marcin Szeniak (Klocman), Apache 2.0 license: leftover search after uninstalling, with confidence levels and a backup before deleting.	• Bulk Crap Uninstaller — Marcin Szeniak (Klocman), licença Apache 2.0: busca de restos após desinstalar, com níveis de confiança e backup antes de apagar.
 • Cloudflare Speed Test — Cloudflare, licencia MIT: método de medición del Speed test (latencia en reposo y con carga, bajada y subida) y servidores de speed.cloudflare.com.	• Cloudflare Speed Test — Cloudflare, MIT license: measurement method of the Speed test (idle and loaded latency, download and upload) and the speed.cloudflare.com servers.	• Cloudflare Speed Test — Cloudflare, licença MIT: método de medição do Speed test (latência em repouso e com carga, download e upload) e servidores do speed.cloudflare.com.
@@ -1783,11 +1841,16 @@ Zócalo	Socket	Soquete
 • Informes en HTML, PDF con gráficos, JSON, CSV y TXT.	• Reports in HTML, PDF with charts, JSON, CSV and TXT.	• Relatórios em HTML, PDF com gráficos, JSON, CSV e TXT.
 • Instalador propio (menú Inicio, escritorio, desinstalador y actualización desde versiones anteriores), nombre SPECS OPTIMUS e ícono nuevo.	• Its own installer (Start menu, desktop, uninstaller and upgrade from earlier versions), the SPECS OPTIMUS name and a new icon.	• Instalador próprio (menu Iniciar, área de trabalho, desinstalador e atualização a partir de versões anteriores), nome SPECS OPTIMUS e ícone novo.
 • Interfaz con gráficos: Panel con medidores en vivo, puntaje del sistema, estado y espacio de los discos y núcleos del procesador.	• Interface with charts: Dashboard with live gauges, system score, disk status and space, and processor cores.	• Interface com gráficos: Painel com medidores ao vivo, pontuação do sistema, estado e espaço dos discos e núcleos do processador.
+• KShutdown — GPL-2.0: ideas, como actuar cuando se cierra un programa.	• KShutdown — GPL-2.0: ideas, such as acting when a program closes.	• KShutdown — GPL-2.0: ideias, como agir quando um programa é fechado.
 • LibreHardwareMonitor: lectura de las zonas de la placa de video a través de NVAPI (NVIDIA), ADL (AMD) e IGCL (Intel).	• LibreHardwareMonitor: reading of the graphics card zones through NVAPI (NVIDIA), ADL (AMD) and IGCL (Intel).	• LibreHardwareMonitor: leitura das zonas da placa de vídeo via NVAPI (NVIDIA), ADL (AMD) e IGCL (Intel).
+• Modo seguro: reinicio de una sola vez (el siguiente vuelve al modo normal) y SPECS OPTIMUS funcionando dentro, con funciones limitadas.	• Safe mode: one-time restart (the next one goes back to normal) and SPECS OPTIMUS running inside it, with limited features.	• Modo de segurança: reinício de uma vez só (o seguinte volta ao normal) e SPECS OPTIMUS funcionando dentro dele, com funções limitadas.
 • Monitor en vivo con gráficos de CPU, RAM, GPU, red y discos; temperatura real del procesador (con PawnIO o, como alternativa, Core Temp), uso y temperatura por núcleo (al estilo de SpeedFan) y temperatura por zona de la placa de video sobre un mapa de la placa (NVIDIA, AMD e Intel Arc).	• Live monitor with CPU, RAM, GPU, network and disk charts; real processor temperature (with PawnIO or, as an alternative, Core Temp), usage and temperature per core (SpeedFan style) and graphics card temperature by zone on a map of the card (NVIDIA, AMD and Intel Arc).	• Monitor ao vivo com gráficos de CPU, RAM, GPU, rede e discos; temperatura real do processador (com PawnIO ou, como alternativa, Core Temp), uso e temperatura por núcleo (no estilo do SpeedFan) e temperatura por zona da placa de vídeo sobre um mapa da placa (NVIDIA, AMD e Intel Arc).
 • Optimización: limpieza de basura y navegadores (también programada), liberación de RAM, archivos grandes y duplicados, y modo juego.	• Optimization: junk and browser cleanup (also scheduled), RAM freeing, large and duplicate files, and game mode.	• Otimização: limpeza de arquivos inúteis e navegadores (também agendada), liberação de RAM, arquivos grandes e duplicados, e modo jogo.
+• PowerToys Awake — Microsoft, licencia MIT: ideas para mantener el equipo despierto.	• PowerToys Awake — Microsoft, MIT license: ideas for keeping the computer awake.	• PowerToys Awake — Microsoft, licença MIT: ideias para manter o computador acordado.
 • Pruebas de rendimiento con historial, puntaje con recomendaciones, alertas, atajos de teclado, aviso de versiones nuevas, bandeja del sistema e inicio con Windows.	• Benchmarks with history, score with recommendations, alerts, keyboard shortcuts, new version notice, system tray and start with Windows.	• Testes de desempenho com histórico, pontuação com recomendações, alertas, atalhos de teclado, aviso de novas versões, bandeja do sistema e inicialização com o Windows.
 • Red: Speed test con Cloudflare (bajada, subida, latencia con carga, calificación por uso, plan contratado e historial).	• Network: Speed test with Cloudflare (download, upload, loaded latency, rating by use, contracted plan and history).	• Rede: Speed test com a Cloudflare (download, upload, latência com carga, avaliação por uso, plano contratado e histórico).
+• Shutdown Timer Classic — Lukas Langrock, licencia MIT: ideas para la cuenta regresiva y la línea de comandos.	• Shutdown Timer Classic — Lukas Langrock, MIT license: ideas for the countdown and the command line.	• Shutdown Timer Classic — Lukas Langrock, licença MIT: ideias para a contagem regressiva e a linha de comando.
+• Shutter — den4b, gratuito (código cerrado): ideas para los disparadores y sus combinaciones.	• Shutter — den4b, freeware (closed source): ideas for triggers and how to combine them.	• Shutter — den4b, gratuito (código fechado): ideias para os gatilhos e suas combinações.
 • Sistema → Windows: gestor de inicio automático y desinstalador con búsqueda de restos, ambos con respaldo.	• System → Windows: autostart manager and uninstaller with leftover search, both with backups.	• Sistema → Windows: gerenciador de inicialização automática e desinstalador com busca de restos, ambos com backup.
 • SpeedFan — Alfredo Milani Comparetti: inspiración para la vista de temperatura por núcleo (las lecturas vienen de LibreHardwareMonitor).	• SpeedFan — Alfredo Milani Comparetti: inspiration for the per-core temperature view (the readings come from LibreHardwareMonitor).	• SpeedFan — Alfredo Milani Comparetti: inspiração para a visualização da temperatura por núcleo (as leituras vêm do LibreHardwareMonitor).
 • Widgets de escritorio: varios a la vez, 11 estilos, reloj de agujas, núcleos de la CPU, zonas de la GPU, color, orden y tamaño por elemento, bloqueo, transparencia y estirado suave.	• Desktop widgets: several at once, 11 styles, analog clock, CPU cores, GPU zones, color, order and size per item, locking, transparency and smooth resizing.	• Widgets de área de trabalho: vários ao mesmo tempo, 11 estilos, relógio de ponteiros, núcleos da CPU, zonas da GPU, cor, ordem e tamanho por item, bloqueio, transparência e redimensionamento suave.
@@ -1803,14 +1866,3 @@ Zócalo	Socket	Soquete
 ❚❚  Pausar	❚❚  Pause	❚❚  Pausar
 🔍  Analizar	🔍  Analyze	🔍  Analisar
 🧹  Limpiar seleccionados	🧹  Clean selected	🧹  Limpar selecionados
-Versión {0}	Version {0}	Versão {0}
-Herramienta todo-en-uno para analizar y optimizar tu PC: procesador, placa madre, memoria, gráficos con temperatura por zona, almacenamiento con salud SMART, sensores, red, monitor en vivo con gráficos, núcleos del procesador, contador de FPS, historial de partidas, varios widgets de escritorio, alertas, modo juego, gestor de inicio automático, desinstalador con búsqueda de restos, limpieza programada, buscador de archivos grandes y duplicados, controladores con actualización automática, apagado programado y reinicio en modo seguro, pruebas de rendimiento con historial y un puntaje general con recomendaciones.	All-in-one tool to analyze and optimize your PC: processor, motherboard, memory, graphics with temperature by zone, storage with SMART health, sensors, network, live monitor with charts, processor cores, FPS counter, game session history, multiple desktop widgets, alerts, game mode, autostart manager, uninstaller with leftover search, scheduled cleanup, large and duplicate file finder, drivers with automatic updates, scheduled shutdown and restart into safe mode, benchmarks with history and an overall score with recommendations.	Ferramenta tudo-em-um para analisar e otimizar seu PC: processador, placa-mãe, memória, gráficos com temperatura por zona, armazenamento com saúde SMART, sensores, rede, monitor ao vivo com gráficos, núcleos do processador, contador de FPS, histórico de partidas, vários widgets de área de trabalho, alertas, modo jogo, gerenciador de inicialização automática, desinstalador com busca de restos, limpeza agendada, localizador de arquivos grandes e duplicados, drivers com atualização automática, desligamento programado e reinício no modo de segurança, testes de desempenho com histórico e uma pontuação geral com recomendações.
-• Apagado programado: apagar, reiniciar o suspender a una hora, en un rato o cuando se cumplan condiciones, con aviso para cancelar o posponer; mantener despierto y línea de comandos.	• Scheduled shutdown: shut down, restart or sleep at a set time, after a countdown or when conditions are met, with a warning to cancel or postpone; keep awake and command line.	• Desligamento programado: desligar, reiniciar ou suspender num horário, daqui a pouco ou quando as condições forem cumpridas, com aviso para cancelar ou adiar; manter acordado e linha de comando.
-• Modo seguro: reinicio de una sola vez (el siguiente vuelve al modo normal) y SPECS OPTIMUS funcionando dentro, con funciones limitadas.	• Safe mode: one-time restart (the next one goes back to normal) and SPECS OPTIMUS running inside it, with limited features.	• Modo de segurança: reinício de uma vez só (o seguinte volta ao normal) e SPECS OPTIMUS funcionando dentro dele, com funções limitadas.
-• Apariencia: 7 temas, editor de temas con imagen de fondo, 28 skins (17 animadas, con opción para dejarlas quietas; las 5 nuevas: Buenos Aires de Noche, Glaciar Perito Moreno, Noche de Campeones, Velocidad 16-Bit y Aventura 8-Bit), 19 fuentes y transparencia.	• Appearance: 7 themes, theme editor with background image, 28 skins (17 animated, with an option to keep them still; the 5 new ones: Buenos Aires by Night, Perito Moreno Glacier, Champions' Night, 16-Bit Speed and 8-Bit Adventure), 19 fonts and transparency.	• Aparência: 7 temas, editor de temas com imagem de fundo, 28 skins (17 animadas, com opção para deixá-las paradas; as 5 novas: Buenos Aires à Noite, Geleira Perito Moreno, Noite de Campeões, Velocidade 16-Bit e Aventura 8-Bit), 19 fontes e transparência.
-Referencias para la versión 3.1 (ideas; no se copió código de ninguno):	References for version 3.1 (ideas only; no code was copied from any of them):	Referências para a versão 3.1 (apenas ideias; nenhum código foi copiado):
-• AMP WinOFF — AMPsoft: la idea de las funciones de apagado programado (hora, cuenta regresiva, inactividad, procesador y red, con aviso).	• AMP WinOFF — AMPsoft: the idea for the scheduled shutdown features (time, countdown, idle, processor and network, with a warning).	• AMP WinOFF — AMPsoft: a ideia das funções de desligamento programado (horário, contagem regressiva, inatividade, processador e rede, com aviso).
-• KShutdown — GPL-2.0: ideas, como actuar cuando se cierra un programa.	• KShutdown — GPL-2.0: ideas, such as acting when a program closes.	• KShutdown — GPL-2.0: ideias, como agir quando um programa é fechado.
-• Shutter — den4b, gratuito (código cerrado): ideas para los disparadores y sus combinaciones.	• Shutter — den4b, freeware (closed source): ideas for triggers and how to combine them.	• Shutter — den4b, gratuito (código fechado): ideias para os gatilhos e suas combinações.
-• Shutdown Timer Classic — Lukas Langrock, licencia MIT: ideas para la cuenta regresiva y la línea de comandos.	• Shutdown Timer Classic — Lukas Langrock, MIT license: ideas for the countdown and the command line.	• Shutdown Timer Classic — Lukas Langrock, licença MIT: ideias para a contagem regressiva e a linha de comando.
-• PowerToys Awake — Microsoft, licencia MIT: ideas para mantener el equipo despierto.	• PowerToys Awake — Microsoft, MIT license: ideas for keeping the computer awake.	• PowerToys Awake — Microsoft, licença MIT: ideias para manter o computador acordado.

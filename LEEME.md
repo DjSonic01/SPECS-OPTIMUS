@@ -1,4 +1,6 @@
-# SPECS OPTIMUS 3.1 — Diagnóstico y Optimización del Sistema
+[English](README.md) · **Español**
+
+# SPECS OPTIMUS 3.2 — Diagnóstico y Optimización del Sistema
 
 Versión en español de [SPECS — System Insight](https://github.com/unupunct/SPECS) (MIT), con:
 
@@ -8,7 +10,7 @@ Versión en español de [SPECS — System Insight](https://github.com/unupunct/S
 - Puntaje del sistema con medidor y gráfico de radar.
 - 7 temas (Medianoche, Grafito, Claro, Océano, Retro Neón, Bosque, Alto contraste) y 8 colores de acento, con preferencias guardadas.
 - Menú agrupado y compactable, búsqueda con Ctrl+F, doble clic para copiar valores, botón "Ejecutar como administrador".
-- Versión **instalable** (no portable): instalador NSIS con menú Inicio, escritorio y desinstalador.
+- Versión **instalable** (no portable): instalador NSIS con menú Inicio, escritorio y desinstalador, que no deja una versión a medias.
 - **Sistema → Windows → Inicio automático**: lista estilo Autoruns (registro Run, carpetas de Inicio y tareas programadas) con columnas Programa, Descripción, Publisher, Ruta de instalación y Última vez abierto; se activa o desactiva con una casilla, igual que el Administrador de tareas (no borra nada).
 - **Sistema → Windows → Desinstalar programas**: abre el desinstalador original y después busca restos (carpetas, accesos directos, registro, inicio automático y tareas) con nivel de confianza. Los archivos van a la Papelera y el registro y las tareas se respaldan en `%APPDATA%\SPECS\respaldos` antes de borrarlos.
 - Skins animadas nuevas: **Escritorio Clásico XP** y tres **Frutiger Aero** (Acuático, Naturaleza y Aurora).
@@ -21,12 +23,20 @@ Versión en español de [SPECS — System Insight](https://github.com/unupunct/S
 - **Temperatura de la CPU sin PawnIO**: si el driver no se puede instalar (pasa en algunas notebooks), SPECS OPTIMUS lee la temperatura de cada núcleo desde **Core Temp** (gratuito, de ALCPU) mientras esté abierto, a través de su memoria compartida documentada. El botón «¿No se instala? Ver alternativa» del Panel (y «Opciones para la temperatura» en el Monitor en vivo y en Acerca de) abre una ventana con el estado del equipo, la descarga de PawnIO, el comando `winget install namazso.PawnIO -e` para instalarlo desde la terminal y la descarga de Core Temp portable (sin instalador).
 - **Placa de video: temperatura por zona** (Monitor en vivo, Panel y widget), con GPU-Z como referencia: un mapa de la placa pinta cada zona según su temperatura (chip, punto caliente, memoria, reguladores de voltaje y más, según la marca y el modelo: NVIDIA, AMD Radeon o Intel Arc), con el máximo alcanzado, el uso de cada motor de la GPU (3D, video, copia…), ventilador, relojes, consumo y VRAM. Avisa qué no informa cada modelo (por ejemplo, el punto caliente bloqueado en las RTX 50). En los gráficos integrados se muestra sólo la temperatura general, y si hay placa dedicada se ocultan por defecto (su temperatura repite la del procesador); se pueden volver a mostrar desde Configuración o desde el Monitor en vivo. En el widget se activa con «Zonas GPU».
 
-## Novedades de la 3.1
+## Descarga
 
-- **Apagado programado** (menú Herramientas), **reinicio en modo seguro** y SPECS OPTIMUS **dentro del modo seguro**.
-- **Cinco skins animadas** nuevas (28 skins en total).
-- Accesibilidad: foco de teclado visible en todas las skins, avisos para lectores de pantalla en lo nuevo y opción **Animar los fondos**.
-- Correcciones: ya no puede arrancar dos veces con Windows, y el registro no se llena de avisos de sensores lentos.
+Los instaladores están en [publicaciones del repositorio](https://github.com/DjSonic01/SPECS-OPTIMUS/releases).
+
+- **Versión recomendada: 3.2.**
+- Como versiones anteriores quedan disponibles la **3.1**, la **3.0** y la **2.9**. **No tienen actualizaciones automáticas**: para pasar a una más nueva hay que instalarla a mano.
+- La 3.1 y la 3.0 traían un aviso opcional de versiones nuevas en el que había que escribir el repositorio a mano; no descargan ni instalan.
+
+## Actualizaciones
+
+En **Configuración → Actualizaciones** el botón **«Buscar actualizaciones»** consulta en el momento si salió una versión nueva. Además se puede elegir entre no buscar, solo avisar (de fábrica), descargar y preguntar, o actualizar automáticamente. La búsqueda automática es una consulta por día a GitHub, sin datos del equipo. Al actualizar, el instalador conserva el idioma, los accesos directos y las preferencias; si algo falla, queda la versión que ya estaba.
+
+- Versiones y descargas: [repositorio de SPECS OPTIMUS](https://github.com/DjSonic01/SPECS-OPTIMUS) · [publicaciones](https://github.com/DjSonic01/SPECS-OPTIMUS/releases)
+- Qué cambió en cada versión: [HISTORIAL.md](HISTORIAL.md)
 
 ## Apagado programado
 
@@ -52,7 +62,7 @@ Versión en español de [SPECS — System Insight](https://github.com/unupunct/S
 
 Dentro del modo seguro funcionan la información del equipo, almacenamiento y SMART (lo que responda), inicio automático, desinstalar programas (los MSI no), limpieza, archivos grandes, informe, apagar, reiniciar y volver al modo normal. No se inician widgets, contador de FPS, controlador de sensores, alertas, tareas programadas ni animaciones; speed test y controladores solo con red.
 
-## Skins nuevas
+## Skins de escenas
 
 **Buenos Aires de Noche**, **Glaciar Perito Moreno**, **Noche de Campeones**, **Velocidad 16-Bit** y **Aventura 8-Bit**. Son escenas originales dibujadas por código; se eligen en Apariencia y se detienen al minimizar. Con **Animar los fondos** (también en Apariencia) se dejan quietas; si no la tocás, se respeta «Mostrar animaciones en Windows».
 
@@ -70,22 +80,27 @@ Acciones: `apagar`, `apagar-completo`, `reiniciar`, `suspender`, `hibernar`, `ce
 
 ## Compilar
 
+Más detalle en [COMPILAR.md](COMPILAR.md).
+
 Requiere el SDK de .NET 8 y NSIS.
 
 ```powershell
 dotnet publish src/SPECS/SPECS.csproj -c Release -r win-x64 --self-contained true -o publish
 copy src\SPECS\Assets\Fonts\OFL-fuentes.txt publish\
 cd installer
-makensis -DSRCDIR=..\publish SPECS.nsi   # → SPECS-OPTIMUS-3.1-Instalador.exe
+makensis -DSRCDIR=..\publish SPECS.nsi   # → SPECS-OPTIMUS-3.2-Instalador.exe
 ```
 
 ## Probar
 
 ```powershell
 dotnet run --project tests/energia        # reglas de programación, arranque y argumentos
+dotnet run --project tests/actualizacion  # versiones nuevas: datos publicados, notas y cuándo actualizar
 dotnet run --project tests/traducciones   # tabla de idiomas
 python3 tests/contraste.py                # contraste de temas y skins
 bash tests/escenas/ver.sh bench           # escenas de las skins (Linux con Wine)
+# instalador en Wine (ver el encabezado del script):
+bash tests/instalador/probar.sh --pub <publicación> --prefix <prefijo wine>
 # ciclo completo en Wine, con una publicación hecha con -p:Pruebas=true y un prefijo descartable:
 python3 tests/extremo/probar.py --pub <publicación> --prefix <prefijo wine> --display 94
 ```
@@ -96,7 +111,7 @@ python3 tests/extremo/probar.py --pub <publicación> --prefix <prefijo wine> --d
 
 Un programa .NET que corre como administrador puede cargar un *perfilador* indicado por variables de entorno del usuario. Alguien que ya ejecute código en tu sesión podría aprovecharlo para ganar permisos a través de SPECS. Se acepta porque exige ese acceso previo, afecta a cualquier programa .NET, Microsoft no considera a UAC una barrera de seguridad y evitarlo pediría un lanzador nativo o un servicio. Los ganchos de arranque de .NET (`DOTNET_STARTUP_HOOKS`) sí están desactivados.
 
-Licencia MIT — © 2026 unupunct (original) · modificaciones © 2026 Dj Sonic (créditos).
+Licencia MIT ([LICENSE](LICENSE)) — Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic
 
 ## Firma digital (opcional)
 

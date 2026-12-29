@@ -13,6 +13,7 @@ public sealed class ScheduledCleanupService
     public static readonly string[] Frequencies = { "Diaria", "Semanal", "Mensual" };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMinutes(30) };
     private bool _running;
+    public bool IsRunning => _running;
 
     public static ScheduledCleanupService? Instance { get; private set; }
     public event Action? Finished;

@@ -31,9 +31,9 @@ internal static class SharedSync
     /// Carpeta nueva y con nombre al azar en %ProgramData%, creada ya con permisos solo para administradores y SYSTEM:
     /// nadie pudo haberla preparado antes. Para archivos que lee un proceso elevado; quien la pide la borra.
     /// </summary>
-    public static string NewAdminFolder()
+    public static string NewAdminFolder(string prefix = "SPECS-OPTIMUS-")
     {
-        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), $"SPECS-OPTIMUS-{Guid.NewGuid():N}");
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), $"{prefix}{Guid.NewGuid():N}");
         var admins = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
         var s = new DirectorySecurity();
         s.SetOwner(admins);

@@ -59,6 +59,8 @@ public sealed class FpsMonitor : IDisposable
 
     public string Status { get; private set; } = "Detenido";
     public bool IsRunning => _running;
+    /// <summary>Hay una partida que se está registrando.</summary>
+    public bool HasSession { get { lock (_gate) return _sessions.Values.Any(s => s.Foreground > 0 && s.Foreground >= s.Ticks / 2); } }
 
     public void Start()
     {

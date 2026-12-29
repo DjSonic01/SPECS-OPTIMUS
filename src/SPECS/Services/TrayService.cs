@@ -13,6 +13,7 @@ public sealed class TrayService : IDisposable
     private WinForms.NotifyIcon? _icon;
     private WinForms.ToolStripMenuItem? _widgetItem;
     private bool _exiting;
+    private Action? _balloonClick;
     private bool _hintShown;
 
     public TrayService(Window window, MainViewModel vm)
@@ -53,8 +54,9 @@ public sealed class TrayService : IDisposable
         var cancelAll = new WinForms.ToolStripMenuItem(L.T("Cancelar todo"), null, (_, _) => PowerScheduleService.Instance.CancelAll());
         power.DropDownItems.Add(new WinForms.ToolStripSeparator());
         power.DropDownItems.Add(cancelAll);
+        var update = new WinForms.ToolStripMenuItem("", null, (_, _) => Views.UpdateWindow.Open()) { Visible = false };
         var exit = new WinForms.ToolStripMenuItem(L.T("Salir"), null, (_, _) => Exit());
-        menu.Items.AddRange(new WinForms.ToolStripItem[] { open, _widgetItem, fps, new WinForms.ToolStripSeparator(), live, bench, power, new WinForms.ToolStripSeparator(), exit });
+        menu.Items.AddRange(new WinForms.ToolStripItem[] { open, _widgetItem, fps, new WinForms.ToolStripSeparator(), live, bench, power, new WinForms.ToolStripSeparator(), update, exit });
         menu.Opening += (_, _) =>
         {
             if (_widgetItem is not null)
@@ -62,6 +64,8 @@ public sealed class TrayService : IDisposable
                 bool any = _vm.Widgets.All.Any(w => w.IsEnabled), many = _vm.Widgets.All.Count > 1;
                 _widgetItem.Text = L.T(any ? (many ? "Ocultar widgets" : "Ocultar widget") : (many ? "Mostrar widgets" : "Mostrar widget"));
             }
+            update.Visible = UpdateService.Instance.HasNotice;
+            update.Text = UpdateService.Instance.NoticeText;
             cancelAll.Enabled = PowerScheduleService.Instance.Plans.Count > 0 || PowerFlow.AnyOpen;
             fps.Text = L.T(_vm.Fps.IsEnabled ? "Ocultar contador de FPS" : "Mostrar contador de FPS");
         };
@@ -73,6 +77,7 @@ public sealed class TrayService : IDisposable
             ContextMenuStrip = menu,
             Visible = true,
         };
+        _icon.BalloonTipClicked += (_, _) => _balloonClick?.Invoke();
         _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) ToggleWindow(); };
         UpdateTooltip();
     }
@@ -103,8 +108,9 @@ public sealed class TrayService : IDisposable
     }
 
     /// <summary>Globo de notificación junto al reloj.</summary>
-    public void Notify(string title, string text)
+    public void Notify(string title, string text, Action? click = null)
     {
+        _balloonClick = click;
         try { _icon?.ShowBalloonTip(4000, L.T(title), L.T(text), WinForms.ToolTipIcon.Info); } catch { }
     }
 
@@ -117,6 +123,7 @@ public sealed class TrayService : IDisposable
         if (!_hintShown)
         {
             _hintShown = true;
+            _balloonClick = null;
             try { _icon.ShowBalloonTip(2500, L.T("SPECS OPTIMUS sigue funcionando"), L.T("Hacé clic en este ícono para abrirlo."), WinForms.ToolTipIcon.Info); } catch { }
         }
     }

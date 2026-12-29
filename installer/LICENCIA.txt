@@ -1,15 +1,14 @@
-SPECS OPTIMUS — Diagnóstico y Optimización del Sistema (versión 3.1)
+SPECS OPTIMUS — Diagnóstico y Optimización del Sistema (versión 3.2)
 
 SPECS OPTIMUS es una edición rediseñada, en español, inglés y portugués, con
 gráficos, apariencias, widget, contador de FPS, optimización del sistema e instalador,
 basada en el proyecto de código abierto SPECS — System Insight
 (https://github.com/unupunct/SPECS).
 
-NOVEDADES DE LA 3.1: apagado programado (apagar, reiniciar o suspender a una
-hora, en un rato o cuando se cumplan condiciones, con aviso para cancelar o
-posponer), mantener el equipo despierto, línea de comandos, reinicio en modo
-seguro de una sola vez, SPECS OPTIMUS dentro del modo seguro y cinco skins
-animadas nuevas.
+NOVEDADES DE LA 3.2: aviso de versiones nuevas con sus novedades, botón «Buscar
+actualizaciones» en Configuración, actualización desde el programa (solo avisar,
+descargar y preguntar, o automática) e instalador que no deja una versión a
+medias.
 
 ADVERTENCIA: apagar, reiniciar, cerrar la sesión y reiniciar en modo seguro
 cierran la sesión de Windows y pueden hacer perder el trabajo sin guardar, en
@@ -19,7 +18,7 @@ PIN) y, si el disco tiene BitLocker, la clave de recuperación. El programa se
 entrega sin garantías (ver la licencia abajo).
 
 Créditos: edición firmada por Dj Sonic. Aportes de esta edición: apagado
-programado y modo seguro; instalador
+programado y modo seguro; actualización desde el programa; instalador
 propio y nombre SPECS OPTIMUS; traducción al inglés y al portugués; interfaz
 con gráficos, temas, skins animadas y editor de temas; widgets de escritorio;
 monitor en vivo con temperatura real y desglose por núcleo; temperatura por
@@ -37,7 +36,7 @@ completo se reproduce a continuación (debe conservarse en toda copia):
 MIT License
 
 Copyright (c) 2026 unupunct
-Modificaciones (c) 2026 Dj Sonic
+Modifications Copyright (c) 2026 Dj Sonic
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

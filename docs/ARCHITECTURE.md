@@ -18,7 +18,7 @@ SPECS.sln
     ├── Themes/Dark.xaml       palette + control templates (buttons, combo, meter, nav, scrollbar)
     └── Assets/                optimus.ico, logo.png, Fonts/, Lang/strings.tsv
 installer/                     NSIS script and licenses
-tests/                         energia, traducciones, escenas, extremo, contraste.py
+tests/                         energia, traducciones, escenas, extremo, instalador, contraste.py
 ```
 
 ## Design decisions
@@ -101,3 +101,11 @@ services (widgets, FPS, alerts, drivers, schedules).
 
 Each scene implements `ISkinScene` (a cached still layer plus a moving layer at 20 fps) and is registered in
 `Controls/Scenes/SceneCatalog.cs`.
+
+## Installer
+
+Every install is staged: files are extracted to `_nueva`, and only when all of them are on disk are the installed
+top-level entries moved to `_anterior` and replaced. Any failure rolls the swap back. `SPECS.exe` leaves first and
+arrives last, so a missing `SPECS.exe` tells the next run to restore `_anterior`. Exit codes: 2 files could not be
+copied, 3 files in use. `/S /ACTUALIZAR` (used by the program to update itself) keeps language, shortcuts and startup
+settings, and reopens the program with `--abrir-tras-actualizar <code>`.

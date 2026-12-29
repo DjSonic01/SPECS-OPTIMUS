@@ -67,28 +67,5 @@
                            Visibility="{Binding HotkeyMessage, Converter={StaticResource NullVis}}"/>
             </StackPanel>
         </Border>
-
-        <!-- ============ ACTUALIZACIONES ============ -->
-        <TextBlock Text="ACTUALIZACIONES" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
-        <Border Style="{StaticResource Card}">
-            <StackPanel>
-                <TextBlock Text="{Binding CurrentVersion}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                <TextBlock Text="SPECS OPTIMUS avisa cuando hay una versión nueva publicada en GitHub («Releases»). Escribí el repositorio donde se publican las versiones; sin repositorio no se conecta a internet." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,10"/>
-                <Grid>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="github.com/" VerticalAlignment="Center" Style="{StaticResource Dim}"/>
-                        <TextBox Width="240" Text="{Binding UpdateRepo, UpdateSourceTrigger=LostFocus}" VerticalContentAlignment="Center" ToolTip="usuario/repositorio"/>
-                        <Button Content="Buscar ahora" Command="{Binding CheckUpdateCommand}" Margin="10,0,0,0"/>
-                        <Button Style="{StaticResource AccentButton}" Content="Descargar la versión nueva" Command="{Binding OpenUpdateCommand}" Margin="10,0,0,0"
-                                Visibility="{Binding HasUpdate, Converter={StaticResource BoolVis}}"/>
-                    </StackPanel>
-                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding UpdateAuto}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <TextBlock Text="Revisar una vez por día"/>
-                    </CheckBox>
-                </Grid>
-                <TextBlock Text="{Binding UpdateMessage}" Foreground="{DynamicResource SevGoodBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
-                           Visibility="{Binding UpdateMessage, Converter={StaticResource NullVis}}"/>
-            </StackPanel>
-        </Border>
     </StackPanel>
 </UserControl>

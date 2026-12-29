@@ -1,0 +1,48 @@
+<Window x:Class="Specs.Views.UpdateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Actualización de SPECS OPTIMUS" Width="580" SizeToContent="Height" MaxHeight="760" Icon="/Assets/optimus.ico"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        FontFamily="{DynamicResource UiFont}"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="24,20,24,20">
+            <TextBlock x:Name="Heading" Style="{StaticResource H2}" TextWrapping="Wrap"/>
+            <TextBlock x:Name="Versions" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+            <StackPanel x:Name="Details" Margin="0,12,0,0">
+                <!-- Texto ajeno: un cuadro de solo lectura, sin enlaces ni formato -->
+                <TextBox x:Name="Notes" IsReadOnly="True" TextWrapping="Wrap" Height="240" Padding="10,8"
+                         VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Novedades">
+                    <TextBox.Template>
+                        <!-- La plantilla general centra el texto en alto; acá va desde arriba -->
+                        <ControlTemplate TargetType="TextBox">
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="1" CornerRadius="8">
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </TextBox.Template>
+                </TextBox>
+                <TextBlock x:Name="Warning" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,10,0,0"
+                           Text="Al actualizar, el programa se cierra y se vuelve a abrir. Windows puede pedirte permiso."/>
+            </StackPanel>
+
+            <ProgressBar x:Name="Bar" Style="{StaticResource Meter}" Height="10" Maximum="100" Margin="0,12,0,0" AutomationProperties.Name="Avance de la descarga"/>
+            <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+
+            <WrapPanel HorizontalAlignment="Right" Margin="0,14,0,0">
+                <Button x:Name="UpdateButton" Style="{StaticResource AccentButton}" Margin="8,4,0,4" Click="Update_Click"/>
+                <Button x:Name="NotesButton" Content="Ver novedades" Margin="8,4,0,4" Click="Notes_Click"/>
+                <Button x:Name="CancelButton" Content="Cancelar" Margin="8,4,0,4" Click="Cancel_Click"/>
+                <Button x:Name="SkipButton" Content="Omitir esta versión" Margin="8,4,0,4" Click="Skip_Click"/>
+                <Button x:Name="LaterButton" Content="Más tarde" Margin="8,4,0,4" MinWidth="110" Click="Later_Click"/>
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

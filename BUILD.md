@@ -1,16 +1,20 @@
-# Building SPECS OPTIMUS 3.1
+**English** · [Español](COMPILAR.md)
+
+# Building SPECS OPTIMUS 3.2
 
 > The delivered product is the **installer** (self-contained folder publish packaged with NSIS): see
-> "Compilar" and "Probar" in `README.md`. Output: `installer/SPECS-OPTIMUS-3.1-Instalador.exe`.
-> Tests: `tests/energia`, `tests/traducciones`, `tests/contraste.py`, `tests/escenas`, `tests/extremo`.
-> `-p:Pruebas=true` enables the test-only environment variables `SPECS_ENERGIA_PRUEBA` and `SPECS_MODO_SEGURO`;
+> "Building" and "Testing" in `README.md`. Output: `installer/SPECS-OPTIMUS-3.2-Instalador.exe`.
+> The version is set in `src/SPECS/SPECS.csproj` and `installer/SPECS.nsi` (`makensis -DVERSION=x.y.z` overrides the latter).
+> Tests: `tests/energia`, `tests/actualizacion`, `tests/traducciones`, `tests/contraste.py`, `tests/escenas`, `tests/extremo`, `tests/instalador`.
+> `-p:Pruebas=true` enables test-only behavior such as the environment variables `SPECS_ENERGIA_PRUEBA` and `SPECS_MODO_SEGURO`;
 > never ship that build.
 
 ## Prerequisites
 
 - Windows 10/11 x64
 - [.NET SDK 8.0](https://dotnet.microsoft.com/download/dotnet/8.0) (any 8.0.x)
-- Internet access **only for the first restore** (NuGet packages: `LibreHardwareMonitorLib`, `System.Management`, `System.Diagnostics.PerformanceCounter`)
+- [NSIS 3](https://nsis.sourceforge.io/) to build the installer
+- Internet access **only for the first restore** (NuGet packages: `LibreHardwareMonitorLib`, `Microsoft.Diagnostics.Tracing.TraceEvent`, `System.Management`, `System.Diagnostics.PerformanceCounter`)
 
 Visual Studio 2022 17.8+ with the ".NET desktop development" workload also works, but is not required.
 
@@ -25,6 +29,9 @@ dotnet build SPECS.sln -c Release
 
 # Folder publish used by the installer
 dotnet publish src/SPECS/SPECS.csproj -c Release -r win-x64 --self-contained true -o publish
+copy src\SPECS\Assets\Fonts\OFL-fuentes.txt publish\
+cd installer
+makensis -DSRCDIR=..\publish SPECS.nsi
 ```
 
 ## What the publish produces

@@ -13,6 +13,7 @@ public sealed class AboutViewModel : ObservableObject
     private static readonly string[] Contributions =
     {
         "Aportes de esta edición a SPECS — System Insight:",
+        "• Actualizaciones: aviso de versiones nuevas y actualización desde el programa, con un instalador que no deja una versión a medias.",
         "• Apagado programado: apagar, reiniciar o suspender a una hora, en un rato o cuando se cumplan condiciones, con aviso para cancelar o posponer; mantener despierto y línea de comandos.",
         "• Modo seguro: reinicio de una sola vez (el siguiente vuelve al modo normal) y SPECS OPTIMUS funcionando dentro, con funciones limitadas.",
         "• Apariencia: 7 temas, editor de temas con imagen de fondo, 28 skins (17 animadas, con opción para dejarlas quietas; las 5 nuevas: Buenos Aires de Noche, Glaciar Perito Moreno, Noche de Campeones, Velocidad 16-Bit y Aventura 8-Bit), 19 fuentes y transparencia.",
@@ -47,6 +48,7 @@ public sealed class AboutViewModel : ObservableObject
     private static readonly string[] CreditLines =
     {
         "Basado en SPECS — System Insight © 2026 unupunct (licencia MIT).",
+        "Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic",
         "Sensores provistos por LibreHardwareMonitor 0.9.6 (licencia MPL-2.0), que usa el driver PawnIO en lugar de WinRing0.",
         "Fuentes incluidas (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots y Chakra Petch.",
         "La optimización del sistema toma como modelo a BleachBit (limpieza) y Mem Reduct (memoria), proyectos de código abierto.",
@@ -79,7 +81,8 @@ public sealed class AboutViewModel : ObservableObject
     public string DataFolder => System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SPECS");
 
-    public RelayCommand OpenRepoCommand { get; } = new(() => Open("https://github.com/unupunct/SPECS"));
+    public RelayCommand OpenRepoCommand { get; } = new(() => Open("https://github.com/DjSonic01/SPECS-OPTIMUS"));
+    public RelayCommand OpenOriginalCommand { get; } = new(() => Open("https://github.com/unupunct/SPECS"));
     public RelayCommand OpenPawnCommand { get; } = new(() => Open("https://pawnio.eu/"));
     public RelayCommand CpuTempHelpCommand { get; } = new(Views.CpuTempHelpWindow.ShowHelp);
     public bool PawnInstalled => Services.SensorService.IsPawnIoInstalled();

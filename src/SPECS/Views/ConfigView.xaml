@@ -7,7 +7,9 @@
             <TextBlock Text="Configuración" Style="{StaticResource PageTitle}"/>
             <TextBlock Text="Tildá las opciones que quieras. Se guardan al instante." Style="{StaticResource Dim}" Margin="0,2,0,16"/>
 
-            <TextBlock Text="IDIOMA · LANGUAGE" Style="{StaticResource SectionLabel}"/>
+            <local:UpdatesView DataContext="{Binding Extras}"/>
+
+            <TextBlock Text="IDIOMA · LANGUAGE" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
             <Border Style="{StaticResource Card}" DataContext="{Binding Language}">
                 <StackPanel>
                     <Grid Margin="0,6">

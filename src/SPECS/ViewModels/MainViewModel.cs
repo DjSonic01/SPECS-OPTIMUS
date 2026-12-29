@@ -67,6 +67,9 @@ public sealed class MainViewModel : ObservableObject
     public ObservableCollection<NavItem> NavItems { get; } = new();
     public ObservableCollection<SearchHit> SearchResults { get; } = new();
 
+    public UpdateService Updates => UpdateService.Instance;
+    public RelayCommand OpenUpdateCommand { get; } = new(Views.UpdateWindow.Open);
+
     public RelayCommand ExportCommand { get; }
     public RelayCommand RefreshCommand { get; }
     public RelayCommand ClearSearchCommand { get; }
@@ -143,6 +146,19 @@ public sealed class MainViewModel : ObservableObject
         NavigateCommand = new RelayCommand<NavItem>(n => { if (n is not null) SelectedNav = n; });
         Settings.PageNames = NavItems.Select(n => n.Name).ToArray();
         if (SafeMode.Active) SafeStrip = new SafeModeViewModel(this);
+        UpdateService.Instance.Work = CurrentWork;
+    }
+
+    /// <summary>Tarea en curso que una actualización cortaría, o null.</summary>
+    private string? CurrentWork()
+    {
+        if (Benchmarks.IsRunning) return "Hay una prueba de rendimiento en curso.";
+        if (NetworkHub.SpeedTest is SpeedTestViewModel { IsRunning: true }) return "Hay un Speed test en curso.";
+        if (Optimization.IsBusy || CleanupScheduler.IsRunning) return "Hay una limpieza en curso.";
+        if (Drivers.IsWorking) return "Se están actualizando controladores.";
+        if (WindowsHub.Uninstaller.IsBusy) return "Hay una desinstalación en curso.";
+        if (FpsMonitor.Instance.HasSession || GameMode.IsActive) return "Hay una partida en curso.";
+        return null;
     }
 
     public object? CurrentViewModel

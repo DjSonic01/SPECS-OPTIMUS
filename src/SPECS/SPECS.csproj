@@ -12,12 +12,12 @@
     <RootNamespace>Specs</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\optimus.ico</ApplicationIcon>
-    <Version>3.1.0</Version>
+    <Version>3.2.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>SPECS OPTIMUS - Diagnóstico y Optimización del Sistema</Product>
     <Company>SPECS OPTIMUS</Company>
     <Authors>unupunct; Dj Sonic</Authors>
-    <Copyright>Basado en SPECS © 2026 unupunct (MIT) · Créditos: Dj Sonic</Copyright>
+    <Copyright>Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic</Copyright>
     <AssemblyTitle>SPECS OPTIMUS</AssemblyTitle>
     <NeutralLanguage>es</NeutralLanguage>
     <!-- Versión instalable: publicación en carpeta (sin single-file), empaquetada luego con el instalador -->

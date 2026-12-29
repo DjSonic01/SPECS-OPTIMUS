@@ -3,10 +3,26 @@ ManifestDPIAware true
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "LogicLib.nsh"
+!include "FileFunc.nsh"
 
 !define APPNAME   "SPECS OPTIMUS"
 !define FULLNAME  "SPECS OPTIMUS - Diagnóstico y Optimización del Sistema"
-!define VERSION   "3.1.0"
+; La versión se escribe solo acá (o se pasa con -DVERSION=x.y.z)
+!ifndef VERSION
+  !define VERSION "3.2.0"
+!endif
+; Versión a mostrar: «3.2» para la 3.2.0 y «3.2.1» para una corrección
+!searchparse "${VERSION}" "" VMAYOR "." VMENOR "." VPARCHE
+!if "${VPARCHE}" == "0"
+  !define VTEXTO "${VMAYOR}.${VMENOR}"
+!else
+  !define VTEXTO "${VERSION}"
+!endif
+!define REPO      "https://github.com/DjSonic01/SPECS-OPTIMUS"
+!define COPYRIGHT "Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic"
+; Carpetas de trabajo de la copia segura
+!define NUEVA     "$INSTDIR\_nueva"
+!define ANTERIOR  "$INSTDIR\_anterior"
 !define PUBLISHER "Dj Sonic"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SPECS-OPTIMUS"
 !define RUNVALUE  "SPECS-OPTIMUS"
@@ -26,14 +42,14 @@ ManifestDPIAware true
 !endif
 
 Name "${APPNAME}"
-OutFile "SPECS-OPTIMUS-3.1-Instalador.exe"
+OutFile "SPECS-OPTIMUS-${VTEXTO}-Instalador.exe"
 InstallDir "$PROGRAMFILES64\SPECS OPTIMUS"
 InstallDirRegKey HKLM "${UNINSTKEY}" "InstallLocation"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 BrandingText "${APPNAME} ${VERSION}"
 
-VIProductVersion "3.1.0.0"
+VIProductVersion "${VERSION}.0"
 
 !define MUI_ICON   "optimus.ico"
 !define MUI_UNICON "optimus.ico"
@@ -66,12 +82,12 @@ LicenseLangString LicenseFile ${LANG_ENGLISH}      "LICENSE_en_u16.txt"
 LicenseLangString LicenseFile ${LANG_SPANISH}      "LICENCIA_u16.txt"
 LicenseLangString LicenseFile ${LANG_PORTUGUESEBR} "LICENCA_pt_u16.txt"
 
-LangString WelcomeTitle ${LANG_SPANISH}      "Bienvenido al instalador de ${APPNAME} 3.1"
-LangString WelcomeTitle ${LANG_ENGLISH}      "Welcome to the ${APPNAME} 3.1 installer"
-LangString WelcomeTitle ${LANG_PORTUGUESEBR} "Bem-vindo ao instalador do ${APPNAME} 3.1"
-LangString WelcomeText ${LANG_SPANISH}      "Este asistente instalará ${APPNAME} - Diagnóstico y Optimización del Sistema.$\r$\n$\r$\nAnaliza procesador, placa madre, memoria, gráficos, discos (salud SMART), sensores y red, con gráficos en tiempo real, contador de FPS con historial de partidas, widgets de escritorio, alertas, modo juego, inicio automático, desinstalador con búsqueda de restos, optimización del sistema, apagado programado, reinicio en modo seguro y apariencias personalizables.$\r$\n$\r$\nSi tenés instalada una versión anterior de SPECS, se reemplaza y se conservan tus preferencias.$\r$\n$\r$\nHacé clic en Siguiente para continuar."
-LangString WelcomeText ${LANG_ENGLISH}      "This wizard will install ${APPNAME} - System Diagnostics and Optimization.$\r$\n$\r$\nIt analyzes the processor, motherboard, memory, graphics, disks (SMART health), sensors and network, with real-time charts, an FPS counter with game session history, desktop widgets, alerts, game mode, autostart manager, uninstaller with leftover search, system optimization, scheduled shutdown, restart into safe mode and customizable looks.$\r$\n$\r$\nIf an earlier version of SPECS is installed, it's replaced and your preferences are kept.$\r$\n$\r$\nClick Next to continue."
-LangString WelcomeText ${LANG_PORTUGUESEBR} "Este assistente vai instalar o ${APPNAME} - Diagnóstico e Otimização do Sistema.$\r$\n$\r$\nAnalisa processador, placa-mãe, memória, gráficos, discos (saúde SMART), sensores e rede, com gráficos em tempo real, contador de FPS com histórico de partidas, widgets de área de trabalho, alertas, modo jogo, inicialização automática, desinstalador com busca de restos, otimização do sistema, desligamento programado, reinício no modo de segurança e aparências personalizáveis.$\r$\n$\r$\nSe houver uma versão anterior do SPECS instalada, ela será substituída e suas preferências serão mantidas.$\r$\n$\r$\nClique em Avançar para continuar."
+LangString WelcomeTitle ${LANG_SPANISH}      "Bienvenido al instalador de ${APPNAME} ${VTEXTO}"
+LangString WelcomeTitle ${LANG_ENGLISH}      "Welcome to the ${APPNAME} ${VTEXTO} installer"
+LangString WelcomeTitle ${LANG_PORTUGUESEBR} "Bem-vindo ao instalador do ${APPNAME} ${VTEXTO}"
+LangString WelcomeText ${LANG_SPANISH}      "Este asistente instalará ${APPNAME} - Diagnóstico y Optimización del Sistema.$\r$\n$\r$\nAnaliza procesador, placa madre, memoria, gráficos, discos (salud SMART), sensores y red, con gráficos en tiempo real, contador de FPS con historial de partidas, widgets de escritorio, alertas, modo juego, inicio automático, desinstalador con búsqueda de restos, optimización del sistema, apagado programado, reinicio en modo seguro y apariencias personalizables, y se actualiza desde el propio programa.$\r$\n$\r$\nSi tenés instalada una versión anterior de SPECS, se reemplaza y se conservan tus preferencias.$\r$\n$\r$\nHacé clic en Siguiente para continuar."
+LangString WelcomeText ${LANG_ENGLISH}      "This wizard will install ${APPNAME} - System Diagnostics and Optimization.$\r$\n$\r$\nIt analyzes the processor, motherboard, memory, graphics, disks (SMART health), sensors and network, with real-time charts, an FPS counter with game session history, desktop widgets, alerts, game mode, autostart manager, uninstaller with leftover search, system optimization, scheduled shutdown, restart into safe mode, customizable looks and updates from within the program.$\r$\n$\r$\nIf an earlier version of SPECS is installed, it's replaced and your preferences are kept.$\r$\n$\r$\nClick Next to continue."
+LangString WelcomeText ${LANG_PORTUGUESEBR} "Este assistente vai instalar o ${APPNAME} - Diagnóstico e Otimização do Sistema.$\r$\n$\r$\nAnalisa processador, placa-mãe, memória, gráficos, discos (saúde SMART), sensores e rede, com gráficos em tempo real, contador de FPS com histórico de partidas, widgets de área de trabalho, alertas, modo jogo, inicialização automática, desinstalador com busca de restos, otimização do sistema, desligamento programado, reinício no modo de segurança, aparências personalizáveis e atualização pelo próprio programa.$\r$\n$\r$\nSe houver uma versão anterior do SPECS instalada, ela será substituída e suas preferências serão mantidas.$\r$\n$\r$\nClique em Avançar para continuar."
 LangString FinishRun ${LANG_SPANISH}      "Abrir ${APPNAME} ahora"
 LangString FinishRun ${LANG_ENGLISH}      "Open ${APPNAME} now"
 LangString FinishRun ${LANG_PORTUGUESEBR} "Abrir o ${APPNAME} agora"
@@ -99,6 +115,12 @@ LangString DescStartup ${LANG_PORTUGUESEBR} "Abre o ${APPNAME} na área de notif
 LangString UninstLink ${LANG_SPANISH}      "Desinstalar ${APPNAME}"
 LangString UninstLink ${LANG_ENGLISH}      "Uninstall ${APPNAME}"
 LangString UninstLink ${LANG_PORTUGUESEBR} "Desinstalar o ${APPNAME}"
+LangString ErrCopia ${LANG_SPANISH}      "No se pudieron copiar los archivos de ${APPNAME}. La instalación quedó como estaba. Comprobá que haya espacio en el disco y volvé a intentar."
+LangString ErrCopia ${LANG_ENGLISH}      "The ${APPNAME} files could not be copied. Your installation was left as it was. Check the free disk space and try again."
+LangString ErrCopia ${LANG_PORTUGUESEBR} "Não foi possível copiar os arquivos do ${APPNAME}. A instalação ficou como estava. Verifique o espaço em disco e tente de novo."
+LangString ErrEnUso ${LANG_SPANISH}      "Hay archivos de ${APPNAME} en uso. Cerrá el programa y volvé a intentar. La instalación quedó como estaba."
+LangString ErrEnUso ${LANG_ENGLISH}      "Some ${APPNAME} files are in use. Close the program and try again. Your installation was left as it was."
+LangString ErrEnUso ${LANG_PORTUGUESEBR} "Há arquivos do ${APPNAME} em uso. Feche o programa e tente de novo. A instalação ficou como estava."
 LangString AskDelete ${LANG_SPANISH}      "¿Borrar también tus preferencias y registros de ${APPNAME}?"
 LangString AskDelete ${LANG_ENGLISH}      "Also delete your ${APPNAME} preferences and logs?"
 LangString AskDelete ${LANG_PORTUGUESEBR} "Apagar também suas preferências e registros do ${APPNAME}?"
@@ -107,19 +129,22 @@ VIAddVersionKey /LANG=${LANG_SPANISH} "ProductName" "${FULLNAME}"
 VIAddVersionKey /LANG=${LANG_SPANISH} "CompanyName" "${APPNAME}"
 VIAddVersionKey /LANG=${LANG_SPANISH} "FileDescription" "Instalador de ${APPNAME}"
 VIAddVersionKey /LANG=${LANG_SPANISH} "FileVersion" "${VERSION}"
-VIAddVersionKey /LANG=${LANG_SPANISH} "LegalCopyright" "Basado en SPECS © unupunct (MIT) · Créditos: Dj Sonic"
+VIAddVersionKey /LANG=${LANG_SPANISH} "LegalCopyright" "${COPYRIGHT}"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductName" "${APPNAME} - System Diagnostics and Optimization"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "CompanyName" "${APPNAME}"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "${APPNAME} installer"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" "${VERSION}"
-VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "Based on SPECS © unupunct (MIT) · Credits: Dj Sonic"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "${COPYRIGHT}"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "ProductName" "${APPNAME} - Diagnóstico e Otimização do Sistema"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "CompanyName" "${APPNAME}"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileDescription" "Instalador do ${APPNAME}"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileVersion" "${VERSION}"
-VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "LegalCopyright" "Baseado no SPECS © unupunct (MIT) · Créditos: Dj Sonic"
+VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "LegalCopyright" "${COPYRIGHT}"
 
 Var StartupWanted
+Var Actualizar   ; 1 con /ACTUALIZAR (la actualización la pide el propio programa)
+Var Elevado      ; " --elevado" con /ELEVADO (el programa corría como administrador)
+Var Codigo       ; 0 bien, 2 no se pudieron copiar los archivos, 3 había archivos en uso
 
 ; Idioma del instalador: el que ya se usa en SPECS OPTIMUS (si está instalado) o, si no, el de Windows: español y
 ; portugués por su idioma principal (cualquier variante regional); cualquier otro idioma, inglés.
@@ -149,6 +174,20 @@ Function DetectLanguage
 FunctionEnd
 
 Function .onInit
+  StrCpy $Codigo 0
+  StrCpy $Actualizar 0
+  StrCpy $Elevado ""
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/ACTUALIZAR" $R1
+  ${IfNot} ${Errors}
+    StrCpy $Actualizar 1
+  ${EndIf}
+  ClearErrors
+  ${GetOptions} $R0 "/ELEVADO" $R1
+  ${IfNot} ${Errors}
+    StrCpy $Elevado " --elevado"
+  ${EndIf}
   Call DetectLanguage
   !insertmacro MUI_LANGDLL_DISPLAY
   ${IfNot} ${RunningX64}
@@ -156,6 +195,19 @@ Function .onInit
     Abort
   ${EndIf}
   SetRegView 64
+  ; Se actualiza donde ya está instalado (InstallDirRegKey no ve el registro de 64 bits); /D= tiene prioridad
+  ReadRegStr $0 HKLM "${UNINSTKEY}" "InstallLocation"
+  ${If} $0 != ""
+  ${AndIf} $INSTDIR == "$PROGRAMFILES64\SPECS OPTIMUS"
+    StrCpy $INSTDIR $0
+  ${EndIf}
+  ; Al actualizar, el idioma es el de la instalación
+  ${If} $Actualizar == 1
+    ReadRegStr $0 HKLM "${UNINSTKEY}" "InstallerLanguage"
+    ${If} $0 != ""
+      StrCpy $LANGUAGE $0
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 
 Function un.onInit
@@ -199,53 +251,300 @@ Function MigrateOld
   RMDir /r "$SMPROGRAMS\SPECS"
 FunctionEnd
 
+; ---- Copia segura ----
+; Los archivos se extraen en _nueva y recién con todos en el disco se cambian por los instalados, que pasan a
+; _anterior. Si algo falla se deshace. SPECS.exe sale primero y entra último: si el equipo se apaga en el medio,
+; su falta indica que hay que restaurar. Los archivos que no son del programa no se tocan.
+
+; Anota en $PLUGINSDIR\lista.txt las entradas de la carpeta $R9 (para moverlas sin recorrerla al mismo tiempo)
+Function Listar
+  InitPluginsDir
+  FileOpen $R8 "$PLUGINSDIR\lista.txt" w
+  FindFirst $R7 $R6 "$R9\*.*"
+  ${DoWhile} $R6 != ""
+    ${If} $R6 != "."
+    ${AndIf} $R6 != ".."
+      FileWriteUTF16LE $R8 "$R6$\r$\n"
+    ${EndIf}
+    FindNext $R7 $R6
+  ${Loop}
+  FindClose $R7
+  FileClose $R8
+FunctionEnd
+
+; Siguiente nombre de la lista abierta en $R8, en $R1 (vacío al terminar)
+Function Siguiente
+  ClearErrors
+  FileReadUTF16LE $R8 $R1
+  ${If} ${Errors}
+    StrCpy $R1 ""
+  ${Else}
+    StrCpy $R1 $R1 -2
+  ${EndIf}
+FunctionEnd
+
+; Devuelve a su lugar todo lo que está en _anterior
+Function RestaurarAnterior
+  StrCpy $R9 "${ANTERIOR}"
+  Call Listar
+  FileOpen $R8 "$PLUGINSDIR\lista.txt" r
+  ${Do}
+    Call Siguiente
+    ${IfThen} $R1 == "" ${|} ${ExitDo} ${|}
+    ${If} ${FileExists} "$INSTDIR\$R1\*.*"
+      RMDir /r "$INSTDIR\$R1"
+    ${Else}
+      Delete "$INSTDIR\$R1"
+    ${EndIf}
+    Rename "${ANTERIOR}\$R1" "$INSTDIR\$R1"
+  ${Loop}
+  FileClose $R8
+FunctionEnd
+
+; Restos de una instalación cortada a la mitad (apagón, proceso terminado)
+Function RecuperarCorte
+  ${IfNot} ${FileExists} "$INSTDIR\SPECS.exe"
+  ${AndIf} ${FileExists} "${ANTERIOR}\SPECS.exe"
+    Call RestaurarAnterior
+    ${IfNot} ${FileExists} "$INSTDIR\SPECS.exe"
+      StrCpy $Codigo 3
+      Call Fallar
+    ${EndIf}
+  ${EndIf}
+  RMDir /r "${NUEVA}"
+  RMDir /r "${ANTERIOR}"
+FunctionEnd
+
+; $R0 = 1 si SPECS.exe o SPECS.dll no se pueden abrir para escribir (programa abierto o archivo tomado)
+Function EnUso
+  StrCpy $R0 0
+  ${If} ${FileExists} "$INSTDIR\SPECS.exe"
+    ClearErrors
+    FileOpen $R1 "$INSTDIR\SPECS.exe" a
+    ${If} ${Errors}
+      StrCpy $R0 1
+    ${Else}
+      FileClose $R1
+    ${EndIf}
+  ${EndIf}
+  ${If} ${FileExists} "$INSTDIR\SPECS.dll"
+    ClearErrors
+    FileOpen $R1 "$INSTDIR\SPECS.dll" a
+    ${If} ${Errors}
+      StrCpy $R0 1
+    ${Else}
+      FileClose $R1
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+
+; Espera hasta que se liberen; $R2 = cantidad de intentos de medio segundo
+Function EsperarLibre
+  ${Do}
+    Call EnUso
+    ${IfThen} $R0 = 0 ${|} ${ExitDo} ${|}
+    ${IfThen} $R2 = 0 ${|} ${ExitDo} ${|}
+    IntOp $R2 $R2 - 1
+    Sleep 500
+  ${Loop}
+FunctionEnd
+
+; Cambia la versión instalada por la de _nueva; si algo falla deja todo como estaba
+Function Reemplazar
+  CreateDirectory "${ANTERIOR}"
+  StrCpy $R9 "${NUEVA}"
+  Call Listar
+  ClearErrors
+  ${If} ${FileExists} "$INSTDIR\SPECS.exe\*.*"
+    Goto deshacer
+  ${ElseIf} ${FileExists} "$INSTDIR\SPECS.exe"
+    Rename "$INSTDIR\SPECS.exe" "${ANTERIOR}\SPECS.exe"
+    IfErrors deshacer
+  ${EndIf}
+  ; Bibliotecas nativas de una versión anterior que la nueva ya no trae
+  ${IfNot} ${FileExists} "${NUEVA}\runtimes"
+  ${AndIf} ${FileExists} "$INSTDIR\runtimes\*.*"
+    Rename "$INSTDIR\runtimes" "${ANTERIOR}\runtimes"
+    IfErrors deshacer
+  ${EndIf}
+  FileOpen $R8 "$PLUGINSDIR\lista.txt" r
+  ${Do}
+    Call Siguiente
+    ${IfThen} $R1 == "" ${|} ${ExitDo} ${|}
+    ${If} $R1 != "SPECS.exe"
+      ${If} ${FileExists} "$INSTDIR\$R1"
+        ; una carpeta donde va un archivo (o al revés) no la puso el programa: no se toca
+        StrCpy $R2 0
+        ${IfThen} ${FileExists} "$INSTDIR\$R1\*.*" ${|} StrCpy $R2 1 ${|}
+        StrCpy $R3 0
+        ${IfThen} ${FileExists} "${NUEVA}\$R1\*.*" ${|} StrCpy $R3 1 ${|}
+        ${If} $R2 != $R3
+          FileClose $R8
+          Goto deshacer
+        ${EndIf}
+        ClearErrors
+        Rename "$INSTDIR\$R1" "${ANTERIOR}\$R1"
+        ${If} ${Errors}
+          FileClose $R8
+          Goto deshacer
+        ${EndIf}
+      ${EndIf}
+      ClearErrors
+      Rename "${NUEVA}\$R1" "$INSTDIR\$R1"
+      ${If} ${Errors}
+        FileClose $R8
+        Goto deshacer
+      ${EndIf}
+    ${EndIf}
+  ${Loop}
+  FileClose $R8
+  ClearErrors
+  Rename "${NUEVA}\SPECS.exe" "$INSTDIR\SPECS.exe"
+  IfErrors deshacer
+  Return
+deshacer:
+  ; primero salen los nuevos que ya entraron (los que no están más en _nueva) y después vuelven los anteriores
+  FileOpen $R8 "$PLUGINSDIR\lista.txt" r
+  ${Do}
+    Call Siguiente
+    ${IfThen} $R1 == "" ${|} ${ExitDo} ${|}
+    ${IfNot} ${FileExists} "${NUEVA}\$R1"
+      Rename "$INSTDIR\$R1" "${NUEVA}\$R1"
+    ${EndIf}
+  ${Loop}
+  FileClose $R8
+  Call RestaurarAnterior
+  StrCpy $Codigo 2
+  Call Fallar
+FunctionEnd
+
+; Borra lo extraído. _anterior solo se quita si quedó vacía: nunca se pierde un archivo sin restaurar.
+Function LimpiarFalla
+  SetOutPath "$TEMP"
+  RMDir /r "${NUEVA}"
+  RMDir "${ANTERIOR}"
+  RMDir "$INSTDIR"
+FunctionEnd
+
+Function Fallar
+  Call LimpiarFalla
+  SetErrorLevel $Codigo
+  ${If} $Codigo = 3
+    MessageBox MB_ICONSTOP "$(ErrEnUso)" /SD IDOK
+  ${Else}
+    MessageBox MB_ICONSTOP "$(ErrCopia)" /SD IDOK
+  ${EndIf}
+  Abort
+FunctionEnd
+
+; Al actualizar desde el programa, se lo vuelve a abrir haya salido bien o mal
+Function Reabrir
+  ${If} $Actualizar == 1
+  ${AndIf} ${FileExists} "$INSTDIR\SPECS.exe"
+    SetOutPath "$INSTDIR"
+    Exec '"$INSTDIR\SPECS.exe" --abrir-tras-actualizar $Codigo$Elevado'
+  ${EndIf}
+FunctionEnd
+
+Function .onInstSuccess
+  Call Reabrir
+FunctionEnd
+
+Function .onInstFailed
+  ; también llega acá si el propio NSIS corta la extracción (por ejemplo, disco lleno)
+  ${If} $Codigo = 0
+    StrCpy $Codigo 2
+    Call LimpiarFalla
+  ${EndIf}
+  Call Reabrir
+FunctionEnd
+
 Section "$(SecMainName)" SecMain
   SectionIn RO
-  ; Si hay una versión abierta, cerrarla
-  nsExec::Exec '"$SYSDIR\taskkill.exe" /IM SPECS.exe /F'
-  Sleep 500
-  Call MigrateOld
-  SetOutPath "$INSTDIR"
-  RMDir /r "$INSTDIR\runtimes"
+  Call RecuperarCorte
+
+  ; 1. Todo a _nueva
+  SetOverwrite try
+  ClearErrors
+  SetOutPath "${NUEVA}"
   File /r "${SRCDIR}\*.*"
   File "LICENCIA.txt"
   File "LICENSE_en.txt"
   File "LICENCA_pt.txt"
-  ; Idioma elegido en la instalación: SPECS OPTIMUS lo adopta la próxima vez que se abre (después se cambia en Configuración)
-  ${If} $LANGUAGE == ${LANG_SPANISH}
-    StrCpy $2 "es"
-  ${ElseIf} $LANGUAGE == ${LANG_PORTUGUESEBR}
-    StrCpy $2 "pt"
-  ${Else}
-    StrCpy $2 "en"
-  ${EndIf}
-  FileOpen $3 "$INSTDIR\idioma.txt" w
-  FileWrite $3 $2
-  FileClose $3
   File "optimus.ico"
+  ; Idioma elegido en la instalación: SPECS OPTIMUS lo adopta la próxima vez que se abre (después se cambia en
+  ; Configuración). Al actualizar no se toca.
+  ${If} $Actualizar != 1
+    ${If} $LANGUAGE == ${LANG_SPANISH}
+      StrCpy $2 "es"
+    ${ElseIf} $LANGUAGE == ${LANG_PORTUGUESEBR}
+      StrCpy $2 "pt"
+    ${Else}
+      StrCpy $2 "en"
+    ${EndIf}
+    FileOpen $3 "${NUEVA}\idioma.txt" w
+    FileWrite $3 $2
+    FileClose $3
+  ${EndIf}
+  WriteUninstaller "${NUEVA}\Desinstalar.exe"
+  ${If} ${Errors}
+    StrCpy $Codigo 2
+    Call Fallar
+  ${EndIf}
+  SetOverwrite on
+  SetOutPath "$TEMP"
+
+  ; 2. Cerrar el programa. Al actualizar se cierra solo: se le dan 15 s antes de terminarlo.
+  StrCpy $R0 1
+  ${If} $Actualizar == 1
+    StrCpy $R2 30
+    Call EsperarLibre
+  ${EndIf}
+  ${If} $R0 = 1
+    nsExec::Exec '"$SYSDIR\taskkill.exe" /IM SPECS.exe /F'
+    Pop $0
+    Sleep 500
+  ${EndIf}
+  StrCpy $R2 40
+  Call EsperarLibre
+  ${If} $R0 = 1
+    StrCpy $Codigo 3
+    Call Fallar
+  ${EndIf}
+
+  ; 3. Cambiar la versión
+  Call Reemplazar
+  RMDir /r "${ANTERIOR}"
+  RMDir /r "${NUEVA}"
+  SetOutPath "$INSTDIR"
   Delete "$INSTDIR\specs.ico"
   Delete "$INSTDIR\djsonic.ico"
-  Delete "$DESKTOP\${APPNAME}.lnk"
-  Delete "$SMPROGRAMS\${APPNAME}\*.lnk"
 
-  CreateDirectory "$SMPROGRAMS\${APPNAME}"
-  CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\SPECS.exe" "" "$INSTDIR\SPECS.exe" 0
-  Delete "$SMPROGRAMS\${APPNAME}\Desinstalar ${APPNAME}.lnk"
-  CreateShortcut "$SMPROGRAMS\${APPNAME}\$(UninstLink).lnk" "$INSTDIR\Desinstalar.exe"
+  ; Al actualizar no se cambian accesos directos ni el inicio con Windows
+  ${If} $Actualizar != 1
+    Call MigrateOld
+    Delete "$DESKTOP\${APPNAME}.lnk"
+    Delete "$SMPROGRAMS\${APPNAME}\*.lnk"
 
-  ; Inicio automático que venía de la versión anterior: la app lo pasa a la tarea programada al abrirse como administrador
-  ${If} $StartupWanted == "1"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${RUNVALUE}" '"$INSTDIR\SPECS.exe" --inicio-windows'
+    CreateDirectory "$SMPROGRAMS\${APPNAME}"
+    CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\SPECS.exe" "" "$INSTDIR\SPECS.exe" 0
+    Delete "$SMPROGRAMS\${APPNAME}\Desinstalar ${APPNAME}.lnk"
+    CreateShortcut "$SMPROGRAMS\${APPNAME}\$(UninstLink).lnk" "$INSTDIR\Desinstalar.exe"
+
+    ; Inicio automático que venía de la versión anterior: la app lo pasa a la tarea programada al abrirse como administrador
+    ${If} $StartupWanted == "1"
+      WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${RUNVALUE}" '"$INSTDIR\SPECS.exe" --inicio-windows'
+    ${EndIf}
   ${EndIf}
 
-  WriteUninstaller "$INSTDIR\Desinstalar.exe"
   WriteRegStr   HKLM "${UNINSTKEY}" "DisplayName"     "${APPNAME}"
   WriteRegStr   HKLM "${UNINSTKEY}" "DisplayVersion"  "${VERSION}"
   WriteRegStr   HKLM "${UNINSTKEY}" "Publisher"       "${PUBLISHER}"
   WriteRegStr   HKLM "${UNINSTKEY}" "DisplayIcon"     "$INSTDIR\SPECS.exe"
   WriteRegStr   HKLM "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr   HKLM "${UNINSTKEY}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
-  WriteRegStr   HKLM "${UNINSTKEY}" "URLInfoAbout"    "https://github.com/unupunct/SPECS"
+  WriteRegStr   HKLM "${UNINSTKEY}" "URLInfoAbout"    "${REPO}"
+  WriteRegStr   HKLM "${UNINSTKEY}" "URLUpdateInfo"   "${REPO}/releases"
   WriteRegDWORD HKLM "${UNINSTKEY}" "NoModify" 1
   WriteRegDWORD HKLM "${UNINSTKEY}" "NoRepair" 1
   WriteRegDWORD HKLM "${UNINSTKEY}" "EstimatedSize" 160000
@@ -253,11 +552,15 @@ Section "$(SecMainName)" SecMain
 SectionEnd
 
 Section "$(SecDesktopName)" SecDesktop
-  CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\SPECS.exe" "" "$INSTDIR\SPECS.exe" 0
+  ${If} $Actualizar != 1
+    CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\SPECS.exe" "" "$INSTDIR\SPECS.exe" 0
+  ${EndIf}
 SectionEnd
 
 Section /o "$(SecStartupName)" SecStartup
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${RUNVALUE}" '"$INSTDIR\SPECS.exe" --inicio-windows'
+  ${If} $Actualizar != 1
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${RUNVALUE}" '"$INSTDIR\SPECS.exe" --inicio-windows'
+  ${EndIf}
 SectionEnd
 
 Section "-RefrescarIconos"

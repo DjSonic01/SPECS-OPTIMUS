@@ -269,6 +269,9 @@
                     <TextBlock Text="{Binding Status}" Style="{StaticResource Dim}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{Binding Updates.NoticeText}" AutomationProperties.Name="{Binding Updates.NoticeText}" Command="{Binding OpenUpdateCommand}"
+                            Padding="8,0" Margin="0,-3,12,-3" FontSize="12" Foreground="{DynamicResource TextBrush}"
+                            Visibility="{Binding Updates.HasNotice, Converter={StaticResource BoolVis}}"/>
                     <TextBlock Text="{Binding PrivilegeNote}" Style="{StaticResource Dim}"/>
                     <TextBlock Text="  ·  " Style="{StaticResource Dim}"/>
                     <TextBlock Text="{x:Static core:AppInfo.Product}" Style="{StaticResource Dim}" FontWeight="SemiBold"
