@@ -111,8 +111,6 @@ python3 tests/extremo/probar.py --pub <publish folder> --prefix <wine prefix> --
 
 A .NET program running as administrator can load a *profiler* named by the user's environment variables. Someone who already runs code in your session could use it to gain permissions through SPECS. This is accepted because it requires that prior access, it affects any .NET program, Microsoft does not consider UAC a security boundary, and preventing it would require a native launcher or a service. .NET startup hooks (`DOTNET_STARTUP_HOOKS`) are disabled.
 
-MIT License ([LICENSE](LICENSE)) — Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic
-
 ## Code signing (optional)
 
 So that Windows SmartScreen and Defender show fewer warnings, the program and the installer can be signed with a code signing certificate (bought from a certificate authority, for example Certum, Sectigo or DigiCert).
@@ -120,3 +118,17 @@ So that Windows SmartScreen and Defender show fewer warnings, the program and th
 1. Install the Windows SDK (it includes `signtool.exe`) and set `SPECS_PFX` and `SPECS_PFX_PASS` to the certificate path and password.
 2. Sign the program: `installer\firmar.cmd publish\SPECS.exe`
 3. Build the signed installer: `makensis -DSIGNCMD="firmar.cmd" -DSRCDIR=..\publish SPECS.nsi`
+
+## How it was made
+
+SPECS OPTIMUS is a project by **Dj Sonic**, based on [SPECS — System Insight](https://github.com/unupunct/SPECS) by unupunct. Dj Sonic defines the features and the design, and makes the decisions.
+
+It is developed with **AI-assisted programming**: Claude, by Anthropic, works as the programming assistant and, under that direction, writes code, tests and documentation.
+
+Since 3.1, before release every version goes through automated tests (scheduled shutdown, installer, translations, contrast and, since 3.2, updates) and through code and security reviews, also AI-assisted. The tests are in `tests/`.
+
+The code is open: anyone can review it, and findings can be reported in [Issues](https://github.com/DjSonic01/SPECS-OPTIMUS/issues).
+
+## License
+
+MIT ([LICENSE](LICENSE)) — Copyright (c) 2026 unupunct · Copyright (c) 2026 Dj Sonic (modifications)

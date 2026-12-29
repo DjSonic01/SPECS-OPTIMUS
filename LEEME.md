@@ -111,8 +111,6 @@ python3 tests/extremo/probar.py --pub <publicación> --prefix <prefijo wine> --d
 
 Un programa .NET que corre como administrador puede cargar un *perfilador* indicado por variables de entorno del usuario. Alguien que ya ejecute código en tu sesión podría aprovecharlo para ganar permisos a través de SPECS. Se acepta porque exige ese acceso previo, afecta a cualquier programa .NET, Microsoft no considera a UAC una barrera de seguridad y evitarlo pediría un lanzador nativo o un servicio. Los ganchos de arranque de .NET (`DOTNET_STARTUP_HOOKS`) sí están desactivados.
 
-Licencia MIT ([LICENSE](LICENSE)) — Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic
-
 ## Firma digital (opcional)
 
 Para que Windows SmartScreen y Defender muestren menos advertencias, el programa y el instalador se pueden firmar con un certificado de firma de código (se compra a una autoridad certificadora, por ejemplo Certum, Sectigo o DigiCert).
@@ -120,3 +118,17 @@ Para que Windows SmartScreen y Defender muestren menos advertencias, el programa
 1. Instalá el Windows SDK (trae `signtool.exe`) y configurá `SPECS_PFX` y `SPECS_PFX_PASS` con la ruta y la contraseña del certificado.
 2. Firmá el programa: `installer\firmar.cmd publish\SPECS.exe`
 3. Generá el instalador firmado: `makensis -DSIGNCMD="firmar.cmd" -DSRCDIR=..\publish SPECS.nsi`
+
+## Cómo se hizo
+
+SPECS OPTIMUS es un proyecto de **Dj Sonic**, basado en [SPECS — System Insight](https://github.com/unupunct/SPECS) de unupunct. Dj Sonic define las funciones y el diseño, y toma las decisiones.
+
+Se desarrolla con **programación asistida por IA**: Claude, de Anthropic, trabaja como asistente de programación y, bajo esa dirección, escribe código, pruebas y documentación.
+
+Desde la 3.1, cada versión pasa antes de publicarse por pruebas automáticas (apagado programado, instalador, traducciones, contraste y, desde la 3.2, actualizaciones) y por revisiones de código y de seguridad, también asistidas por IA. Las pruebas están en `tests/`.
+
+El código es abierto: cualquiera puede revisarlo, y lo que se encuentre se puede informar en [Issues](https://github.com/DjSonic01/SPECS-OPTIMUS/issues).
+
+## Licencia
+
+MIT ([LICENSE](LICENSE)) — Copyright (c) 2026 unupunct · Copyright (c) 2026 Dj Sonic (modificaciones)
