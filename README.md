@@ -121,11 +121,13 @@ So that Windows SmartScreen and Defender show fewer warnings, the program and th
 
 ## How it was made
 
-SPECS OPTIMUS is a project by **Dj Sonic**, based on [SPECS — System Insight](https://github.com/unupunct/SPECS) by unupunct. Dj Sonic defines the features and the design, and makes the decisions.
+SPECS OPTIMUS is a project by **Dj Sonic**, based on [SPECS — System Insight](https://github.com/unupunct/SPECS) by unupunct. The ideas and direction of this edition are by Dj Sonic, who defines the features and the design, and makes the decisions.
 
 It is developed with **AI-assisted programming**: Claude, by Anthropic, works as the programming assistant and, under that direction, writes code, tests and documentation.
 
 Since 3.1, before release every version goes through automated tests (scheduled shutdown, installer, translations, contrast and, since 3.2, updates) and through code and security reviews, also AI-assisted. The tests are in `tests/`.
+
+**Human code review:** [sawady](https://github.com/sawady), a programmer, reviewed the source code of several versions. This contribution was the review only, with no part in the programming.
 
 The code is open: anyone can review it, and findings can be reported in [Issues](https://github.com/DjSonic01/SPECS-OPTIMUS/issues).
 
