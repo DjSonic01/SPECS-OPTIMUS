@@ -2,7 +2,49 @@
 
 # SPECS OPTIMUS 3.2 — Diagnóstico y Optimización del Sistema
 
-Versión en español de [SPECS — System Insight](https://github.com/unupunct/SPECS) (MIT), con:
+<img src="docs/img/logo.png" alt="Logo de SPECS OPTIMUS" width="180" align="right">
+
+Programa para Windows, de código abierto, que muestra qué tiene tu PC y cómo está funcionando, y te ayuda a mantenerla en forma: medidores en vivo, temperaturas, salud de los discos, limpieza, apagado programado y 28 skins. Está en español, inglés y portugués.
+
+Es una edición de [SPECS — System Insight](https://github.com/unupunct/SPECS) (MIT), de unupunct.
+
+**[Descargar](https://github.com/DjSonic01/SPECS-OPTIMUS/releases/latest)** · [Capturas](#capturas) · [Funciones](#funciones) · [Qué cambió](HISTORIAL.md)
+
+<br clear="right">
+
+## Capturas
+
+<p align="center">
+  <a href="docs/img/es/panel.png"><img src="docs/img/es/panel.png" alt="Panel con medidores de uso, temperatura y puntaje, y el detalle de cada núcleo"></a><br>
+  <b>Panel</b><br>Tema: Medianoche
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/img/es/monitor.png"><img src="docs/img/es/monitor.png" alt="Monitor en vivo, con la skin Glaciar Perito Moreno"></a><br>
+      <b>Monitor en vivo</b><br>Skin: Glaciar Perito Moreno
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/img/es/puntaje.png"><img src="docs/img/es/puntaje.png" alt="Puntaje del sistema, con la skin Buenos Aires de Noche"></a><br>
+      <b>Puntaje del sistema</b><br>Skin: Buenos Aires de Noche
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/img/es/apagado.png"><img src="docs/img/es/apagado.png" alt="Apagado programado, con la skin Velocidad 16-Bit"></a><br>
+      <b>Apagado programado</b><br>Skin: Velocidad 16-Bit
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/img/es/apariencia.png"><img src="docs/img/es/apariencia.png" alt="Apariencia, con la skin Ciudad Abisal"></a><br>
+      <b>Apariencia</b><br>Skin: Ciudad Abisal
+    </td>
+  </tr>
+</table>
+
+Capturas de la versión 3.2 con un equipo de ejemplo. Tocá una imagen para verla en grande.
+
+## Funciones
 
 - Interfaz completamente traducida (pantallas, recomendaciones, atributos SMART, informes HTML/PDF/TXT/CSV).
 - Panel nuevo con medidores circulares en vivo (CPU, RAM, GPU, temperatura y puntaje), donas de espacio en disco y tarjetas que llevan a cada sección.

@@ -2,7 +2,49 @@
 
 # SPECS OPTIMUS 3.2 — System Diagnostics and Optimization
 
-An edition of [SPECS — System Insight](https://github.com/unupunct/SPECS) (MIT), in Spanish, English and Portuguese, with:
+<img src="docs/img/logo.png" alt="SPECS OPTIMUS logo" width="180" align="right">
+
+An open-source Windows program that shows what your PC has and how it is running, and helps you keep it in shape: live gauges, temperatures, drive health, cleanup, scheduled shutdown and 28 skins. Available in English, Spanish and Portuguese.
+
+It is an edition of [SPECS — System Insight](https://github.com/unupunct/SPECS) (MIT), by unupunct.
+
+**[Download](https://github.com/DjSonic01/SPECS-OPTIMUS/releases/latest)** · [Screenshots](#screenshots) · [Features](#features) · [What changed](CHANGELOG.md)
+
+<br clear="right">
+
+## Screenshots
+
+<p align="center">
+  <a href="docs/img/en/dashboard.png"><img src="docs/img/en/dashboard.png" alt="Dashboard with usage, temperature and score gauges, and the detail of each core"></a><br>
+  <b>Dashboard</b><br>Theme: Midnight
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/img/en/live-monitor.png"><img src="docs/img/en/live-monitor.png" alt="Live monitor, with the skin Perito Moreno Glacier"></a><br>
+      <b>Live monitor</b><br>Skin: Perito Moreno Glacier
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/img/en/score.png"><img src="docs/img/en/score.png" alt="System score, with the skin Buenos Aires by Night"></a><br>
+      <b>System score</b><br>Skin: Buenos Aires by Night
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/img/en/shutdown.png"><img src="docs/img/en/shutdown.png" alt="Scheduled shutdown, with the skin 16-Bit Speed"></a><br>
+      <b>Scheduled shutdown</b><br>Skin: 16-Bit Speed
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/img/en/appearance.png"><img src="docs/img/en/appearance.png" alt="Appearance, with the skin Abyssal City"></a><br>
+      <b>Appearance</b><br>Skin: Abyssal City
+    </td>
+  </tr>
+</table>
+
+Screenshots of version 3.2 with a sample computer. Click an image to see it full size.
+
+## Features
 
 - Fully translated interface (screens, recommendations, SMART attributes, HTML/PDF/TXT/CSV reports).
 - A dashboard with live circular gauges (CPU, RAM, GPU, temperature and score), disk space donuts and cards that lead to each section.
