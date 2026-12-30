@@ -1,0 +1,129 @@
+# Compila, prueba y arma el instalador en Windows.
+# Con una etiqueta vX.Y.Z deja además la publicación preparada en BORRADOR: se revisa y se publica a mano.
+# Builds, tests and packages the installer on Windows. A vX.Y.Z tag also prepares a DRAFT release.
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compilar-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  compilar:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      PYTHONUTF8: "1"
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      instalador: ${{ steps.version.outputs.instalador }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Versión
+        id: version
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content src/SPECS/SPECS.csproj -Raw)).SelectSingleNode('//Version').InnerText.Trim()
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Versión inesperada: $v" }
+          $nsi = Select-String -Path installer/SPECS.nsi -Pattern '^\s*!define VERSION "([^"]+)"'
+          if ($nsi.Matches[0].Groups[1].Value -ne $v) { throw "SPECS.nsi no tiene la versión $v" }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") { throw "La etiqueta $env:GITHUB_REF_NAME no coincide con la versión $v" }
+          $texto = $v -replace '\.0$', ''
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "instalador=SPECS-OPTIMUS-$texto-Instalador.exe" >> $env:GITHUB_OUTPUT
+
+      - name: Pruebas
+        shell: pwsh
+        run: |
+          # «escenas» no es una prueba: dibuja una skin a pedido y necesita parámetros
+          foreach ($p in Get-ChildItem tests -Recurse -Filter *.csproj | Where-Object BaseName -ne 'escenas' | Sort-Object FullName) {
+            Write-Host "== $($p.BaseName)"
+            dotnet run --project $p.FullName -c Release
+            if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas: $($p.BaseName)" }
+          }
+          python tests/traducciones/faltan.py; if ($LASTEXITCODE -ne 0) { throw 'Hay textos sin traducir' }
+          python tests/contraste.py; if ($LASTEXITCODE -ne 0) { throw 'Falló el contraste' }
+
+      - name: Compilar
+        shell: pwsh
+        run: |
+          dotnet publish src/SPECS/SPECS.csproj -c Release -r win-x64 --self-contained true -o publish
+          if ($LASTEXITCODE -ne 0) { throw 'Falló la compilación' }
+          Copy-Item src/SPECS/Assets/Fonts/OFL-fuentes.txt publish/
+
+      - name: Instalador
+        shell: pwsh
+        run: |
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; if ($LASTEXITCODE -ne 0) { throw 'No se pudo instalar NSIS' } }
+          Push-Location installer
+          & $nsis /V2 "/DSRCDIR=..\publish" SPECS.nsi
+          if ($LASTEXITCODE -ne 0) { throw 'Falló el instalador' }
+          Pop-Location
+          $archivo = '${{ steps.version.outputs.instalador }}'
+          if (-not (Test-Path "installer/$archivo")) { throw "No se generó $archivo" }
+          "$((Get-FileHash "installer/$archivo" -Algorithm SHA256).Hash.ToLower())  $archivo" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instalador
+          path: installer/${{ steps.version.outputs.instalador }}
+          if-no-files-found: error
+          retention-days: 14
+
+  borrador:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: compilar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write      # crear la publicación en borrador
+      id-token: write      # comprobante de origen
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: instalador
+          path: salida
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: salida/${{ needs.compilar.outputs.instalador }}
+
+      - name: Publicación en borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.compilar.outputs.version }}
+          INSTALADOR: ${{ needs.compilar.outputs.instalador }}
+        run: |
+          texto="${VERSION%.0}"
+          notas="docs/novedades/$texto.md"
+          [ -f "$notas" ] || { echo "Falta $notas"; exit 1; }
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Ya existe una publicación v$VERSION: no se toca."; exit 1
+          fi
+          gh release create "v$VERSION" "salida/$INSTALADOR" --draft --verify-tag \
+            --title "SPECS OPTIMUS $texto" --notes-file "$notas"
