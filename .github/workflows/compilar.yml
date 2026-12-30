@@ -123,7 +123,7 @@ jobs:
           notas="docs/novedades/$texto.md"
           [ -f "$notas" ] || { echo "Falta $notas"; exit 1; }
           if gh release view "v$VERSION" >/dev/null 2>&1; then
-            echo "Ya existe una publicación v$VERSION: no se toca."; exit 1
+            echo "::notice::Ya existe una publicación v$VERSION: no se toca."; exit 0
           fi
           gh release create "v$VERSION" "salida/$INSTALADOR" --draft --verify-tag \
             --title "SPECS OPTIMUS $texto" --notes-file "$notas"
