@@ -50,12 +50,14 @@ public sealed class SensorService : IDisposable
     }
 
     private readonly Dictionary<IHardware, long> _lastUpdate = new();
+    private bool _cpuFromBoard;
 
     /// <summary>
     /// Actualiza los sensores. CPU y GPU en cada muestra; discos (SMART), placa madre, memoria y batería
     /// cada 10 s: cambian lento y consultarlos cada segundo carga los controladores de disco y de la placa sin necesidad.
     /// </summary>
-    public void Update()
+    /// <param name="light">Sólo CPU y placas de video (segundo plano).</param>
+    public void Update(bool light = false)
     {
         // si el monitor arrancó antes que el análisis del sistema, el motor de sensores se abre acá
         if (_computer is null && !_openFailed) Open();
@@ -63,8 +65,12 @@ public sealed class SensorService : IDisposable
         {
             if (_computer is null) return;
             long now = Environment.TickCount64;
+            // en segundo plano la placa madre sólo se lee si la temperatura de la CPU sale de ahí
+            bool board = !light || _cpuFromBoard;
             foreach (var hw in _computer.Hardware)
             {
+                if (light && hw.HardwareType is not (HardwareType.Cpu or HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel)
+                    && !(board && hw.HardwareType == HardwareType.Motherboard)) continue;
                 try
                 {
                     long period = hw.HardwareType is HardwareType.Cpu or HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel ? 0 : 10_000;
@@ -131,6 +137,7 @@ public sealed class SensorService : IDisposable
     public float? CpuTemperature()
     {
         var cpu = CpuSensorTemperature();
+        _cpuFromBoard = cpu is null;   // sin sensor propio puede hacer falta el de la placa madre
         if (cpu is { } c) { _cpuReal = true; _cpuSource = L.F("sensor de la CPU ({0})", c.name); return c.value; }
         // alternativa sin PawnIO: Core Temp abierto (lee los sensores del procesador con su propio driver)
         if (CoreTempReader.Read() is { } ct) { _cpuReal = true; _cpuSource = "Core Temp (núcleo más caliente)"; return ct.Max; }

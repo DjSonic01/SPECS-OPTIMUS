@@ -145,6 +145,7 @@ public sealed class TranslateConverter : IValueConverter
 /// <summary>Cuadros de mensaje traducidos.</summary>
 public static class Msg
 {
-    public static MessageBoxResult Show(string text, string caption = "SPECS OPTIMUS", MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage icon = MessageBoxImage.None)
-        => System.Windows.MessageBox.Show(L.T(text), L.T(caption), buttons, icon);   // el cuadro de Windows (no este mismo método)
+    public static MessageBoxResult Show(string text, string caption = "SPECS OPTIMUS", MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage icon = MessageBoxImage.None,
+        MessageBoxResult byDefault = MessageBoxResult.None)
+        => System.Windows.MessageBox.Show(L.T(text), L.T(caption), buttons, icon, byDefault);   // el cuadro de Windows (no este mismo método)
 }

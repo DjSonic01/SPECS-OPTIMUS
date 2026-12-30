@@ -2,7 +2,7 @@
   <!-- Dibuja una escena de skin a PNG y mide lo que tarda. Ver ver.sh. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -11,6 +11,10 @@
   <ItemGroup>
     <Compile Include="../../src/SPECS/Controls/Scenes/*.cs" />
     <Compile Include="../../src/SPECS/Core/FontCatalog.cs" />
+    <!-- las escenas con textos usan la tabla de traducción; ESCENAS_IDIOMA elige el idioma (ver Textos.cs) -->
+    <Compile Include="../../src/SPECS/Core/Loc.cs" />
+    <EmbeddedResource Include="../../src/SPECS/Assets/Lang/strings.tsv" LogicalName="Specs.Assets.Lang.strings.tsv" />
     <Resource Include="../../src/SPECS/Assets/Fonts/*.ttf" Link="Assets/Fonts/%(Filename)%(Extension)" />
+    <Resource Include="../../src/SPECS/Assets/Img/*.png" Link="Assets/Img/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

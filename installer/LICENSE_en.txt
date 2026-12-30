@@ -1,13 +1,13 @@
-SPECS OPTIMUS — System Diagnostics and Optimization (version 3.2)
+SPECS OPTIMUS — System Diagnostics and Optimization (version 3.3)
 
 SPECS OPTIMUS is a redesigned edition, available in Spanish, English and
 Portuguese, with charts, skins, widget, FPS counter, system optimization and an
 installer, based on the open source project SPECS — System Insight
 (https://github.com/unupunct/SPECS).
 
-NEW IN 3.2: notice of new versions with what's new, a "Search for updates"
-button in Settings, updates from within the program (just notify, download and
-ask, or automatic) and an installer that never leaves a version half installed.
+NEW IN 3.3: usage by program, history of usage and temperatures, Windows
+problems explained in plain words, network diagnosis, notification bell, report
+without personal data, preferences backup, report a problem and safer deletion.
 
 WARNING: shutting down, restarting, signing out and restarting into safe mode
 end your Windows session and unsaved work can be lost, especially with "Force
@@ -15,17 +15,17 @@ programs to close". Save your work first. For safe mode you will need your
 account password (not the PIN) and, if the drive uses BitLocker, the recovery
 key. The program comes with no warranty (see the license below).
 
-Credits: edition signed by Dj Sonic. Contributions of this edition: scheduled
-shutdown and safe mode; updates from within the program; its own
-installer and the SPECS OPTIMUS name; English and Portuguese translation;
-interface with charts, themes, animated skins and a theme editor; desktop
-widgets; live monitor with real temperature and per-core breakdown;
-graphics card temperature by zone (NVIDIA, AMD and Intel); internet
-speed test (Cloudflare); FPS
-counter and game session history; optimization and cleanup; autostart
-manager; uninstaller with leftover search; driver updates; benchmarks,
-alerts, system score and reports (full detail in About -> Credits and
-licenses).
+Credits: edition signed by Dj Sonic. Contributions of this edition: usage by
+program and history; Windows problems and network diagnosis; report without
+personal data; scheduled shutdown and safe mode; updates from within the
+program; its own installer and the SPECS OPTIMUS name; English and Portuguese
+translation; interface with charts, themes, animated skins and a theme editor;
+desktop widgets; live monitor with real temperature and per-core breakdown;
+graphics card temperature by zone (NVIDIA, AMD and Intel); internet speed test
+(Cloudflare); FPS counter and game session history; optimization and cleanup;
+autostart manager; uninstaller with leftover search; driver updates;
+benchmarks, alerts, system score and reports (full detail in About -> Credits
+and licenses).
 
 It is distributed under the same MIT license as the original project, whose
 full text follows (it must be kept in every copy):
@@ -34,7 +34,7 @@ full text follows (it must be kept in every copy):
 MIT License
 
 Copyright (c) 2026 unupunct
-Modifications Copyright (c) 2026 Dj Sonic
+Copyright (c) 2026 Dj Sonic (modifications)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -55,9 +55,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ------------------------------------------------------------------------
 
+Code review: sawady (github.com/sawady).
+
 Third-party components: LibreHardwareMonitorLib (MPL-2.0).
 
 Included fonts (SIL Open Font License 1.1): Press Start 2P, VT323, Orbitron,
 Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium,
-Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots
-and Chakra Petch (each © its authors, distributed via Fontsource).
+Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots,
+Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC,
+Bangers and Rye (each © its authors, distributed via Google Fonts and Fontsource).

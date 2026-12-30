@@ -4,6 +4,29 @@
 
 SPECS OPTIMUS se basa en [SPECS — System Insight](https://github.com/unupunct/SPECS) de unupunct (licencia MIT). Hasta la 2.9 el programa se llamó SPECS, «Edición Dj Sonic».
 
+## 3.3 — 30/12/2026
+
+### Nuevo
+- **Consumo por programa:** qué programa usa el procesador, la memoria, el disco, la placa de video y la red, con un aviso en palabras simples.
+- **Historial:** uso y temperaturas de hoy, 7 días, 30 días o un año, con los programas que más usaban la PC en cada momento, y la salud de los discos y de la batería a lo largo del tiempo. Se guarda solo en tu PC.
+- **Problemas** (Sistema → Windows): lo que Windows anotó sobre pantallazos azules, apagados inesperados, discos y programas que se cierran, explicado y con pasos para probar.
+- **Diagnóstico de red** (Sistema → Red): prueba la conexión durante 1, 10 o 60 minutos, marca los cortes, dice en qué tramo parece estar la falla y guarda un informe.
+- **Campana de avisos:** los últimos avisos quedan guardados y también se ven sin el ícono de la bandeja.
+- **Informe para compartir:** opción para ocultar tus datos personales.
+- **Copia de preferencias:** llevá tu configuración a otra PC.
+- **Reportar un problema**, en Acerca de: muestra el texto exacto antes de abrir GitHub.
+- **Nueve skins animadas que reaccionan al uso de la PC** (37 en total): Crónicas 16-Bit, Última Noche, Mansión de Medianoche, Cómic Pop, Sala de Máquinas, Complejo Subterráneo, Laboratorio Imposible, Reino de Tinta y Escritorio Libre.
+
+### Mejoras
+- Borrado más seguro: lo que no entra en la Papelera no se borra sin preguntar, la limpieza no toca una carpeta temporal mal configurada y no marca duplicados de programas.
+- Menos consumo cuando la ventana está cerrada o minimizada.
+- Los registros del programa se renuevan solos y no crecen sin límite.
+- Base actualizada a .NET 10.
+
+### Corregido
+- Avisos de salud de los discos: dos discos iguales ya no se confunden y una caída lenta también avisa.
+- El plan de energía vuelve al original aunque el programa se cierre de golpe durante el modo juego.
+
 ## 3.2 — 28/12/2026
 
 ### Nuevo

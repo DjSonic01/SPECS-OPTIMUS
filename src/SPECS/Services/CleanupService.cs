@@ -31,7 +31,14 @@ public sealed class CleanTarget : ObservableObject
     public Func<long>? MeasureSpecial { get; init; }
     public Func<(long freed, string msg)>? CleanSpecial { get; init; }
 
-    public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }
+    /// <summary>No entra en la limpieza programada si el usuario no lo eligió.</summary>
+    public bool OptIn { get; init; }
+    /// <summary>Motivo para no tocar este elemento; si está, no se marca, no se mide ni se limpia.</summary>
+    public string? Blocked { get; init; }
+    public bool IsBlocked => Blocked is not null;
+    public bool IsAllowed => Blocked is null;
+
+    public bool IsChecked { get => _isChecked && !IsBlocked; set => Set(ref _isChecked, value && !IsBlocked); }
     public long Bytes { get => _bytes; set { Set(ref _bytes, value); OnPropertyChanged(nameof(SizeText)); } }
     public int Files { get => _files; set { Set(ref _files, value); OnPropertyChanged(nameof(SizeText)); } }
     public string Status { get => _status; set => Set(ref _status, value); }
@@ -55,11 +62,13 @@ public static class CleanupService
 
     public static List<CleanTarget> BuildTargets()
     {
+        var (temp, tempProblem) = UserTemp();
         var list = new List<CleanTarget>
         {
             new() { Category = "Sistema", Name = "Archivos temporales del usuario", Glyph = "", IsChecked = true,
+                    Blocked = tempProblem is null ? null : L.F("La carpeta temporal apunta a {0}. No se limpia por seguridad.", temp),
                     Description = "Carpeta %TEMP%: restos que dejan instaladores y programas.",
-                    Locations = () => new[] { (Path.GetTempPath(), "*", true) } },
+                    Locations = () => tempProblem is null ? new[] { (temp, "*", true) } : Array.Empty<(string, string, bool)>() },
             new() { Category = "Sistema", Name = "Archivos temporales de Windows", Glyph = "", IsChecked = true, RequiresAdmin = true,
                     Description = "Carpeta Windows\\Temp.",
                     Locations = () => new[] { (Path.Combine(WinDir, "Temp"), "*", true) } },
@@ -77,8 +86,8 @@ public static class CleanupService
                         (Path.Combine(ProgData, @"Microsoft\Windows\WER\ReportArchive"), "*", true),
                         (Path.Combine(ProgData, @"Microsoft\Windows\WER\ReportQueue"), "*", true),
                     } },
-            new() { Category = "Sistema", Name = "Volcados de memoria por fallas", Glyph = "", IsChecked = true,
-                    Description = "Archivos .dmp que crean los programas y Windows al colgarse.",
+            new() { Category = "Sistema", Name = "Volcados de memoria por fallas", Glyph = "", IsChecked = false, OptIn = true,
+                    Description = "Archivos .dmp que crean los programas y Windows al colgarse. Sirven para saber por qué se colgó.",
                     Locations = () => new[]
                     {
                         (Path.Combine(Local, "CrashDumps"), "*.dmp", false),
@@ -112,6 +121,59 @@ public static class CleanupService
 
         list.AddRange(BrowserTargets());
         return list;
+    }
+
+    // ---------------- carpeta temporal ----------------
+
+    /// <summary>La carpeta %TEMP% y, si no es seguro limpiarla, el motivo. Se revisa también a dónde apunta de verdad.</summary>
+    private static (string dir, string? problem) UserTemp()
+    {
+        string temp = "";
+        try
+        {
+            temp = Path.GetTempPath();
+            var known = KnownFolders();
+            string shown = temp.Length > 3 ? temp.TrimEnd('\\') : temp;
+            string? problem = CleanRules.TempProblem(temp, known);
+            // una unión o enlace puede llevar la carpeta «temp» a cualquier otro lado
+            if (problem is null && RealPath(temp) is var real && !real.Equals(shown, StringComparison.OrdinalIgnoreCase))
+            {
+                problem = CleanRules.TempProblem(real, known);
+                if (problem is not null) shown = real;
+            }
+            if (problem is not null) Log.Warn($"Carpeta temporal «{temp}» sin limpiar: {problem}");
+            return (problem is null ? temp : shown, problem);
+        }
+        catch (Exception ex) { Log.Warn($"Temp folder: {ex.Message}"); return (temp, ex.Message); }
+    }
+
+    private static TempKnown KnownFolders()
+    {
+        string profile = Env(Environment.SpecialFolder.UserProfile);
+        string downloads = Path.Combine(profile, "Downloads");
+        if (OperatingSystem.IsWindows())
+            try
+            {
+                using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders");
+                if (k?.GetValue("{374DE290-123F-4565-9164-39C4925E467B}") is string d && d.Length > 0) downloads = Environment.ExpandEnvironmentVariables(d);
+            }
+            catch { }
+        return new TempKnown(WinDir, profile, Env(Environment.SpecialFolder.DesktopDirectory), Env(Environment.SpecialFolder.MyDocuments), downloads,
+            Env(Environment.SpecialFolder.ProgramFiles), Env(Environment.SpecialFolder.ProgramFilesX86), ProgData, Local);
+    }
+
+    /// <summary>La ruta siguiendo las uniones y enlaces de cada tramo.</summary>
+    private static string RealPath(string path)
+    {
+        var full = Path.GetFullPath(path);
+        string current = Path.GetPathRoot(full) ?? "";
+        foreach (var part in full[current.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        {
+            current = Path.Combine(current, part);
+            var dir = new DirectoryInfo(current);
+            if (dir.Exists && dir.LinkTarget is not null) current = dir.ResolveLinkTarget(true)?.FullName ?? current;
+        }
+        return current.Length > 3 ? current.TrimEnd('\\') : current;
     }
 
     // ---------------- navegadores ----------------
@@ -223,6 +285,7 @@ public static class CleanupService
 
     public static void Measure(CleanTarget t)
     {
+        if (t.IsBlocked) { t.Bytes = -1; t.Files = 0; return; }
         if (t.MeasureSpecial is not null) { t.Bytes = t.MeasureSpecial(); t.Files = 0; return; }
         long bytes = 0; int files = 0;
         foreach (var f in EnumerateFiles(t))
@@ -236,6 +299,7 @@ public static class CleanupService
     /// <summary>Borra los archivos del elemento. Devuelve bytes liberados y un mensaje.</summary>
     public static (long freed, int deleted, int skipped) Clean(CleanTarget t)
     {
+        if (t.IsBlocked) return (0, 0, 0);
         if (t.CleanSpecial is not null)
         {
             var (fr, msg) = t.CleanSpecial();
@@ -244,6 +308,14 @@ public static class CleanupService
         }
         long freed = 0; int deleted = 0, skipped = 0;
         var now = DateTime.Now;
+        // Las carpetas viejas se anotan antes de borrar: borrar archivos cambia su fecha de modificación.
+        var oldDirs = new List<string>();
+        foreach (var (dir, _, recursive) in t.Locations())
+        {
+            if (!recursive || !Directory.Exists(dir)) continue;
+            foreach (var d in SafeAllDirs(dir))
+                try { if (now - Directory.GetLastWriteTime(d) > SafetyAge) oldDirs.Add(d); } catch { }
+        }
         foreach (var f in EnumerateFiles(t).ToList())
         {
             try
@@ -257,13 +329,9 @@ public static class CleanupService
             }
             catch { skipped++; }   // en uso o sin permiso: se saltea, como hacen los limpiadores conocidos
         }
-        // carpetas que quedaron vacías
-        foreach (var (dir, _, recursive) in t.Locations())
-        {
-            if (!recursive || !Directory.Exists(dir)) continue;
-            foreach (var d in SafeAllDirs(dir).OrderByDescending(x => x.Length))
-                try { if (!Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d); } catch { }
-        }
+        // carpetas que quedaron vacías (las nuevas se dejan: puede que un programa las acabe de crear)
+        foreach (var d in oldDirs.OrderByDescending(x => x.Length))
+            try { if (!Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d); } catch { }
         t.Status = skipped > 0 ? L.F("Liberado {0} · {1:N0} en uso o protegidos", Format.Bytes((ulong)freed), skipped) : L.F("Liberado {0}", Format.Bytes((ulong)freed));
         return (freed, deleted, skipped);
     }

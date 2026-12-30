@@ -24,6 +24,8 @@ done
 WINE="${WINE:-wine}" WINE64="${WINE64:-$WINE}" WINESERVER="${WINESERVER:-wineserver}"
 [ -d "$PREFIX" ] || { [ -n "$BASE" ] && cp -a "$BASE" "$PREFIX"; }
 mkdir -p "$PREFIX"
+# versión que arma SPECS.nsi y la siguiente, para probar la actualización
+VER="$(sed -n 's/^ *!define VERSION "\(.*\)"/\1/p' "$RAIZ/installer/SPECS.nsi" | head -1)"; SIG="${VER%.*}.$((${VER##*.} + 1))"
 export WINEPREFIX="$(realpath "$PREFIX")" WINEDEBUG=-all
 TMP="$(mktemp -d)"; LOG="$TMP/wine.log"
 trap '"$WINESERVER" -k >/dev/null 2>&1; rm -rf "$TMP"' EXIT
@@ -61,7 +63,7 @@ compilar() {  # compilar CARPETA_SALIDA PUBLICACIÓN [VERSIÓN]
 }
 echo "Compilando instaladores de prueba..."
 compilar "$TMP/real" "$PUB";         REAL="$(ls "$TMP"/real/SPECS-OPTIMUS-*.exe)"
-compilar "$TMP/parche" "$PUB" 3.2.1; PARCHE="$TMP/parche/SPECS-OPTIMUS-3.2.1-Instalador.exe"
+compilar "$TMP/parche" "$PUB" $SIG; PARCHE="$TMP/parche/SPECS-OPTIMUS-$SIG-Instalador.exe"
 
 # Publicación de mentira: SPECS.exe solo anota con qué argumentos lo llaman
 F="$TMP/falsa"; mkdir -p "$F/es" "$F/amd64" "$TMP/aux"
@@ -101,7 +103,7 @@ NSI
 makensis -V1 -DSALIDA="$F/SPECS.exe" "$TMP/aux/specs.nsi" && makensis -V1 "$TMP/aux/tomar.nsi" || exit 1
 for f in SPECS.dll SPECS.runtimeconfig.json A.dll M.dll Z.dll es/recursos.dll amd64/nativa.dll OFL-fuentes.txt; do echo "nuevo $f" > "$F/$f"; done
 compilar "$TMP/f1" "$F"; V1="$(ls "$TMP"/f1/SPECS-OPTIMUS-*.exe)"
-compilar "$TMP/f2" "$F" 3.2.1; V2="$TMP/f2/SPECS-OPTIMUS-3.2.1-Instalador.exe"
+compilar "$TMP/f2" "$F" $SIG; V2="$TMP/f2/SPECS-OPTIMUS-$SIG-Instalador.exe"
 
 tomar() {  # tomar ARCHIVO_DE_LA_CARPETA
   rm -f "$TMP/aux/tomado.txt"; printf 'C:\\Program Files\\SPECS OPTIMUS\\%s' "$1" > "$TMP/aux/cual.txt"
@@ -121,7 +123,7 @@ ok "código 0 (dio $R)" '[ $R = 0 ]'
 ok "archivos idénticos a los publicados (sha256)" 'como_publicado "$PUB" "$DIR"'
 ok "sin _nueva ni _anterior" 'sin_restos "$DIR"'
 ok "idioma, licencias y desinstalador" '[ -f "$DIR/idioma.txt" ] && [ -f "$DIR/LICENCIA.txt" ] && [ -f "$DIR/Desinstalar.exe" ]'
-ok "versión registrada 3.2.0" '[ "$(valor "$UKEY" DisplayVersion)" = 3.2.0 ]'
+ok "versión registrada $VER" '[ "$(valor "$UKEY" DisplayVersion)" = $VER ]'
 ok "enlaces al repositorio" '[ "$(valor "$UKEY" URLInfoAbout)" = https://github.com/DjSonic01/SPECS-OPTIMUS ] && [ "$(valor "$UKEY" URLUpdateInfo)" = https://github.com/DjSonic01/SPECS-OPTIMUS/releases ]'
 ok "accesos directos" '[ -n "$(accesos "SPECS OPTIMUS.lnk")" ]'
 
@@ -132,7 +134,7 @@ if [ -n "$PREVIO" ]; then
   APPD="$(find "$WINEPREFIX/drive_c/users" -maxdepth 3 -type d -path '*AppData/Roaming' | grep -v Public | head -1)"
   mkdir -p "$APPD/SPECS"; echo '{"Theme":"Claro"}' > "$APPD/SPECS/settings.json"
   instalar "$REAL" /S; R=$?
-  ok "código 0 (antes $ANTES)" '[ $R = 0 ] && [ "$(valor "$UKEY" DisplayVersion)" = 3.2.0 ]'
+  ok "código 0 (antes $ANTES)" '[ $R = 0 ] && [ "$(valor "$UKEY" DisplayVersion)" = $VER ]'
   ok "archivos idénticos a los publicados" 'como_publicado "$PUB" "$DIR"'
   ok "archivo ajeno intacto" '[ "$(cat "$DIR/mis-notas.txt")" = mio ]'
   ok "preferencias intactas" '[ "$(cat "$APPD/SPECS/settings.json")" = "{\"Theme\":\"Claro\"}" ]'
@@ -140,10 +142,10 @@ if [ -n "$PREVIO" ]; then
   rm -rf "$APPD/SPECS"
 fi
 
-titulo "Actualización 3.2 a 3.2.1 (/S /ACTUALIZAR)"
+titulo "Actualización $VER a $SIG (/S /ACTUALIZAR)"
 limpiar; instalar "$REAL" /S
 instalar "$PARCHE" /S /ACTUALIZAR; R=$?
-ok "código 0 y versión 3.2.1 (dio $R)" '[ $R = 0 ] && [ "$(valor "$UKEY" DisplayVersion)" = 3.2.1 ]'
+ok "código 0 y versión $SIG (dio $R)" '[ $R = 0 ] && [ "$(valor "$UKEY" DisplayVersion)" = $SIG ]'
 ok "archivos idénticos a los publicados" 'como_publicado "$PUB" "$DIR"'
 ok "sin restos" 'sin_restos "$DIR"'
 "$WINESERVER" -k >/dev/null 2>&1; sleep 1
@@ -155,7 +157,7 @@ if [ -n "${DISPLAY:-}" ]; then
   sleep 40
   ok "el programa quedó abierto" '"$WINE64" tasklist 2>/dev/null | grep -qi SPECS.exe'
   instalar "$PARCHE" /S /ACTUALIZAR; R=$?
-  ok "lo cierra y actualiza (código $R)" '[ $R = 0 ] && [ "$(valor "$UKEY" DisplayVersion)" = 3.2.1 ] && como_publicado "$PUB" "$DIR"'
+  ok "lo cierra y actualiza (código $R)" '[ $R = 0 ] && [ "$(valor "$UKEY" DisplayVersion)" = $SIG ] && como_publicado "$PUB" "$DIR"'
   "$WINESERVER" -k >/dev/null 2>&1; sleep 1
 fi
 
@@ -163,7 +165,7 @@ titulo "SPECS.dll en uso, instalación real"
 limpiar; instalar "$REAL" /S; echo viejo >> "$DIR/SPECS.dll"; H="$(huella "$DIR")"
 tomar SPECS.dll; instalar "$PARCHE" /S; R=$?; soltar
 ok "código 3 (dio $R)" '[ $R = 3 ]'
-ok "versión anterior intacta" '[ "$(huella "$DIR")" = "$H" ] && [ "$(valor "$UKEY" DisplayVersion)" = 3.2.0 ]'
+ok "versión anterior intacta" '[ "$(huella "$DIR")" = "$H" ] && [ "$(valor "$UKEY" DisplayVersion)" = $VER ]'
 
 # ---------- actualización: qué no cambia y cómo se llama al programa ----------
 titulo "/ACTUALIZAR: nada del usuario cambia y se vuelve a abrir el programa"
@@ -197,7 +199,7 @@ tomar M.dll; instalar "$V2" /S /ACTUALIZAR; R=$?; L="$(llamada)"; soltar
 ok "archivo que no se deja mover: código 2 (dio $R)" '[ $R = 2 ]'
 ok "todo como estaba, sin restos" '[ "$(huella "$DIR")" = "$H" ] && sin_restos "$DIR"'
 ok "avisa al programa (dio: $L)" '[ "$L" = "--abrir-tras-actualizar 2" ]'
-ok "versión registrada sin cambios" '[ "$(valor "$UKEY" DisplayVersion)" = 3.2.0 ]'
+ok "versión registrada sin cambios" '[ "$(valor "$UKEY" DisplayVersion)" = $VER ]'
 vieja; rm "$DIR/M.dll"; mkdir "$DIR/M.dll"; echo ajeno > "$DIR/M.dll/foto.txt"; H="$(huella "$DIR")"
 instalar "$V2" /S; R=$?
 ok "carpeta donde va un archivo: código 2 (dio $R)" '[ $R = 2 ]'
@@ -223,7 +225,7 @@ ok "restos con el programa presente: se borran (dio $R)" '[ $R = 0 ] && como_pub
 titulo "Instalada en otra carpeta"
 limpiar; instalar "$V1" /S '/D=C:\Otra\SPECS'; OTRA="$WINEPREFIX/drive_c/Otra/SPECS"
 instalar "$V2" /S /ACTUALIZAR; R=$?
-ok "actualiza donde estaba (dio $R)" '[ $R = 0 ] && [ "$(valor "$UKEY" DisplayVersion)" = 3.2.1 ] && [ -f "$OTRA/SPECS.exe" ] && [ ! -e "$DIR" ]'
+ok "actualiza donde estaba (dio $R)" '[ $R = 0 ] && [ "$(valor "$UKEY" DisplayVersion)" = $SIG ] && [ -f "$OTRA/SPECS.exe" ] && [ ! -e "$DIR" ]'
 
 titulo "Desinstalar"
 limpiar; instalar "$REAL" /S

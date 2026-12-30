@@ -56,7 +56,7 @@ public sealed class FileFinderViewModel : ObservableObject
         });
         ScanCommand = new RelayCommand(async () => await ScanAsync());
         CancelCommand = new RelayCommand(() => _cts?.Cancel());
-        RecycleCommand = new RelayCommand(Recycle);
+        RecycleCommand = new RelayCommand(async () => await RecycleAsync());
         OpenCommand = new RelayCommand<FoundFile>(f =>
         {
             if (f is null) return;
@@ -91,22 +91,54 @@ public sealed class FileFinderViewModel : ObservableObject
         finally { IsBusy = false; Progress = ""; }
     }
 
-    private void Recycle()
+    private async Task RecycleAsync()
     {
+        if (IsBusy) return;
         var sel = Results.Where(f => f.IsChecked).ToList();
         if (sel.Count == 0) { Result = "Marcá primero los archivos que querés enviar a la papelera."; return; }
         if (IsDuplicates)
         {
             // nunca se borran todas las copias de un grupo
             foreach (var g in Results.Where(f => f.Group > 0).GroupBy(f => f.Group))
+            {
                 if (g.All(f => f.IsChecked)) { Result = L.F("En el grupo {0} marcaste todas las copias: dejá al menos una sin marcar.", g.Key); return; }
+                // ni si la copia que se conservaba ya no está o cambió desde la búsqueda
+                if (g.Any(f => f.IsChecked) && !g.Any(f => !f.IsChecked && Unchanged(f)))
+                { Result = L.F("La copia que se conservaba del grupo {0} ya no está o cambió: volvé a buscar.", g.Key); return; }
+            }
         }
         long size = sel.Sum(f => f.Size);
-        if (Msg.Show(L.F("¿Enviar {0} archivo(s) ({1}) a la Papelera de reciclaje?\nSe pueden recuperar desde la Papelera.", sel.Count, Format.Bytes((ulong)size)),
-                "SPECS OPTIMUS", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        int ok = FileFinderService.Recycle(sel.Select(f => f.Path));
-        foreach (var f in sel.Where(f => !File.Exists(f.Path))) Results.Remove(f);
-        Result = L.F("{0} de {1} archivo(s) enviados a la Papelera.", ok, sel.Count);
+        string question = L.F("¿Enviar {0} archivo(s) ({1}) a la Papelera de reciclaje?\nSe pueden recuperar desde la Papelera.", sel.Count, Format.Bytes((ulong)size));
+        int inPrograms = sel.Count(f => f.Protected);
+        if (inPrograms > 0) question += "\n\n" + L.F("Atención: {0} están en carpetas de programas o de Windows y algo puede dejar de funcionar.", inPrograms);
+        if (Msg.Show(question, "SPECS OPTIMUS", MessageBoxButton.YesNo, inPrograms > 0 ? MessageBoxImage.Warning : MessageBoxImage.Question,
+                inPrograms > 0 ? MessageBoxResult.No : MessageBoxResult.Yes) != MessageBoxResult.Yes) return;
+        IsBusy = true;
+        try
+        {
+            var paths = sel.Select(f => f.Path).ToList();
+            var r = await Task.Run(() => RecycleService.Recycle(paths));
+            int moved = r.Moved.Count, deleted = 0;
+            if (!r.Unavailable && r.NoFit.Count > 0 && PermanentDelete.Confirm(r.NoFit))
+                deleted = (await Task.Run(() => RecycleService.DeletePermanently(r.NoFit.Select(n => n.Path)))).deleted.Count;
+            foreach (var f in sel.Where(f => !File.Exists(f.Path))) Results.Remove(f);
+            if (r.Unavailable) Result = "No se pudo usar la Papelera: no se borró nada.";
+            else
+            {
+                string text = L.F("{0} de {1} archivo(s) enviados a la Papelera.", moved, sel.Count);
+                if (deleted > 0) text += " " + L.F("Borrados para siempre: {0}.", deleted);
+                if (r.NoFit.Count > deleted) text += " " + L.F("No entran en la Papelera y quedaron donde estaban: {0}.", r.NoFit.Count - deleted);
+                Result = text;
+            }
+        }
+        catch (Exception ex) { Result = $"Error: {ex.Message}"; Log.Warn($"Finder delete: {ex.Message}"); }
+        finally { IsBusy = false; }
+    }
+
+    private static bool Unchanged(FoundFile f)
+    {
+        try { var i = new FileInfo(f.Path); return i.Exists && i.Length == f.Size && i.LastWriteTime == f.Modified; }
+        catch { return false; }
     }
 }
 

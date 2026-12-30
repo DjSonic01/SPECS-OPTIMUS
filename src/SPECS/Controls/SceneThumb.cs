@@ -27,6 +27,7 @@ public sealed class SceneThumb : IValueConverter
         if (scene is null) return null;
         const double w = 1280, h = 720, k = 0.3;
         scene.Resize(w, h);
+        (scene as ILoadScene)?.SetLoad(SceneLoad.Example);
         var lienzo = new Lienzo { Dpi = k };
         var dv = new DrawingVisual();
         using (var dc = dv.RenderOpen())

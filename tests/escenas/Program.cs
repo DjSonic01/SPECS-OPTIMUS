@@ -24,14 +24,23 @@ internal static class Program
         _ = new Application();   // registra pack:// (fuentes incluidas)
         SceneCatalog.Scenes["demo"] = () => new DemoScene();
         if (args is ["bench"]) { Bench(); return 0; }
+        // --carga 0.9: uso y temperatura con los que se dibujan las escenas que reaccionan a la PC
+        var load = SceneLoad.Example;
+        if (Array.IndexOf(args, "--carga") is var at and >= 0 && at + 1 < args.Length)
+        {
+            double x = double.Parse(args[at + 1]);
+            load = new SceneLoad(x, x, .3 + .6 * x, x, x * .6, 38 + 52 * x, 40 + 45 * x);
+            args = args[..at].Concat(args[(at + 2)..]).ToArray();
+        }
         if (args.Length < 5 || SceneCatalog.Create(args[0]) is not { } scene)
         {
-            Console.WriteLine($"uso: escenas <clave> <ancho> <alto> <salida.png> <t1> [t2 …]  |  escenas bench\nclaves: {string.Join(", ", SceneCatalog.Scenes.Keys)}");
+            Console.WriteLine($"uso: escenas <clave> <ancho> <alto> <salida.png> <t1> [t2 …] [--carga 0.9]  |  escenas bench\nclaves: {string.Join(", ", SceneCatalog.Scenes.Keys)}");
             return 1;
         }
         double w = double.Parse(args[1]), h = double.Parse(args[2]);
         var times = args[4..].Select(double.Parse).ToArray();
         var lienzo = new Lienzo();
+        (scene as ILoadScene)?.SetLoad(load);
 
         // capa fija
         var stillMs = new double[6];

@@ -185,6 +185,7 @@
                             <TextBlock Text="Ejecutar como administrador"/>
                         </StackPanel>
                     </Button>
+                    <views:NoticeBell Margin="0,0,10,0"/>
                     <Button Command="{Binding Widget.ToggleCommand}" Margin="0,0,10,0"
                             ToolTip="Muestra u oculta el widget flotante en el escritorio (se configura en Apariencia)">
                         <StackPanel Orientation="Horizontal">

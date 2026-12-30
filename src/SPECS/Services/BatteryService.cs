@@ -48,6 +48,20 @@ public static class BatteryService
         return g;
     }
 
+    /// <summary>Capacidad de diseño y a plena carga (mWh) y ciclos, o null si no hay batería o no lo informa.</summary>
+    public static (double Design, double Full, double? Cycles)? Capacity()
+    {
+        if (Wmi.First("SELECT Name FROM Win32_Battery") is null) return null;
+        var bs = Wmi.First("SELECT * FROM BatteryStaticData", @"root\wmi");
+        var bfc = Wmi.First("SELECT FullChargedCapacity FROM BatteryFullChargedCapacity", @"root\wmi");
+        if (bs is null || bfc is null) return null;
+        double design = Wmi.U64(bs, "DesignedCapacity"), full = Wmi.U64(bfc, "FullChargedCapacity");
+        ulong cycles = Wmi.U64(bs, "CycleCount");
+        // muchos equipos publican los ciclos en una clase aparte
+        if (cycles == 0 && Wmi.First("SELECT CycleCount FROM BatteryCycleCount", @"root\wmi") is { } cc) cycles = Wmi.U64(cc, "CycleCount");
+        return design > 0 && full > 0 ? (design, full, cycles > 0 ? cycles : null) : null;
+    }
+
     private static string BatteryStatus(int s) => s switch
     {
         1 => "Descargando",

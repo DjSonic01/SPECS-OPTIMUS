@@ -1,0 +1,103 @@
+<UserControl x:Class="Specs.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Specs.Controls">
+    <UserControl.Resources>
+        <DataTemplate x:Key="ChoiceChip">
+            <Border Background="{DynamicResource CardBrush}" CornerRadius="9" Padding="14,5">
+                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}"/>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,12,16">
+            <TextBlock Text="Historial" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Lo que pasó mientras SPECS OPTIMUS estaba abierto. Se guarda sólo en este equipo." Style="{StaticResource Dim}" Margin="0,2,0,12" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding StateNote}" Foreground="{DynamicResource SevWarningBrush}" TextWrapping="Wrap" Margin="2,0,0,8"
+                       Visibility="{Binding StateNote, Converter={StaticResource NullVis}}"/>
+            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}" ItemTemplate="{StaticResource ChoiceChip}"
+                     AutomationProperties.Name="Qué historial ver"/>
+
+            <!-- Uso y temperaturas -->
+            <StackPanel Visibility="{Binding IsUsage, Converter={StaticResource BoolVis}}">
+                <WrapPanel>
+                    <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Ranges}" SelectedItem="{Binding Range}" ItemTemplate="{StaticResource ChoiceChip}"
+                             Margin="0,0,24,0" AutomationProperties.Name="Período"/>
+                    <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" ItemTemplate="{StaticResource ChoiceChip}"
+                             AutomationProperties.Name="Qué valor dibujar"/>
+                </WrapPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding UsageNote}" Foreground="{DynamicResource SevWarningBrush}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Visibility="{Binding UsageNote, Converter={StaticResource NullVis}}"/>
+                        <ctl:TimeChart Height="300" Data="{Binding Usage}" AutomationProperties.Name="Gráfico del historial de uso y temperaturas"
+                                       AutomationProperties.HelpText="Con las flechas se recorren los puntos" FocusVisualStyle="{StaticResource FocusRing}"/>
+                        <ItemsControl ItemsSource="{Binding Series}" Margin="0,10,0,0">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Show}" Margin="0,0,22,8" AutomationProperties.Name="{Binding Name}">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="10" Height="10" CornerRadius="3" Margin="0,0,6,0" VerticalAlignment="Center"
+                                                        Background="{Binding ColorKey, Converter={StaticResource ResKeyBrush}}"/>
+                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Stats}" Style="{StaticResource Dim}" FontSize="11"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Línea punteada: temperaturas. Pasá el mouse o tocá un punto para ver la hora, los valores y los programas que más usaban."
+                                   Style="{StaticResource Dim}" FontSize="11" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Discos -->
+            <StackPanel Visibility="{Binding IsDisks, Converter={StaticResource BoolVis}}">
+                <Border Style="{StaticResource Card}" Visibility="{Binding DisksNote, Converter={StaticResource NullVis}}">
+                    <TextBlock Text="{Binding DisksNote}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Disks}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,10,0" Visibility="{Binding HasHealth, Converter={StaticResource BoolVis}}">
+                                            <TextBlock Text="Salud" Style="{StaticResource SectionLabel}"/>
+                                            <ctl:TimeChart Height="140" Data="{Binding Health}" AutomationProperties.Name="Salud del disco en el tiempo" FocusVisualStyle="{StaticResource FocusRing}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Visibility="{Binding HasWritten, Converter={StaticResource BoolVis}}">
+                                            <TextBlock Text="Datos escritos" Style="{StaticResource SectionLabel}"/>
+                                            <ctl:TimeChart Height="140" Data="{Binding Written}" AutomationProperties.Name="Datos escritos en el disco" FocusVisualStyle="{StaticResource FocusRing}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Batería -->
+            <Border Style="{StaticResource Card}" Visibility="{Binding IsBattery, Converter={StaticResource BoolVis}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding BatteryText}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                    <StackPanel Visibility="{Binding HasBatteryData, Converter={StaticResource BoolVis}}">
+                        <ctl:TimeChart Height="240" Margin="0,10,0,0" Data="{Binding Battery}" AutomationProperties.Name="Capacidad de la batería en el tiempo" FocusVisualStyle="{StaticResource FocusRing}"/>
+                        <TextBlock Text="Línea punteada: capacidad de diseño." Style="{StaticResource Dim}" FontSize="11" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

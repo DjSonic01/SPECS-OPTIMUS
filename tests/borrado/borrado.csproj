@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><RootNamespace>Specs</RootNamespace><NoWarn>CA1416</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <Using Include="Specs.Core" />
+    <Compile Include="../../src/SPECS/Core/DiskHealthRules.cs" />
+    <Compile Include="../../src/SPECS/Core/CleanRules.cs" />
+    <Compile Include="../../src/SPECS/Core/LogRules.cs" />
+    <Compile Include="../../src/SPECS/Core/PowerPlanRules.cs" />
+    <Compile Include="../../src/SPECS/Core/LeftoverRules.cs" />
+    <Compile Include="../../src/SPECS/Core/Log.cs" />
+    <Compile Include="../../src/SPECS/Core/Loc.cs" />
+    <Compile Include="../../src/SPECS/Core/ObservableObject.cs" />
+    <Compile Include="../../src/SPECS/Models/StorageModels.cs" />
+    <Compile Include="../../src/SPECS/Models/InfoModels.cs" />
+    <Compile Include="../../src/SPECS/Services/CleanupService.cs" />
+    <Compile Include="../../src/SPECS/Services/FileFinderService.cs" />
+    <Compile Include="../../src/SPECS/Services/RecycleService.cs" />
+  </ItemGroup>
+</Project>

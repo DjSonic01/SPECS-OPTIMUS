@@ -44,6 +44,9 @@ public sealed class MainViewModel : ObservableObject
     public BenchmarkViewModel Benchmarks { get; } = new();
     public SectionViewModel SensorsSection { get; } = new("Sensores", "", "Temperaturas, ventiladores, voltajes y consumo");
     public LiveMonitorViewModel LiveMonitor { get; } = new();
+    public ProgramUsageViewModel Programs { get; } = new();
+    public HistoryService HistoryRecorder { get; }
+    public HistoryViewModel History { get; }
     public SectionViewModel NetworkSection { get; } = new NetworkSectionViewModel("Red", "", "Adaptadores, IP, DNS, Wi-Fi y prueba de velocidad");
     public SectionViewModel PeripheralsSection { get; } = new("USB y audio", "", "Dispositivos USB, audio y batería");
     public ScoreViewModel Score { get; } = new();
@@ -89,21 +92,23 @@ public sealed class MainViewModel : ObservableObject
         Fps = new FpsViewModel(LiveMonitor);
         Settings.Widget = Widget;
         Alerts = new AlertService(LiveMonitor);
+        HistoryRecorder = new HistoryService(LiveMonitor);
+        History = new HistoryViewModel(HistoryRecorder);
         GameMode = new GameModeService();
         CleanupScheduler = new ScheduledCleanupService();
         Hotkeys = new HotkeyService(new HotkeyAction[]
         {
             new("fps", "Mostrar u ocultar el contador de FPS", "Ctrl+Shift+F", () => Fps.IsEnabled = !Fps.IsEnabled),
             new("widget", "Mostrar u ocultar los widgets", "", () => Widgets.ToggleAll()),
-            new("ram", "Liberar memoria RAM", "", () => Optimization.FreeRamCommand.Execute(null)),
+            new("ram", "Liberar memoria RAM", "", () => Optimization!.FreeRamCommand.Execute(null)),
             new("clean", "Limpieza rápida (categorías de la limpieza programada)", "", () => _ = CleanupScheduler.RunAsync(scheduled: false)),
-            new("gamemode", "Activar o desactivar el modo juego", "", () => Optimization.GameMode.Enabled = !Optimization.GameMode.Enabled),
+            new("gamemode", "Activar o desactivar el modo juego", "", () => Optimization!.GameMode.Enabled = !Optimization.GameMode.Enabled),
             new("open", "Abrir SPECS OPTIMUS", "", () => App.Tray?.ShowWindow()),
             new("power-cancel", "Cancelar apagados programados", "", () => PowerScheduleService.Instance.CancelAll()),
         });
         ConfigExtras = new ConfigExtrasViewModel(Alerts, Hotkeys);
         ConfigExtras.HotkeysChanged += () => Fps.RefreshHotkey();
-        Config = new ConfigViewModel(Settings, Widget, ConfigExtras);
+        Config = new ConfigViewModel(Settings, Widget, ConfigExtras) { History = History };
         Optimization = new OptimizationViewModel(Dashboard, GameMode);
 
         void Nav(string group, string name, string glyph, object vm, string tip)
@@ -111,6 +116,9 @@ public sealed class MainViewModel : ObservableObject
 
         Nav("GENERAL", "Panel", "", Dashboard, "Resumen visual del equipo y su estado");
         Nav("GENERAL", "Monitor en vivo", "", LiveMonitor, "Gráficos en tiempo real de uso, red y temperaturas");
+        Nav("GENERAL", "Consumo por programa", "\uE9D9", Programs, "Qué programas están usando el procesador, la memoria, el disco y la placa de video");
+        Nav("GENERAL", "Historial", "\uE81C", History, "Uso, temperaturas, salud de discos y batería a lo largo del tiempo");
+        Dashboard.ProgramsTarget = NavItems.First(n => n.ViewModel == Programs);
         Nav("GENERAL", "Contador de FPS", "", Fps, "Contador de cuadros por segundo superpuesto sobre juegos y programas");
         Nav("GENERAL", "Puntaje del sistema", "", Score, "Calificación 0–100 y recomendaciones");
         Nav("HARDWARE", "Procesador", "", CpuSection, CpuSection.Subtitle);
@@ -136,7 +144,6 @@ public sealed class MainViewModel : ObservableObject
         _selectedNav = (App.OpenConfigOnStart ? NavItems.FirstOrDefault(n => n.ViewModel == Config) : null)
                        ?? NavItems.FirstOrDefault(n => n.Name == AppSettings.Current.StartPage) ?? NavItems[0];
         _currentViewModel = _selectedNav.ViewModel;
-        if (_currentViewModel is DashboardViewModel or LiveMonitorViewModel or StorageViewModel) LiveMonitor.Subscribe(_currentViewModel);
 
         ExportCommand = new RelayCommand(Export);
         RefreshCommand = new RelayCommand(() => _ = LoadAsync());
@@ -154,6 +161,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (Benchmarks.IsRunning) return "Hay una prueba de rendimiento en curso.";
         if (NetworkHub.SpeedTest is SpeedTestViewModel { IsRunning: true }) return "Hay un Speed test en curso.";
+        if (NetworkHub.Diagnostics is NetDiagViewModel { IsRunning: true }) return "Hay un diagnóstico de red en curso.";
         if (Optimization.IsBusy || CleanupScheduler.IsRunning) return "Hay una limpieza en curso.";
         if (Drivers.IsWorking) return "Se están actualizando controladores.";
         if (WindowsHub.Uninstaller.IsBusy) return "Hay una desinstalación en curso.";
@@ -174,19 +182,45 @@ public sealed class MainViewModel : ObservableObject
         get => _selectedNav;
         set
         {
-            var old = _selectedNav?.ViewModel;
             if (Set(ref _selectedNav, value) && value is not null)
             {
                 SearchText = "";
-                if (old is not null) LiveMonitor.Unsubscribe(old);
                 CurrentViewModel = value.ViewModel;
-                if (value.ViewModel is DashboardViewModel or LiveMonitorViewModel or StorageViewModel) LiveMonitor.Subscribe(value.ViewModel);
+                SyncActivity();
                 OnPropertyChanged(nameof(CurrentTitle));
                 if (value.ViewModel is ScoreViewModel && !Score.IsLoading &&
                     (Benchmarks.CpuResult ?? (object?)Benchmarks.RamResult ?? Benchmarks.DiskResult) is not null)
                     RecomputeScore();
             }
         }
+    }
+
+    private bool _windowShown;
+    private object? _liveView;
+
+    /// <summary>La ventana principal está a la vista (ni oculta ni minimizada).</summary>
+    public void SetWindowShown(bool shown)
+    {
+        if (shown == _windowShown) return;
+        _windowShown = shown;
+        SyncActivity();
+    }
+
+    /// <summary>Sólo mide lo que se está mirando: lo demás queda detenido o en segundo plano.</summary>
+    private void SyncActivity()
+    {
+        var view = _windowShown ? SelectedNav?.ViewModel : null;
+        var live = view is DashboardViewModel or LiveMonitorViewModel or StorageViewModel ? view : null;
+        if (live != _liveView)
+        {
+            // primero la suscripción nueva: así el muestreo no se detiene y vuelve a arrancar
+            if (live is not null) LiveMonitor.Subscribe(live);
+            if (_liveView is not null) LiveMonitor.Unsubscribe(_liveView);
+            _liveView = live;
+        }
+        Dashboard.SetActive(ReferenceEquals(view, Dashboard));
+        Programs.SetActive(ReferenceEquals(view, Programs));
+        History.SetActive(ReferenceEquals(view, History));
     }
 
     public string Status { get => _status; set => Set(ref _status, value); }
@@ -314,6 +348,8 @@ public sealed class MainViewModel : ObservableObject
             Widget.RebuildRows(); // ordena las unidades del widget con tamaño y salud ya conocidos
         }
         catch (Exception ex) { Log.Error("Storage view failed", ex); }
+
+        HistoryRecorder.RecordDisks(_storageDevices);
 
         try { BuildDashboard(); }
         catch (Exception ex) { Log.Error("Dashboard build failed", ex); Dashboard.IsLoading = false; }
@@ -455,18 +491,24 @@ public sealed class MainViewModel : ObservableObject
 
     // ---------------- export ----------------
 
-    private void Export()
+    private async void Export()
     {
+        if (Views.ExportWindow.Ask() is not { } options) return;
+        bool hide = options.HidePersonal;
         var dlg = new SaveFileDialog
         {
-            Title = "Exportar informe de SPECS OPTIMUS",
-            FileName = $"SPECS-OPTIMUS-{Environment.MachineName}-{DateTime.Now:yyyyMMdd-HHmm}",
-            Filter = "Informe HTML (*.html)|*.html|Informe PDF (*.pdf)|*.pdf|JSON (*.json)|*.json|Texto (*.txt)|*.txt|CSV (*.csv)|*.csv"
+            Title = L.T("Exportar informe de SPECS OPTIMUS"),
+            // sin el nombre de la PC cuando se ocultan los datos
+            FileName = $"SPECS-OPTIMUS-{(hide ? L.T("informe") : Environment.MachineName)}-{DateTime.Now:yyyyMMdd-HHmm}",
+            DefaultExt = options.Extension,
+            Filter = options.Filter
         };
         if (dlg.ShowDialog() != true) return;
 
         try
         {
+            Status = L.T("Preparando el informe…");
+            var known = hide ? await Task.Run(PersonalData.Collect) : null;
             RecomputeScore();
             var data = new ReportData
             {
@@ -492,7 +534,15 @@ public sealed class MainViewModel : ObservableObject
                     Recommendations = Score.Recommendations.ToList(),
                 },
             };
-            ReportService.Export(data, dlg.FileName);
+            if (known is null) ReportService.Export(data, dlg.FileName);
+            else if (ReportService.ExportPrivate(data, dlg.FileName, known) is { Count: > 0 } leaks)
+            {
+                Log.Warn($"Report not saved, personal data left: {string.Join(", ", leaks)}");
+                Status = L.T("El informe no se guardó.");
+                Msg.Show(L.F("No se guardó el informe: todavía quedaban datos personales ({0}).", string.Join(", ", leaks.Select(L.T))),
+                    "SPECS OPTIMUS", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
             Status = L.F("Informe exportado: {0}", dlg.FileName);
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
             ShowToast(L.F("Informe exportado: {0}", System.IO.Path.GetFileName(dlg.FileName)));

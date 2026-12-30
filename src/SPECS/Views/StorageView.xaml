@@ -77,10 +77,10 @@
                                         <DataTemplate>
                                             <Grid Margin="0,2,18,2">
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="215"/>
+                                                    <ColumnDefinition Width="225"/>
                                                     <ColumnDefinition/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Dim}" FontSize="12"/>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="0,0,10,0"/>
                                                 <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" TextWrapping="Wrap"
                                                            Foreground="{Binding Severity, Converter={StaticResource SevBrush}}"/>
                                             </Grid>

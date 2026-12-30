@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Specs.Services;
+using Specs.ViewModels;
 
 namespace Specs.Controls;
 
@@ -39,8 +40,10 @@ public sealed class SkinBackdrop : FrameworkElement
             if (_scene is not null)
             {
                 // tiempo real, con tope para que la escena no salte al volver de estar detenida
-                _t += Math.Min(_clock.Elapsed.TotalSeconds, 0.1);
+                double dt = Math.Min(_clock.Elapsed.TotalSeconds, 0.1);
+                _t += dt;
                 _clock.Restart();
+                if (_live is not null) SmoothLoad(dt);
                 InvalidateVisual();
                 return;
             }
@@ -64,7 +67,8 @@ public sealed class SkinBackdrop : FrameworkElement
             SystemParameters.StaticPropertyChanged += OnSystemSetting;
             OnTheme();
         };
-        Unloaded += (_, _) => { _timer.Stop(); _resizeDelay.Stop(); Unhook(); };
+        Unloaded += (_, _) => { _timer.Stop(); _resizeDelay.Stop(); FollowLoad(false); Unhook(); };
+        DataContextChanged += (_, _) => { FollowLoad(false); OnTheme(); };
         IsVisibleChanged += (_, _) => OnTheme();   // ventana oculta en la bandeja → animación detenida
     }
 
@@ -103,7 +107,68 @@ public sealed class SkinBackdrop : FrameworkElement
             _timer.Start();
         }
         else _timer.Stop();
+        // también con las animaciones apagadas: el cuadro queda quieto, pero los números son los de la PC
+        FollowLoad(seen && _scene is ILoadScene);
         InvalidateVisual();
+    }
+
+    // ---------- Uso de la PC en las escenas ----------
+    private const double LoadSeconds = 0.7;   // constante del suavizado: en unos 2 s llega al valor real
+    private LiveMonitorViewModel? _live;      // no es null mientras se está suscripto
+    private SceneLoad _load = SceneLoad.Empty, _target = SceneLoad.Empty;
+
+    /// <summary>Se suscribe al monitor solo mientras hay una escena que lo usa y está a la vista.</summary>
+    private void FollowLoad(bool follow)
+    {
+        if (follow == (_live is not null)) return;
+        if (!follow)
+        {
+            _live!.Sampled -= OnSample;
+            _live.Unsubscribe(this);
+            _live = null;
+            return;
+        }
+        if ((DataContext as MainViewModel)?.LiveMonitor is not { } live) return;
+        _live = live;
+        live.Sampled += OnSample;
+        // lo último que se vio, para no esperar a la primera lectura
+        if (live.Cpu.Count > 0)
+            _target = Load(live.Cpu.CurrentValue, live.Ram.CurrentValue, live.HasGpu ? live.Gpu.CurrentValue : null,
+                AppSettings.MonDiskActivity ? live.Disk.CurrentValue : null,
+                live.CpuTempValue > 0 ? live.CpuTempValue : null, live.GpuTempValue > 0 ? live.GpuTempValue : null);
+        _load = _target;
+        live.Subscribe(this, LiveNeed.Background);
+    }
+
+    private static Specs.Core.AppSettings AppSettings => Specs.Core.AppSettings.Current;
+
+    private void OnSample(LiveSample s)
+    {
+        _target = Load(s.CpuPercent, s.RamPercent, s.GpuPercent, AppSettings.MonDiskActivity ? s.DiskPercent : null, s.CpuTempC, s.GpuTempC);
+        if (_timer.IsEnabled) return;
+        _load = _target;   // sin animación no hay quien lo acerque de a poco
+        InvalidateVisual();
+    }
+
+    private static SceneLoad Load(double cpu, double? ram, double? gpu, double? disk, double? cpuTemp, double? gpuTemp)
+    {
+        static double Part(double percent) => Math.Clamp(percent / 100, 0, 1);
+        static double? Maybe(double? percent) => percent is { } p ? Part(p) : null;
+        double use = Part(cpu);
+        // 40 a 90 °C; sin sensor, el uso
+        double temp = cpuTemp is { } deg ? Math.Clamp((deg - 40) / 50, 0, 1) : use;
+        return new SceneLoad(use, temp, ram > 0 ? Maybe(ram) : null, Maybe(gpu), Maybe(disk), cpuTemp, gpuTemp);
+    }
+
+    /// <summary>Acerca la carga que se muestra al valor real de a poco, sin saltos.</summary>
+    private void SmoothLoad(double dt)
+    {
+        double k = 1 - Math.Exp(-dt / LoadSeconds);
+        double Near(double from, double to) => from + (to - from) * k;
+        double? Maybe(double? from, double? to) => to is { } b ? Near(from ?? b, b) : null;
+        _load = new SceneLoad(Near(_load.Cpu, _target.Cpu), Near(_load.Temp, _target.Temp),
+            Maybe(_load.Ram, _target.Ram), Maybe(_load.Gpu, _target.Gpu), Maybe(_load.Disk, _target.Disk),
+            _target.CpuTempC, _target.GpuTempC);
     }
 
     private void Step()
@@ -192,6 +257,7 @@ public sealed class SkinBackdrop : FrameworkElement
         dc.DrawImage(_still, stale ? new Rect(0, 0, w, h) : new Rect(0, 0, _still!.PixelWidth / dpi, _still.PixelHeight / dpi));
         if (stale) dc.PushTransform(new ScaleTransform(w / bw, h / bh));
         _lienzo.Dpi = dpi;
+        (_scene as ILoadScene)?.SetLoad(_load);
         using (_lienzo.Begin(dc)) _scene!.Draw(_lienzo, bw, bh, _t);
         if (stale) dc.Pop();
     }

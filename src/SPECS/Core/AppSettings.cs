@@ -25,6 +25,10 @@ public sealed class AppSettings : IWidgetConfig
     /// <summary>Marca del archivo idioma.txt del instalador ya aplicado (para adoptar sólo una elección nueva).</summary>
     public long InstallerLanguageStamp { get; set; }
 
+    // 3.3 · Programas e Historial
+    /// <summary>Guardar el historial de uso, discos y batería.</summary>
+    public bool HistoryEnabled { get; set; } = true;
+
 
     // ======== Funciones de la versión 3.0 ========
     // Widgets adicionales
@@ -185,6 +189,17 @@ public sealed class AppSettings : IWidgetConfig
     public Dictionary<string, double> WidgetItemSizes { get; set; } = new();
     public string WidgetCoreMode { get; set; } = "Temperatura";
     public string WidgetGpuMode { get; set; } = "Temperatura";
+
+    // 3.3 · borrado
+    /// <summary>Salud de cada disco (clave: <see cref="DiskHealthRules.Key"/>). Reemplaza a <see cref="DiskHealthSeen"/>.</summary>
+    public Dictionary<string, DiskHealthMark> DiskHealthMarks { get; set; } = new();
+    /// <summary>Plan y modo de energía que había antes del modo juego, hasta restaurarlos ("" = nada pendiente).</summary>
+    public string GameModePrevScheme { get; set; } = "";
+    public string GameModePrevOverlay { get; set; } = "";
+    // 3.3 · informe
+    /// <summary>Exportar informe: ocultar los datos personales y último formato elegido.</summary>
+    public bool ReportHidePersonal { get; set; } = true;
+    public string ReportFormat { get; set; } = "html";
 
     /// <summary>
     /// Opciones JSON: se permiten NaN/Infinity (la posición del widget sin definir es NaN; sin esto

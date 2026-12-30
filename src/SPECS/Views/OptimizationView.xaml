@@ -84,7 +84,8 @@
                                         <ColumnDefinition/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAllowed}" VerticalAlignment="Center" Margin="0,0,14,0"
+                                              AutomationProperties.Name="{Binding Name}"/>
                                     <TextBlock Grid.Column="1" Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="18" Margin="0,0,12,0"
                                                Foreground="{DynamicResource AccentBrush}"/>
                                     <StackPanel Grid.Column="2">
@@ -98,6 +99,8 @@
                                         <TextBlock Text="{Binding Description}" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                                         <TextBlock Text="{Binding Warning}" Foreground="{DynamicResource SevWarningBrush}" FontSize="11.5" TextWrapping="Wrap"
                                                    Visibility="{Binding HasWarning, Converter={StaticResource BoolVis}}"/>
+                                        <TextBlock Text="{Binding Blocked}" Foreground="{DynamicResource SevWarningBrush}" FontSize="11.5" TextWrapping="Wrap"
+                                                   Visibility="{Binding IsBlocked, Converter={StaticResource BoolVis}}"/>
                                         <TextBlock Text="{Binding Status}" Foreground="{DynamicResource SevGoodBrush}" FontSize="11.5"/>
                                     </StackPanel>
                                     <TextBlock Grid.Column="3" Text="{Binding SizeText}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"
@@ -361,6 +364,8 @@
                                             <StackPanel Grid.Column="2">
                                                 <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding Folder}" Style="{StaticResource Dim}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                                                <TextBlock Text="{Binding NoteText}" Foreground="{DynamicResource SevWarningBrush}" FontSize="11.5"
+                                                           Visibility="{Binding Protected, Converter={StaticResource BoolVis}}"/>
                                             </StackPanel>
                                             <TextBlock Grid.Column="3" Text="{Binding SizeText}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="4" Text="{Binding ModifiedText}" Style="{StaticResource Dim}" HorizontalAlignment="Right" VerticalAlignment="Center"/>

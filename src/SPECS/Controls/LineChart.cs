@@ -73,6 +73,12 @@ public sealed class LineChart : ChartBase
         nameof(GridBrush), typeof(Brush), typeof(LineChart),
         new FrameworkPropertyMetadata(Brushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    public static readonly DependencyProperty BreakOnGapsProperty = DependencyProperty.Register(
+        nameof(BreakOnGaps), typeof(bool), typeof(LineChart),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    /// <summary>Sin relleno: los valores NaN dejan un hueco en la línea en lugar de dibujarse como cero.</summary>
+    public bool BreakOnGaps { get => (bool)GetValue(BreakOnGapsProperty); set => SetValue(BreakOnGapsProperty, value); }
+
     public IEnumerable? Series { get => (IEnumerable?)GetValue(SeriesProperty); set => SetValue(SeriesProperty, value); }
     public int Version { get => (int)GetValue(VersionProperty); set => SetValue(VersionProperty, value); }
     public double MaxValue { get => (double)GetValue(MaxValueProperty); set => SetValue(MaxValueProperty, value); }
@@ -162,6 +168,12 @@ public sealed class LineChart : ChartBase
                 return new Point(x, y);
             }
 
+            if (BreakOnGaps && !FillArea)
+            {
+                DrawWithGaps(dc, brush, values, startIdx, P);
+                continue;
+            }
+
             var geo = new StreamGeometry();
             using (var ctx = geo.Open())
             {
@@ -210,6 +222,25 @@ public sealed class LineChart : ChartBase
             dc.DrawEllipse(brush, null, last, 3.2, 3.2);
             dc.DrawEllipse(WithAlpha(brush, 60), null, last, 7, 7);
         }
+    }
+
+    private static void DrawWithGaps(DrawingContext dc, Brush brush, IReadOnlyList<double> values, int start, Func<int, Point> at)
+    {
+        var geo = new StreamGeometry();
+        using (var ctx = geo.Open())
+        {
+            bool open = false;
+            for (int i = start; i < values.Count; i++)
+            {
+                if (double.IsNaN(values[i])) { open = false; continue; }
+                if (!open) ctx.BeginFigure(at(i), false, false);
+                else ctx.LineTo(at(i), true, true);
+                open = true;
+            }
+        }
+        geo.Freeze();
+        dc.DrawGeometry(null, new Pen(brush, 2) { LineJoin = PenLineJoin.Round }, geo);
+        if (values.Count > start && !double.IsNaN(values[^1])) dc.DrawEllipse(brush, null, at(values.Count - 1), 3.2, 3.2);
     }
 
     private string FormatAxis(double v)

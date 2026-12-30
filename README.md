@@ -1,10 +1,12 @@
 **English** · [Español](LEEME.md)
 
-# SPECS OPTIMUS 3.2 — System Diagnostics and Optimization
+# SPECS OPTIMUS 3.3 — System Diagnostics and Optimization
 
 <img src="docs/img/logo.png" alt="SPECS OPTIMUS logo" width="180" align="right">
 
-An open-source Windows program that shows what your PC has and how it is running, and helps you keep it in shape: live gauges, temperatures, drive health, cleanup, scheduled shutdown and 28 skins. Available in English, Spanish and Portuguese.
+An open-source Windows program that shows what your PC has and how it is running, and helps you keep it in shape: live gauges, temperatures, drive health, cleanup, scheduled shutdown and 37 skins. Available in English, Spanish and Portuguese.
+
+SPECS OPTIMUS is a free, non-profit project, made as a hobby and shared as open source.
 
 It is an edition of [SPECS — System Insight](https://github.com/unupunct/SPECS) (MIT), by unupunct.
 
@@ -57,6 +59,14 @@ Screenshots of version 3.2 with a sample computer. Click an image to see it full
 - **System → Windows → Uninstall programs**: opens the original uninstaller and then looks for leftovers (folders, shortcuts, registry, autostart and tasks) with a confidence level. Files go to the Recycle Bin, and the registry and tasks are backed up in `%APPDATA%\SPECS\respaldos` before being removed.
 - Animated skins: **Classic Desktop XP** and three **Frutiger Aero** ones (aquatic, nature and aurora).
 - Animated skins: three **DJ Neon** variants (laser, vinyl and pulse) and two original underwater ones, **Abyssal City** and **Bioluminescent Trench**.
+- **Usage by program**: which program uses the processor, memory, disk, graphics card and network (network only as administrator), with the processes of a program grouped together and a notice in plain words when something is at its limit. It doesn't close programs: it has a button that opens Task Manager for that. "Disk" counts everything the program reads and writes.
+- **History**: usage and temperatures for today, 7 days, 30 days or a year, with the three programs that used the PC most at each moment, drive health and battery capacity. It keeps one record per minute while SPECS OPTIMUS is open, only on your PC (`%LOCALAPPDATA%\SPECS\historial`), and can be turned off or deleted in Settings.
+- **System → Windows → Problems**: what Windows logged in the last 30 or 90 days about blue screens, unexpected shutdowns, drives, drivers and crashing programs, explained in plain words and with things to try. Read-only. The causes are a guide, not a diagnosis.
+- **System → Network → Diagnosis**: tests the connection for 1, 10 or 60 minutes against your router, 1.1.1.1 (Cloudflare) and your DNS server; marks outages with their time, tells where the fault seems to be and saves a report for your provider.
+- **Report for sharing**: when exporting, "Hide my personal data" (on by default) removes names, serial numbers, addresses, the Wi-Fi network and user folders, and checks the file before saving it.
+- **Preferences backup** (Settings): exports and imports appearance, widgets, FPS, alerts and shortcuts in a `.specsoptimus` file, with a way back. It carries no computer data and nothing that makes the program act.
+- **Notification bell**, top right: the last 50 notices. Without the tray icon, notices are shown in their own window.
+- **Report a problem** (About): builds the text, shows it in full and opens GitHub so that you send it yourself.
 - **Speed test** (System → Network, "Speed test" tab) over Cloudflare's network: download, upload, latency and jitter, loaded latency (what feels like lag while downloading), rating for gaming, video calls, streaming and broadcasting, comparison with your plan's speed, Wi-Fi and metered connection warnings, short test and history. It only connects when you start it; if Cloudflare rejects the test, it offers to open speed.cloudflare.com in the browser.
 - **Languages: Spanish, English and Portuguese (Brazil).** The installer asks for the language and preselects the one the program already uses (on a new install, the Windows one, or English if Windows is in another language); you can change it later in **Settings → Program language**: SPECS OPTIMUS offers to restart and reopens with menus, windows, widget and tray in the new language. The texts are in `src/SPECS/Assets/Lang/strings.tsv` (columns: Spanish, English, Portuguese): editing that file is enough to fix or add a translation. Missing ones are logged to `%LOCALAPPDATA%\SPECS\logs\traducciones-faltantes-xx.txt`.
 - **Widget:** the time is shown as a clock (with date, or as an analog clock, never as bars) and the text size can be set globally and per item.
@@ -69,8 +79,8 @@ Screenshots of version 3.2 with a sample computer. Click an image to see it full
 
 Installers are in the [repository releases](https://github.com/DjSonic01/SPECS-OPTIMUS/releases).
 
-- **Recommended version: 3.2.**
-- **3.1**, **3.0** and **2.9** remain available as previous versions. **They have no automatic updates**: to move to a newer one you have to install it by hand.
+- **Recommended version: 3.3.**
+- **3.2**, **3.1**, **3.0** and **2.9** remain available as previous versions. 3.2 updates from within the program; **the earlier ones have no automatic updates** and the new one has to be installed by hand.
 - 3.1 and 3.0 had an optional notice of new versions that required typing the repository by hand; they don't download or install anything.
 
 ## Updates
@@ -106,7 +116,16 @@ Inside safe mode these work: computer information, storage and SMART (whatever r
 
 ## Scene skins
 
-**Buenos Aires by Night**, **Perito Moreno Glacier**, **Champions' Night**, **16-Bit Speed** and **8-Bit Adventure**. They are original scenes drawn by code; choose them in Appearance, and they stop when the window is minimized. With **Animate backgrounds** (also in Appearance) you can keep them still; if you don't touch it, the Windows animation setting is respected.
+**Buenos Aires by Night**, **Perito Moreno Glacier**, **Champions' Night**, **16-Bit Speed**, **8-Bit Adventure** and, since 3.3, nine that react to how hard the PC is working:
+
+- **16-Bit Chronicles:** turn-based combat; the blue window shows the usage and temperature of each component.
+- **Last Night:** a ruined street; the harder the PC works, the more people walk down the sidewalk.
+- **Midnight Mansion:** a cutaway house with its residents, a storm and candles that go out.
+- **Pop Comic:** a sixties comic page that comments on how your computer is doing.
+- **Engine Room:** steampunk, with brass dials showing the real data and the time.
+- **Underground Complex**, **Impossible Lab**, **Kingdom of Ink** and **Open Desktop**.
+
+They are original scenes drawn by code, except for the **Pop Comic** page, an AI-generated illustration (Canva) on which the program animates panels, sound effects and speech bubbles. Choose them in Appearance, and they stop when the window is minimized. With **Animate backgrounds** (also in Appearance) you can keep them still; if you don't touch it, the Windows animation setting is respected.
 
 ## Command line
 
@@ -124,13 +143,13 @@ Actions: `apagar` (shut down), `apagar-completo` (full shutdown), `reiniciar` (r
 
 ## Building
 
-Requires the .NET 8 SDK and NSIS. More detail in [BUILD.md](BUILD.md).
+Requires the .NET 10 SDK and NSIS. More detail in [BUILD.md](BUILD.md).
 
 ```powershell
 dotnet publish src/SPECS/SPECS.csproj -c Release -r win-x64 --self-contained true -o publish
 copy src\SPECS\Assets\Fonts\OFL-fuentes.txt publish\
 cd installer
-makensis -DSRCDIR=..\publish SPECS.nsi   # → SPECS-OPTIMUS-3.2-Instalador.exe
+makensis -DSRCDIR=..\publish SPECS.nsi   # → SPECS-OPTIMUS-3.3-Instalador.exe
 ```
 
 ## Testing
@@ -138,6 +157,10 @@ makensis -DSRCDIR=..\publish SPECS.nsi   # → SPECS-OPTIMUS-3.2-Instalador.exe
 ```powershell
 dotnet run --project tests/energia        # scheduling, boot and argument rules
 dotnet run --project tests/actualizacion  # new versions: published data, notes and when to update
+dotnet run --project tests/borrado        # Recycle Bin, cleanup, drive health, game mode and logs
+dotnet run --project tests/diagnostico    # Windows problems and network diagnosis
+dotnet run --project tests/historial      # history and usage by program
+dotnet run --project tests/privacidad     # report without personal data and preferences backup
 dotnet run --project tests/traducciones   # language table
 python3 tests/contraste.py                # theme and skin contrast
 bash tests/escenas/ver.sh bench           # skin scenes (Linux with Wine)
@@ -165,9 +188,9 @@ So that Windows SmartScreen and Defender show fewer warnings, the program and th
 
 SPECS OPTIMUS is a project by **Dj Sonic**, based on [SPECS — System Insight](https://github.com/unupunct/SPECS) by unupunct. The ideas and direction of this edition are by Dj Sonic, who defines the features and the design, and makes the decisions.
 
-It is developed with **AI-assisted programming**: Claude, by Anthropic, works as the programming assistant and, under that direction, writes code, tests and documentation.
+It is developed with **AI-assisted programming**: Claude, by Anthropic, works as the programming assistant and, under that direction, writes code, tests and documentation. The illustration of the Pop Comic skin was generated with AI (Canva).
 
-Since 3.1, before release every version goes through automated tests (scheduled shutdown, installer, translations, contrast and, since 3.2, updates) and through code and security reviews, also AI-assisted. The tests are in `tests/`.
+Since 3.1, before release every version goes through automated tests (scheduled shutdown, installer, translations, contrast, updates and, since 3.3, deletion, history, diagnosis and privacy) and through code and security reviews, also AI-assisted. The tests are in `tests/`.
 
 **Human code review:** [sawady](https://github.com/sawady), a programmer, reviewed the source code of several versions. This contribution was the review only, with no part in the programming.
 

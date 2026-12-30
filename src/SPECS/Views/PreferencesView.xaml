@@ -1,0 +1,18 @@
+<UserControl x:Class="Specs.Views.PreferencesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="COPIA DE PREFERENCIAS" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Guardá tu apariencia, widgets, contador de FPS, alertas, atajos, idioma, página de inicio y limpieza elegida en un archivo, para pasarlos a otra PC o recuperarlos." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                <WrapPanel>
+                    <Button Content="Exportar preferencias" Style="{StaticResource AccentButton}" Click="Export_Click" Margin="0,0,10,4" AutomationProperties.Name="Exportar preferencias"/>
+                    <Button Content="Importar preferencias" Click="Import_Click" Margin="0,0,10,4" AutomationProperties.Name="Importar preferencias"/>
+                    <Button x:Name="RestoreButton" Content="Volver a mis preferencias anteriores" Click="Restore_Click" Margin="0,0,0,4" AutomationProperties.Name="Volver a mis preferencias anteriores"/>
+                </WrapPanel>
+                <TextBlock x:Name="Status" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

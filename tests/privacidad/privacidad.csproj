@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><RootNamespace>Specs</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/SPECS/Core/PrivacyRules.cs" />
+    <Compile Include="../../src/SPECS/Core/PrivacyReport.cs" />
+    <Compile Include="../../src/SPECS/Core/PreferencesPortability.cs" />
+    <Compile Include="../../src/SPECS/Core/IssueLink.cs" />
+    <Compile Include="../../src/SPECS/Core/NoticeRules.cs" />
+    <Compile Include="../../src/SPECS/Core/AppSettings.cs" />
+    <Compile Include="../../src/SPECS/Core/WidgetConfig.cs" />
+    <Compile Include="../../src/SPECS/Core/AppInfo.cs" />
+    <Compile Include="../../src/SPECS/Core/SafeMode.cs" />
+    <Compile Include="../../src/SPECS/Core/Log.cs" />
+    <Compile Include="../../src/SPECS/Core/LogRules.cs" />
+    <Compile Include="../../src/SPECS/Core/DiskHealthRules.cs" />
+    <Compile Include="../../src/SPECS/Core/Loc.cs" />
+    <Compile Include="../../src/SPECS/Models/InfoModels.cs" />
+    <Compile Include="../../src/SPECS/Models/StorageModels.cs" />
+    <Compile Include="../../src/SPECS/Models/BenchmarkModels.cs" />
+    <Compile Include="../../src/SPECS/Models/ScoreModels.cs" />
+    <Compile Include="../../src/SPECS/Models/ReportData.cs" />
+    <Compile Include="../../src/SPECS/Services/ReportService.cs" />
+    <Compile Include="../../src/SPECS/Services/PdfWriter.cs" />
+    <EmbeddedResource Include="../../src/SPECS/Assets/Lang/strings.tsv" LogicalName="Specs.Assets.Lang.strings.tsv" />
+  </ItemGroup>
+</Project>

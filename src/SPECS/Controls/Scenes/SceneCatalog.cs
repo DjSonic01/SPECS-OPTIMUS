@@ -10,6 +10,15 @@ internal static class SceneCatalog
         ["campeones"] = () => new CampeonesScene(),
         ["veloz16"] = () => new Veloz16Scene(),
         ["aventura8"] = () => new Aventura8Scene(),
+        ["complejo"] = () => new ComplejoScene(),
+        ["laboratorio"] = () => new LaboratorioScene(),
+        ["tinta"] = () => new TintaScene(),
+        ["libre"] = () => new LibreScene(),
+        ["comic"] = () => new ComicScene(),
+        ["steampunk"] = () => new SteampunkScene(),
+        ["rpg"] = () => new RpgScene(),
+        ["zombis"] = () => new ZombisScene(),
+        ["mansion"] = () => new MansionScene(),
     };
 
     /// <summary>Escena nueva para esa clave, o null si la decoración no es una escena.</summary>

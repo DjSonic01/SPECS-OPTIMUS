@@ -4,6 +4,29 @@
 
 SPECS OPTIMUS is based on [SPECS — System Insight](https://github.com/unupunct/SPECS) by unupunct (MIT license). Up to 2.9 the program was called SPECS, "Dj Sonic Edition".
 
+## 3.3 — 2026-12-30
+
+### New
+- **Usage by program:** which program uses the processor, memory, disk, graphics card and network, with a notice in plain words.
+- **History:** usage and temperatures for today, 7 days, 30 days or a year, with the programs that used the PC most at each moment, and drive and battery health over time. It is kept only on your PC.
+- **Problems** (System → Windows): what Windows logged about blue screens, unexpected shutdowns, drives and crashing programs, explained and with things to try.
+- **Network diagnosis** (System → Network): tests the connection for 1, 10 or 60 minutes, marks outages, tells where the fault seems to be and saves a report.
+- **Notification bell:** the latest notices are kept and also shown without the tray icon.
+- **Report for sharing:** an option to hide your personal data.
+- **Preferences backup:** take your settings to another PC.
+- **Report a problem**, in About: shows the exact text before opening GitHub.
+- **Nine animated skins that react to how hard the PC is working** (37 in total): 16-Bit Chronicles, Last Night, Midnight Mansion, Pop Comic, Engine Room, Underground Complex, Impossible Lab, Kingdom of Ink and Open Desktop.
+
+### Improvements
+- Safer deletion: items that don't fit in the Recycle Bin are no longer deleted without asking, cleanup skips a misconfigured temp folder and doesn't pre-check program duplicates.
+- Lower usage when the window is closed or minimized.
+- The program's logs rotate on their own and no longer grow without limit.
+- Now based on .NET 10.
+
+### Fixed
+- Drive health alerts: two identical drives are no longer mixed up, and a slow decline also triggers an alert.
+- The power plan returns to the original even if the program closes abruptly during game mode.
+
 ## 3.2 — 2026-12-28
 
 ### New

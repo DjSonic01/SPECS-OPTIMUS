@@ -246,7 +246,9 @@ public static class AutorunsService
                 {
                     if (e.SourceFile.Length == 0 || !File.Exists(e.SourceFile)) break;
                     try { File.Copy(e.SourceFile, Path.Combine(dir, $"{stamp} inicio {Path.GetFileName(e.SourceFile)}"), true); } catch { }
-                    if (FileFinderService.Recycle(new[] { e.SourceFile }) != 1 && File.Exists(e.SourceFile))
+                    var r = RecycleService.Recycle(new[] { e.SourceFile });
+                    if (r.NoFit.Count > 0) return "No entra en la Papelera: no se borró nada.";
+                    if (r.Moved.Count != 1 && File.Exists(e.SourceFile))
                         return "Windows no dejó cambiarlo: abrí SPECS OPTIMUS como administrador.";
                     break;
                 }

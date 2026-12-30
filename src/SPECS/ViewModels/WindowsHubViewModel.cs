@@ -8,7 +8,7 @@ using Specs.Services;
 
 namespace Specs.ViewModels;
 
-/// <summary>Sección Windows: información del sistema, inicio automático y desinstalador.</summary>
+/// <summary>Sección Windows: información del sistema, inicio automático, desinstalador y problemas.</summary>
 public sealed class WindowsHubViewModel : ObservableObject
 {
     private string _tab = "Información";
@@ -17,7 +17,8 @@ public sealed class WindowsHubViewModel : ObservableObject
     public SectionViewModel Section { get; }
     public AutorunsViewModel Autoruns { get; } = new();
     public UninstallerViewModel Uninstaller { get; } = new();
-    public string[] Tabs { get; } = { "Información", "Inicio automático", "Desinstalar programas" };
+    public ProblemsViewModel Problems { get; } = new();
+    public string[] Tabs { get; } = { "Información", "Inicio automático", "Desinstalar programas", "Problemas" };
     public string Tab
     {
         get => _tab;
@@ -26,6 +27,7 @@ public sealed class WindowsHubViewModel : ObservableObject
             if (value is null || !Set(ref _tab, value)) return;
             if (value == "Inicio automático") Autoruns.EnsureLoaded();
             if (value == "Desinstalar programas") Uninstaller.EnsureLoaded();
+            if (value == "Problemas") Problems.EnsureLoaded();
         }
     }
 }
@@ -295,9 +297,17 @@ public sealed class UninstallerViewModel : ObservableObject
         IsBusy = true; Status = "Eliminando restos…";
         try
         {
-            var (removed, failed, backup) = await Task.Run(() => UninstallService.Remove(p, sel));
+            var (removed, failed, backup, noFit) = await Task.Run(() => UninstallService.Remove(p, sel));
+            int kept = noFit.Count;
+            if (noFit.Count > 0 && PermanentDelete.Confirm(noFit.Select(l => (l.Path, l.SizeBytes)).ToList()))
+            {
+                var (deleted, notDeleted) = await Task.Run(() => RecycleService.DeletePermanently(noFit.Select(l => l.Path)));
+                removed.AddRange(noFit.Where(l => deleted.Contains(l.Path)));
+                failed += notDeleted.Count;
+                kept = 0;
+            }
             foreach (var l in removed) Leftovers.Remove(l);
-            Status = L.F("Eliminados: {0}", removed.Count) + (failed > 0 ? L.F(" · no se pudieron eliminar: {0} (pueden estar en uso)", failed) : "") + (backup.Length > 0 ? L.T(" · respaldo del registro guardado.") : ".");
+            Status = L.F("Eliminados: {0}", removed.Count) + (failed > 0 ? L.F(" · no se pudieron eliminar: {0} (pueden estar en uso)", failed) : "") + (kept > 0 ? " · " + L.F("No entran en la Papelera y quedaron donde estaban: {0}.", kept) : "") + (backup.Length > 0 ? L.T(" · respaldo del registro guardado.") : ".");
             if (Leftovers.Count == 0 && !UninstallService.StillInstalled(p)) DropProgram(p);
         }
         catch (Exception ex) { Status = L.F("Error al eliminar: {0}", ex.Message); }

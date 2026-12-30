@@ -79,7 +79,8 @@ public static class LeftoverRules
     {
         if (string.IsNullOrWhiteSpace(path)) return true;
         string p;
-        try { p = Path.GetFullPath(path).TrimEnd('\\', '/'); } catch { return true; }
+        // fuera de Windows (pruebas) las rutas de Windows se comparan tal como vienen
+        try { p = (OperatingSystem.IsWindows() ? Path.GetFullPath(path) : path).TrimEnd('\\', '/'); } catch { return true; }
         if (p.Length <= 3) return true;                                   // «C:» o «C:\»
         var segments = p.Split('\\', '/', StringSplitOptions.RemoveEmptyEntries);
         if (segments.Length < 2) return true;

@@ -4,7 +4,7 @@
 
 ```
 SPECS.sln
-└── src/SPECS/                 WPF app, .NET 8, MVVM
+└── src/SPECS/                 WPF app, .NET 10, MVVM
     ├── App.xaml(.cs)          startup, theme, VM→View DataTemplates, global exception guard
     ├── app.manifest           asInvoker, PerMonitorV2 DPI, Win10/11
     ├── Core/                  ObservableObject, RelayCommand, Log, converters, localization, AppInfo (version),

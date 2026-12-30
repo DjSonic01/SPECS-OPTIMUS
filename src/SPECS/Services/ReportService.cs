@@ -6,20 +6,6 @@ using Specs.Models;
 
 namespace Specs.Services;
 
-public sealed class ReportData
-{
-    public DateTime Generated { get; } = DateTime.Now;
-    public string ComputerName { get; init; } = Environment.MachineName;
-    public string UserName { get; init; } = Environment.UserName;
-    /// <summary>Section name -> groups of key/value facts.</summary>
-    public Dictionary<string, List<InfoGroup>> Sections { get; init; } = new();
-    public List<StorageDevice> Storage { get; init; } = new();
-    public DiskBenchmarkResult? DiskBenchmark { get; init; }
-    public CpuBenchmarkResult? CpuBenchmark { get; init; }
-    public RamBenchmarkResult? RamBenchmark { get; init; }
-    public SystemScore? Score { get; init; }
-}
-
 public static class ReportService
 {
     public static void Export(ReportData data, string path)
@@ -41,6 +27,25 @@ public static class ReportService
             case ".pdf": ExportPdf(data, path); break;
             default: ExportTxt(data, path); break;
         }
+    }
+
+    /// <summary>
+    /// Exporta sin datos personales. Primero se arma en un archivo aparte y se revisa: si quedó algún dato conocido,
+    /// no se guarda nada y se devuelve qué clase de dato era (lista vacía = guardado).
+    /// </summary>
+    public static List<string> ExportPrivate(ReportData data, string path, IEnumerable<SensitiveValue> known)
+    {
+        var scrubber = new Scrubber(known, L.T("oculto"));
+        var clean = PrivacyReport.Redact(data, scrubber);
+        var temp = Path.Combine(Path.GetTempPath(), $"specs-informe-{Guid.NewGuid():N}{Path.GetExtension(path)}");
+        try
+        {
+            Export(clean, temp);
+            var leaks = scrubber.Leaks(PrivacyReport.ReadableText(temp) + "\n" + PrivacyReport.AllText(clean));
+            if (leaks.Count == 0) File.Copy(temp, path, overwrite: true);
+            return leaks;
+        }
+        finally { try { File.Delete(temp); } catch { } }
     }
 
     // ---------- TXT ----------
@@ -323,7 +328,7 @@ public static class ReportService
                 {
                     if (dr.DriveType != DriveType.Fixed || !dr.IsReady || dr.TotalSize <= 0) continue;
                     double used = 1 - (double)dr.AvailableFreeSpace / dr.TotalSize;
-                    string label = $"{dr.Name.TrimEnd('\\')} {dr.VolumeLabel}".Trim();
+                    string label = d.HidePersonal ? dr.Name.TrimEnd('\\') : $"{dr.Name.TrimEnd('\\')} {dr.VolumeLabel}".Trim();
                     drives.Add((label, used, L.F("{0:0} % · libre {1}", used * 100, Format.Bytes((ulong)dr.AvailableFreeSpace)), used < 0.75 ? Green : used < 0.9 ? Amber : Red));
                 }
                 catch { }

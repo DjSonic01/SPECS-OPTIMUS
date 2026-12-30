@@ -359,7 +359,7 @@ public static class UninstallService
 
     // ------------------------------------------------------------ borrar
     /// <summary>Borra lo marcado: archivos y carpetas a la Papelera; registro y tareas con respaldo previo.</summary>
-    public static (List<Leftover> removed, int failed, string backup) Remove(InstalledProgram p, IEnumerable<Leftover> items)
+    public static (List<Leftover> removed, int failed, string backup, List<Leftover> noFit) Remove(InstalledProgram p, IEnumerable<Leftover> items)
     {
         Directory.CreateDirectory(BackupDir);
         string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
@@ -368,6 +368,7 @@ public static class UninstallService
         string backup = System.IO.Path.Combine(BackupDir, $"{stamp} {safeName}");
         int ok = 0, failed = 0, regN = 0;
         var removed = new List<Leftover>();
+        var noFit = new List<Leftover>();   // la pantalla pregunta aparte por estos
         var roots = ProtectedRoots().ToList();
         foreach (var it in items)
         {
@@ -378,7 +379,9 @@ public static class UninstallService
                 {
                     case "Carpeta" or "Acceso directo":
                         if (LeftoverRules.IsProtected(it.Path, roots)) { failed++; break; }   // segunda verificación antes de borrar
-                        if (FileFinderService.Recycle(new[] { it.Path }) == 1 || (!File.Exists(it.Path) && !Directory.Exists(it.Path))) ok++; else failed++;
+                        if (!File.Exists(it.Path) && !Directory.Exists(it.Path)) { ok++; break; }   // ya no está
+                        var r = RecycleService.Recycle(new[] { it.Path });
+                        if (r.Moved.Count == 1) ok++; else if (r.NoFit.Count == 1) noFit.Add(it); else failed++;
                         break;
                     case "Registro" or "Inicio automático":
                         // segunda verificación: nunca borrar claves raíz ni carpetas compartidas como «Software\Microsoft»
@@ -415,7 +418,7 @@ public static class UninstallService
             if (ok > before) removed.Add(it);
         }
         Log.Info($"Leftovers of '{p.Name}': {ok} removed, {failed} failed");
-        return (removed, failed, Directory.Exists(backup) ? backup : "");
+        return (removed, failed, Directory.Exists(backup) ? backup : "", noFit);
     }
 
     internal static void RunReg(string args)

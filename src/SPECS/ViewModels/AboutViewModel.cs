@@ -16,7 +16,10 @@ public sealed class AboutViewModel : ObservableObject
         "• Actualizaciones: aviso de versiones nuevas y actualización desde el programa, con un instalador que no deja una versión a medias.",
         "• Apagado programado: apagar, reiniciar o suspender a una hora, en un rato o cuando se cumplan condiciones, con aviso para cancelar o posponer; mantener despierto y línea de comandos.",
         "• Modo seguro: reinicio de una sola vez (el siguiente vuelve al modo normal) y SPECS OPTIMUS funcionando dentro, con funciones limitadas.",
-        "• Apariencia: 7 temas, editor de temas con imagen de fondo, 28 skins (17 animadas, con opción para dejarlas quietas; las 5 nuevas: Buenos Aires de Noche, Glaciar Perito Moreno, Noche de Campeones, Velocidad 16-Bit y Aventura 8-Bit), 19 fuentes y transparencia.",
+        "• Apariencia: 7 temas, editor de temas con imagen de fondo, 37 skins (26 animadas, con opción para dejarlas quietas; nueve reaccionan al uso de la PC), 26 fuentes y transparencia.",
+        "• Consumo por programa e Historial de uso, temperaturas, discos y batería, guardado solo en tu PC.",
+        "• Problemas de Windows explicados en palabras simples y diagnóstico de red con detección de cortes.",
+        "• Informe sin datos personales, copia de preferencias, campana de avisos y reporte de problemas.",
         "• Monitor en vivo con gráficos de CPU, RAM, GPU, red y discos; temperatura real del procesador (con PawnIO o, como alternativa, Core Temp), uso y temperatura por núcleo (al estilo de SpeedFan) y temperatura por zona de la placa de video sobre un mapa de la placa (NVIDIA, AMD e Intel Arc).",
         "• Contador de FPS sobre los juegos (método de PresentMon) con tiempo de cuadro, 1 % bajo, datos de CPU, GPU y RAM e historial de partidas.",
         "• Optimización: limpieza de basura y navegadores (también programada), liberación de RAM, archivos grandes y duplicados, y modo juego.",
@@ -39,6 +42,7 @@ public sealed class AboutViewModel : ObservableObject
         "gráficos con temperatura por zona, almacenamiento con salud SMART, sensores, red, monitor en vivo con gráficos, núcleos del procesador, contador de FPS, " +
         "historial de partidas, varios widgets de escritorio, alertas, modo juego, gestor de inicio automático, " +
         "desinstalador con búsqueda de restos, limpieza programada, buscador de archivos grandes y duplicados, " +
+        "consumo por programa, historial de uso y temperaturas, problemas de Windows explicados, diagnóstico de red, " +
         "controladores con actualización automática, apagado programado y reinicio en modo seguro, pruebas de rendimiento con historial y un puntaje general con recomendaciones.";
 
     /// <summary>
@@ -48,9 +52,10 @@ public sealed class AboutViewModel : ObservableObject
     private static readonly string[] CreditLines =
     {
         "Basado en SPECS — System Insight © 2026 unupunct (licencia MIT).",
-        "Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic",
+        "Copyright (c) 2026 unupunct · Copyright (c) 2026 Dj Sonic (modifications)",
+        "Revisión de código: sawady (github.com/sawady).",
         "Sensores provistos por LibreHardwareMonitor 0.9.6 (licencia MPL-2.0), que usa el driver PawnIO en lugar de WinRing0.",
-        "Fuentes incluidas (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots y Chakra Petch.",
+        "Fuentes incluidas (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots, Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC, Bangers y Rye.",
         "La optimización del sistema toma como modelo a BleachBit (limpieza) y Mem Reduct (memoria), proyectos de código abierto.",
         "El contador de FPS usa el mismo método que PresentMon (Intel, licencia MIT): eventos de Windows ETW.",
         "",
@@ -82,6 +87,7 @@ public sealed class AboutViewModel : ObservableObject
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SPECS");
 
     public RelayCommand OpenRepoCommand { get; } = new(() => Open("https://github.com/DjSonic01/SPECS-OPTIMUS"));
+    public RelayCommand OpenReviewerCommand { get; } = new(() => Open("https://github.com/sawady"));
     public RelayCommand OpenOriginalCommand { get; } = new(() => Open("https://github.com/unupunct/SPECS"));
     public RelayCommand OpenPawnCommand { get; } = new(() => Open("https://pawnio.eu/"));
     public RelayCommand CpuTempHelpCommand { get; } = new(Views.CpuTempHelpWindow.ShowHelp);

@@ -57,8 +57,9 @@ public sealed class ScheduledCleanupService
                 bool admin = CleanupService.IsAdmin();
                 foreach (var t in CleanupService.BuildTargets())
                 {
-                    bool wanted = names.Count > 0 ? names.Contains(t.Name) : !t.HasWarning && !t.RequiresAdmin && t.BlockingProcesses.Length == 0;
+                    bool wanted = names.Count > 0 ? names.Contains(t.Name) : !t.OptIn && !t.HasWarning && !t.RequiresAdmin && t.BlockingProcesses.Length == 0;
                     if (!wanted) continue;
+                    if (t.IsBlocked) { skip.Add(L.F("{0} (la carpeta temporal no es segura)", L.T(t.Name))); continue; }
                     if (t.RequiresAdmin && !admin) { skip.Add(L.F("{0} (requiere administrador)", L.T(t.Name))); continue; }
                     if (CleanupService.RunningBlocker(t) is { } b) { skip.Add(L.F("{0} ({1} abierto)", L.T(t.Name), b)); continue; }
                     try { total += CleanupService.Clean(t).freed; }

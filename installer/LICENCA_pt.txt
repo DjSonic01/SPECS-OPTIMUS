@@ -1,14 +1,14 @@
-SPECS OPTIMUS — Diagnóstico e Otimização do Sistema (versão 3.2)
+SPECS OPTIMUS — Diagnóstico e Otimização do Sistema (versão 3.3)
 
 O SPECS OPTIMUS é uma edição redesenhada, disponível em espanhol, inglês e
 português, com gráficos, aparências, widget, contador de FPS, otimização do
 sistema e instalador, baseada no projeto de código aberto SPECS — System Insight
 (https://github.com/unupunct/SPECS).
 
-NOVIDADES DA 3.2: aviso de versões novas com as novidades, botão "Procurar
-atualizações" em Configurações, atualização pelo próprio programa (só avisar,
-baixar e perguntar, ou automática) e instalador que não deixa uma versão pela
-metade.
+NOVIDADES DA 3.3: consumo por programa, histórico de uso e temperaturas,
+problemas do Windows explicados em palavras simples, diagnóstico de rede, sino
+de avisos, relatório sem dados pessoais, cópia de preferências, relatar um
+problema e exclusão mais segura.
 
 AVISO: desligar, reiniciar, sair da conta e reiniciar no modo de segurança
 encerram a sessão do Windows e podem fazer perder o trabalho não salvo,
@@ -17,17 +17,18 @@ estiver aberto. Para o modo de segurança você vai precisar da senha da conta
 (não do PIN) e, se o disco usa BitLocker, da chave de recuperação. O programa é
 fornecido sem garantias (veja a licença abaixo).
 
-Créditos: edição assinada por Dj Sonic. Contribuições desta edição:
-desligamento programado e modo de segurança; atualização pelo programa;
-instalador próprio e nome SPECS OPTIMUS; tradução para inglês e português;
-interface com gráficos, temas, skins animadas e editor de temas; widgets de
-área de trabalho; monitor ao vivo com temperatura real e detalhe por núcleo;
-temperatura por zona da placa de vídeo (NVIDIA, AMD e Intel); teste de
-velocidade da internet (Cloudflare);
-contador de FPS e histórico de partidas; otimização e limpeza; gerenciador de
-inicialização automática; desinstalador com busca de restos; atualização de
-drivers; testes de desempenho, alertas, pontuação do sistema e relatórios
-(detalhe completo em Sobre -> Créditos e licenças).
+Créditos: edição assinada por Dj Sonic. Contribuições desta edição: consumo por
+programa e histórico; problemas do Windows e diagnóstico de rede; relatório sem
+dados pessoais; desligamento programado e modo de segurança; atualização pelo
+programa; instalador próprio e nome SPECS OPTIMUS; tradução para inglês e
+português; interface com gráficos, temas, skins animadas e editor de temas;
+widgets de área de trabalho; monitor ao vivo com temperatura real e detalhe por
+núcleo; temperatura por zona da placa de vídeo (NVIDIA, AMD e Intel); teste de
+velocidade da internet (Cloudflare); contador de FPS e histórico de partidas;
+otimização e limpeza; gerenciador de inicialização automática; desinstalador
+com busca de restos; atualização de drivers; testes de desempenho, alertas,
+pontuação do sistema e relatórios (detalhe completo em Sobre -> Créditos e
+licenças).
 
 É distribuído sob a mesma licença MIT do projeto original, cujo texto completo
 é reproduzido a seguir (deve ser mantido em todas as cópias; o texto legal
@@ -37,7 +38,7 @@ válido é o original em inglês):
 MIT License
 
 Copyright (c) 2026 unupunct
-Modifications Copyright (c) 2026 Dj Sonic
+Copyright (c) 2026 Dj Sonic (modifications)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -58,9 +59,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ------------------------------------------------------------------------
 
+Revisão de código: sawady (github.com/sawady).
+
 Componentes de terceiros: LibreHardwareMonitorLib (MPL-2.0).
 
 Fontes incluídas (SIL Open Font License 1.1): Press Start 2P, VT323, Orbitron,
 Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium,
-Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots
-e Chakra Petch (cada uma © de seus autores, distribuídas via Fontsource).
+Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots,
+Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC,
+Bangers e Rye (cada uma © de seus autores, distribuídas via Google Fonts e Fontsource).

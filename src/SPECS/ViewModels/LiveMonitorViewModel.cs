@@ -58,12 +58,21 @@ public sealed class LiveSeries : ObservableObject, IChartSeries
     public int Version => ++_version;
 }
 
+/// <summary>
+/// Cuánto necesita quien se suscribe: <see cref="Full"/> es una pantalla que muestra todo; <see cref="Background"/> es algo
+/// que sólo registra o avisa (alertas, historial) y se conforma con una muestra liviana cada 5 segundos.
+/// </summary>
+public enum LiveNeed { Background, Full }
+
 /// <summary>Muestreo periódico de CPU, RAM, disco, GPU, red y temperaturas. Lo usan el Panel y el Monitor en vivo.</summary>
 public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
 {
     private readonly LiveMonitorService? _service;   // null si no se pudo iniciar
     private readonly DispatcherTimer _timer;
-    private readonly HashSet<object> _subscribers = new();
+    private readonly Dictionary<object, LiveNeed> _subscribers = new();
+    private bool _light;
+    /// <summary>Cada lectura, en el hilo de la interfaz: la usan las alertas y el historial.</summary>
+    public event Action<LiveSample>? Sampled;
     private bool _paused;
     private int _tick;
 
@@ -240,7 +249,7 @@ public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
             if (value < 1) value = 1;
             AppSettings.Current.LiveIntervalSeconds = value;
             AppSettings.Current.Save();
-            _timer.Interval = TimeSpan.FromSeconds(value);
+            ApplyInterval();
             OnPropertyChanged();
             OnPropertyChanged(nameof(SubtitleText));
         }
@@ -276,9 +285,32 @@ public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
         TogglePauseCommand = new RelayCommand(() => IsPaused = !IsPaused);
     }
 
-    /// <summary>Cada vista que muestra datos en vivo se suscribe; el muestreo corre mientras haya alguien mirando.</summary>
-    public void Subscribe(object who) { _subscribers.Add(who); if (!_timer.IsEnabled) { _timer.Start(); Tick(); } }
-    public void Unsubscribe(object who) { _subscribers.Remove(who); if (_subscribers.Count == 0) _timer.Stop(); }
+    /// <summary>Cada vista que muestra datos en vivo se suscribe; el muestreo corre mientras haya alguien suscripto.</summary>
+    public void Subscribe(object who, LiveNeed need = LiveNeed.Full)
+    {
+        _subscribers[who] = need;
+        bool wasLight = _light;
+        ApplyInterval();
+        if (!_timer.IsEnabled) { _timer.Start(); Tick(); }
+        else if (wasLight && !_light) Tick();   // vuelve a haber alguien mirando: datos completos ya
+    }
+
+    public void Unsubscribe(object who)
+    {
+        _subscribers.Remove(who);
+        if (_subscribers.Count == 0) _timer.Stop();
+        else ApplyInterval();
+    }
+
+    /// <summary>Con sólo suscriptores de segundo plano: muestra liviana cada 5 s.</summary>
+    private void ApplyInterval()
+    {
+        _light = _subscribers.Count > 0 && _subscribers.Values.All(n => n == LiveNeed.Background);
+        var interval = TimeSpan.FromSeconds(_light ? BackgroundSeconds : Math.Max(1, AppSettings.Current.LiveIntervalSeconds));
+        if (_timer.Interval != interval) _timer.Interval = interval;
+    }
+
+    private const int BackgroundSeconds = 5;
 
     // Compatibilidad con el código anterior.
     public void Start() => Subscribe(this);
@@ -288,15 +320,21 @@ public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
 
     private void Tick()
     {
-        if (IsPaused || _service is not { } service) return;
+        if (_service is not { } service) return;
+        // la pausa congela las pantallas, pero las alertas y el historial siguen
+        bool paused = IsPaused;
+        if (paused && !_subscribers.Values.Contains(LiveNeed.Background)) return;
         if (Interlocked.Exchange(ref _busy, 1) == 1) return;
+        bool light = _light || paused;
         Task.Run(() =>
         {
             try
             {
-                var s = service.Sample();
+                var s = service.Sample(light);
                 System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
                 {
+                    Sampled?.Invoke(s);
+                    if (paused) return;
                     Cpu.Push(s.CpuPercent, $"{s.CpuPercent:0} %");
                     Ram.Push(s.RamPercent, $"{s.RamUsedGb:0.0} / {s.RamTotalGb:0.0} GB");
                     Disk.Push(s.DiskPercent, $"{s.DiskPercent:0} %");
@@ -308,12 +346,17 @@ public sealed class LiveMonitorViewModel : ObservableObject, IDisposable
                     if (s.CpuTempC is { } ct) { CpuTempSeries.Push(ct, $"{ct:0} °C"); CpuTempValue = ct; CpuTempHint = ""; }
                     else { CpuTempValue = 0; CpuTempHint = SafeMode.Active ? "" : SensorService.Instance.CpuTempHint; }   // sin lectura real no se muestra un valor viejo
                     CpuTempMissing = SensorService.Instance.CpuTempMissing;
-                    UpdateCoreTemps(s.CoreTemps);
-                    UpdateCores(s.Cores);
-                    UpdateGpus(s.Gpus);
+                    // la muestra liviana no trae núcleos, zonas ni batería: queda lo último que se vio
+                    if (!s.Light)
+                    {
+                        UpdateCoreTemps(s.CoreTemps);
+                        UpdateCores(s.Cores);
+                        UpdateGpus(s.Gpus);
+                    }
                     if (s.GpuTempC is { } gt) { GpuTempSeries.Push(gt, $"{gt:0} °C"); GpuTempValue = gt; }
                     CpuTemp = s.CpuTempC is { } a ? $"{a:0} °C" : "n/d";
                     GpuTemp = s.GpuTempC is { } b ? $"{b:0} °C" : "n/d";
+                    if (s.Light) { Version = ++_tick; return; }
                     Battery = s.BatteryPercent is { } bat ? $"{bat} %" : "n/d";
                     BatteryValue = s.BatteryPercent ?? 0;
                     HasBattery = s.BatteryPercent is not null;

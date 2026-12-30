@@ -35,6 +35,9 @@ public sealed class TrayService : IDisposable
         // En modo seguro no hay ícono: así cerrar cierra y minimizar deja el programa en la barra de tareas.
         if (AppSettings.Current.TrayIcon && _icon is null && !SafeMode.Active) Create();
         else if (!AppSettings.Current.TrayIcon && _icon is not null) { _icon.Visible = false; _icon.Dispose(); _icon = null; }
+        // el texto del ícono muestra CPU y RAM: con la ventana oculta le alcanza con la muestra liviana
+        if (_icon is not null) _vm.LiveMonitor.Subscribe(this, LiveNeed.Background);
+        else _vm.LiveMonitor.Unsubscribe(this);
     }
 
     private void Create()
@@ -107,11 +110,16 @@ public sealed class TrayService : IDisposable
         _icon.Text = text.Length > 127 ? text[..127] : text;
     }
 
-    /// <summary>Globo de notificación junto al reloj.</summary>
+    /// <summary>Aviso: queda en la campana y se muestra junto al reloj (o en una ventana propia si no hay ícono).</summary>
     public void Notify(string title, string text, Action? click = null)
+        => NoticeService.Instance.Post(title, text,
+            click?.Method.DeclaringType == typeof(Views.UpdateWindow) ? NoticeKind.Update : NoticeKind.Info, click);
+
+    /// <summary>Globo de notificación junto al reloj (textos ya traducidos).</summary>
+    internal void Balloon(string title, string text, Action? click)
     {
         _balloonClick = click;
-        try { _icon?.ShowBalloonTip(4000, L.T(title), L.T(text), WinForms.ToolTipIcon.Info); } catch { }
+        try { _icon?.ShowBalloonTip(4000, title, text, WinForms.ToolTipIcon.Info); } catch { }
     }
 
     /// <summary>Esconde la ventana en la bandeja (sin botón en la barra de tareas).</summary>

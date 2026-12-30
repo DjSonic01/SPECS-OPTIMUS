@@ -1,4 +1,32 @@
-Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P"
+SPECS OPTIMUS incluye estas fuentes, cada una con sus derechos y bajo la misma licencia:
+SPECS OPTIMUS includes these fonts, each with its own copyright and under the same license:
+
+Almendra: Copyright (c) 2011-2012, Ana Sanfelippo (anasanfe@gmail.com), with Reserved Font Name 'Almendra'
+Audiowide: Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Name "Audiowide"
+Bangers: Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)
+Bebas Neue: Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue)
+Bungee: Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
+Chakra Petch: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
+Exo 2: Copyright 2013 The Exo 2 Project Authors (https://github.com/googlefonts/Exo-2.0)
+IM FELL English SC: © 2007 Igino Marini (www.iginomarini.com) With Reserved Font Name IM FELL English SC
+Jersey 15: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
+JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Jost: Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)
+Michroma: Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
+Monoton: Copyright (c) 2011 by vernon adams. All rights reserved.
+Orbitron: Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: "Orbitron".
+Oxanium: Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium)
+Pixelify Sans: Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+Press Start 2P: Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P"
+Rajdhani: Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)
+Righteous: Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Name "Righteous"
+Russo One: Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name "Russo"
+Rye: Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Rye.
+Share Tech Mono: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (post@carrois.com www.carrois.com), with Reserved Font Name 'Share'
+Silkscreen: Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen)
+Teko: Copyright 2023 The Teko Project Authors (https://www.github.com/googlefonts/teko)
+VT323: Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
+Zen Dots: Copyright 2021 The Dots Project Authors (https://github.com/googlefonts/zen-dots)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

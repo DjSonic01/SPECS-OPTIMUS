@@ -1,0 +1,11 @@
+name: "Reportar una falla"
+description: "Algo no anda como debería"
+labels: ["bug"]
+body:
+  - type: textarea
+    id: body
+    attributes:
+      label: "Qué pasó"
+      description: "Contá qué hiciste, qué pasó y qué esperabas. Es público: no pongas datos personales."
+    validations:
+      required: true

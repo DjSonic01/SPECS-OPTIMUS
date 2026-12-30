@@ -9,7 +9,7 @@ ManifestDPIAware true
 !define FULLNAME  "SPECS OPTIMUS - Diagnóstico y Optimización del Sistema"
 ; La versión se escribe solo acá (o se pasa con -DVERSION=x.y.z)
 !ifndef VERSION
-  !define VERSION "3.2.0"
+  !define VERSION "3.3.0"
 !endif
 ; Versión a mostrar: «3.2» para la 3.2.0 y «3.2.1» para una corrección
 !searchparse "${VERSION}" "" VMAYOR "." VMENOR "." VPARCHE
@@ -19,7 +19,7 @@ ManifestDPIAware true
   !define VTEXTO "${VERSION}"
 !endif
 !define REPO      "https://github.com/DjSonic01/SPECS-OPTIMUS"
-!define COPYRIGHT "Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic"
+!define COPYRIGHT "Copyright (c) 2026 unupunct · Copyright (c) 2026 Dj Sonic (modifications)"
 ; Carpetas de trabajo de la copia segura
 !define NUEVA     "$INSTDIR\_nueva"
 !define ANTERIOR  "$INSTDIR\_anterior"

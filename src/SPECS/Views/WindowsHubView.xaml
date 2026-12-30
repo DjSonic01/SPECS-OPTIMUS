@@ -223,6 +223,10 @@
                     </Border>
                 </Grid>
             </DockPanel>
+
+            <!-- ================= PROBLEMAS ================= -->
+            <ContentControl Content="{Binding Problems}" Margin="0,0,0,8" Focusable="False"
+                            Visibility="{Binding Tab, Converter={StaticResource EqVis}, ConverterParameter=Problemas}"/>
         </Grid>
     </DockPanel>
 </UserControl>

@@ -26,6 +26,9 @@ public sealed record NotInSafeModeViewModel(string Title, string Why, string Tod
 
     public static NotInSafeModeViewModel SpeedTestWithoutNetwork { get; } = new("Speed test",
         "La prueba de velocidad necesita internet, y este modo seguro no tiene red.", NetworkOrNormal);
+
+    public static NotInSafeModeViewModel DiagnosisWithoutNetwork { get; } = new("Diagnóstico de red",
+        "Estás en modo seguro sin red: no hay conexión que probar.", "Para usarlo, reiniciá en modo seguro con red o en modo normal.");
 }
 
 /// <summary>Franja de modo seguro: estado, aviso de la sección abierta y regreso al modo normal.</summary>

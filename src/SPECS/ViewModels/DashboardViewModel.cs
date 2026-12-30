@@ -15,6 +15,13 @@ public sealed class DashboardCard
     public NavItem? Target { get; init; }
 }
 
+/// <summary>Uno de los tres programas que más usan el equipo.</summary>
+public sealed class TopProgram
+{
+    public string Name { get; init; } = "";
+    public string Detail { get; init; } = "";
+}
+
 public sealed class VolumeUsage
 {
     public string Letter { get; init; } = "";
@@ -33,7 +40,36 @@ public sealed class DashboardViewModel : ObservableObject
     private bool _hasScore;
     private string _greeting = "Hola";
 
+    private ProgramPoller? _programs;
+
     public DashboardViewModel(LiveMonitorViewModel live) => Live = live;
+
+    public ObservableCollection<TopProgram> TopPrograms { get; } = new();
+    /// <summary>La sección que se abre al tocar la tarjeta.</summary>
+    public NavItem? ProgramsTarget { get; set; }
+    private bool _hasPrograms;
+    public bool HasPrograms { get => _hasPrograms; private set => Set(ref _hasPrograms, value); }
+
+    /// <summary>Los tres programas se calculan sólo con el Panel a la vista, cada 3 s.</summary>
+    public void SetActive(bool active)
+    {
+        if (!active) { _programs?.Stop(); return; }
+        _programs ??= new ProgramPoller(new Services.ProgramUsageService(), TimeSpan.FromSeconds(3), ShowPrograms);
+        _samples = 0;
+        _programs.Start();
+    }
+
+    private int _samples;
+
+    private void ShowPrograms(Services.ProgramSample s)
+    {
+        // la primera muestra todavía no tiene con qué comparar
+        if (_samples++ == 0) return;
+        TopPrograms.Clear();
+        foreach (var p in ProgramUsageRules.Top(s.Programs, 3, s.TotalMemory, s.DiskBusy))
+            TopPrograms.Add(new TopProgram { Name = p.Name, Detail = L.F("CPU {0:0} % · {1}", p.Cpu, Format.Bytes((double)p.MemoryBytes)) });
+        HasPrograms = true;
+    }
 
     public LiveMonitorViewModel Live { get; }
     /// <summary>Mostrar el desglose por núcleo debajo de los medidores.</summary>

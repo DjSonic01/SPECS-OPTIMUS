@@ -41,7 +41,7 @@ public sealed class GameModeService
     private int _gamePid;
     private string _gameName = "";
     private DateTime _lastSeen;
-    private Guid? _prevScheme, _prevOverlay;
+    private bool _recovered;
 
     public static GameModeService? Instance { get; private set; }
     public bool IsActive => _gamePid != 0;
@@ -57,6 +57,8 @@ public sealed class GameModeService
     public void Sync()
     {
         if (SafeMode.Active) return;
+        // Si la sesión anterior se cortó durante un juego, el plan de energía quedó cambiado.
+        if (!_recovered) { _recovered = true; if (!IsActive) RestorePower(); }
         if (AppSettings.Current.GameModeEnabled) { _timer.Start(); SetStatus(IsActive ? Status : "Activado: esperando un juego en pantalla completa."); }
         else
         {
@@ -161,7 +163,10 @@ public sealed class GameModeService
             {
                 var active = ParseGuid(Powercfg("/getactivescheme"));
                 if (active == g) return true;
-                _prevScheme = active;
+                if (active is not { } current) return false;   // sin saber cuál había, no se cambia
+                var st = AppSettings.Current;
+                st.GameModePrevScheme = PowerPlanRules.Remember(st.GameModePrevScheme, current);
+                st.SaveNow();
                 Powercfg($"/setactive {g}");
                 return true;
             }
@@ -169,7 +174,9 @@ public sealed class GameModeService
             if (PowerGetEffectiveOverlayScheme(out var cur) == 0)
             {
                 if (cur == BestPerformanceOverlay) return true;
-                _prevOverlay = cur;
+                var st = AppSettings.Current;
+                st.GameModePrevOverlay = PowerPlanRules.Remember(st.GameModePrevOverlay, cur);
+                st.SaveNow();
                 return PowerSetActiveOverlayScheme(BestPerformanceOverlay) == 0;
             }
         }
@@ -177,15 +184,28 @@ public sealed class GameModeService
         return false;
     }
 
-    private void RestorePower()
+    /// <summary>Vuelve al plan guardado. Lo que no se pueda restaurar queda guardado para el próximo arranque.</summary>
+    private static void RestorePower()
     {
+        var st = AppSettings.Current;
+        if (st.GameModePrevScheme.Length == 0 && st.GameModePrevOverlay.Length == 0) return;
         try
         {
-            if (_prevScheme is { } g) Powercfg($"/setactive {g}");
-            if (_prevOverlay is { } o) PowerSetActiveOverlayScheme(o);
+            if (st.GameModePrevScheme.Length > 0)
+            {
+                var (g, fallback) = PowerPlanRules.SchemeToRestore(st.GameModePrevScheme, Powercfg("/list"));
+                if (g is { } plan)
+                {
+                    if (fallback) Log.Warn($"Game mode: el plan de energía {st.GameModePrevScheme} ya no existe; se activa Equilibrado.");
+                    Powercfg($"/setactive {plan}");
+                    if (ParseGuid(Powercfg("/getactivescheme")) == plan) { st.GameModePrevScheme = ""; Log.Info($"Game mode: plan de energía restaurado ({plan})."); }
+                    else Log.Warn($"Game mode: no se pudo activar el plan {plan}.");
+                }
+            }
+            if (Guid.TryParse(st.GameModePrevOverlay, out var o) && PowerSetActiveOverlayScheme(o) == 0) st.GameModePrevOverlay = "";
         }
         catch (Exception ex) { Log.Warn($"Game mode restore: {ex.Message}"); }
-        _prevScheme = null; _prevOverlay = null;
+        st.SaveNow();
     }
 
     private static Guid? ParseGuid(string text)

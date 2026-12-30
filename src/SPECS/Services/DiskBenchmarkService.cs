@@ -92,7 +92,7 @@ public static class DiskBenchmarkService
                     long pos = (long)rnd.Next((int)blocks) * RndBlock;
                     var t0 = sw.Elapsed.TotalMicroseconds;
                     fs.Seek(pos, SeekOrigin.Begin);
-                    fs.Read(buf, 0, RndBlock);
+                    fs.ReadExactly(buf, 0, RndBlock);
                     readLatTotal += sw.Elapsed.TotalMicroseconds - t0;
                     rndReadBytes += RndBlock;
                     rndReadOps++;

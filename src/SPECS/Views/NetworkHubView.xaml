@@ -27,6 +27,17 @@
                     <ContentControl Content="{Binding SpeedTest}" Focusable="False"/>
                 </StackPanel>
             </ScrollViewer>
+
+            <!-- ================= DIAGNÓSTICO ================= -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding Tab, Converter={StaticResource EqVis}, ConverterParameter=Diagnóstico}">
+                <StackPanel Margin="0,0,12,16">
+                    <TextBlock Text="Diagnóstico de red" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Para cortes o lentitud: prueba la conexión durante un rato y dice en qué tramo falla."
+                               Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                    <ContentControl Content="{Binding Diagnostics}" Focusable="False"/>
+                </StackPanel>
+            </ScrollViewer>
         </Grid>
     </DockPanel>
 </UserControl>

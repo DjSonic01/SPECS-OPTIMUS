@@ -1,0 +1,35 @@
+<Window x:Class="Specs.Views.ReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Reportar un problema" Width="640" Height="720" MinWidth="520" MinHeight="420" Icon="/Assets/optimus.ico"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{DynamicResource UiFont}"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
+    <DockPanel Margin="24,18,24,18">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
+            <WrapPanel HorizontalAlignment="Right">
+                <Button Content="Abrir la carpeta del registro" Click="Logs_Click" Margin="0,4,8,0" AutomationProperties.Name="Abrir la carpeta del registro"/>
+                <Button x:Name="CopyButton" Content="Copiar" Click="Copy_Click" Margin="0,4,8,0" MinWidth="90" AutomationProperties.Name="Copiar"/>
+                <Button x:Name="OpenButton" Content="Abrir en GitHub" Style="{StaticResource AccentButton}" Click="Open_Click" Margin="0,4,8,0" AutomationProperties.Name="Abrir en GitHub"/>
+                <Button Content="Cerrar" IsCancel="True" Margin="0,4,0,0" MinWidth="90" AutomationProperties.Name="Cerrar"/>
+            </WrapPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+                <TextBlock Text="Reportar un problema" Style="{StaticResource H2}"/>
+                <TextBlock Text="Lo que mandes es público: cualquiera puede leerlo en GitHub. Para enviarlo hace falta una cuenta de GitHub." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock Text="¿Qué pasó?" Margin="0,14,0,5"/>
+                <TextBox x:Name="WhatBox" Height="86" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="4000" VerticalScrollBarVisibility="Auto"
+                         TextChanged="Text_Changed" AutomationProperties.Name="¿Qué pasó?"/>
+                <TextBlock Text="¿Qué esperabas que pasara?" Margin="0,12,0,5"/>
+                <TextBox x:Name="ExpectedBox" Height="66" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="2000" VerticalScrollBarVisibility="Auto"
+                         TextChanged="Text_Changed" AutomationProperties.Name="¿Qué esperabas que pasara?"/>
+                <TextBlock Text="Esto es exactamente lo que se va a mandar:" Margin="0,14,0,5"/>
+                <TextBox x:Name="Preview" Height="220" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                         FontFamily="Consolas" FontSize="12" AutomationProperties.Name="Esto es exactamente lo que se va a mandar:"/>
+                <TextBlock Text="El registro del programa no se adjunta. Si querés sumarlo, abrí la carpeta, revisalo y arrastralo vos a GitHub." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

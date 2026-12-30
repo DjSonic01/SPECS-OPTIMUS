@@ -345,12 +345,14 @@ public sealed class NetworkSectionViewModel : SectionViewModel
 public sealed class NetworkHubViewModel : ObservableObject
 {
     private string _tab = "Información";
-    private object? _speed;
+    private object? _speed, _diag;
     public NetworkHubViewModel(SectionViewModel section) { Section = section; }
     public SectionViewModel Section { get; }
     /// <summary>Se crea al abrir la pestaña (no se conecta a nada hasta que se inicia la prueba).</summary>
     public object? SpeedTest { get => _speed; private set => Set(ref _speed, value); }
-    public string[] Tabs { get; } = { "Información", "Speed test" };
+    /// <summary>Se crea al abrir la pestaña; la prueba sigue aunque se cambie de sección.</summary>
+    public object? Diagnostics { get => _diag; private set => Set(ref _diag, value); }
+    public string[] Tabs { get; } = { "Información", "Speed test", "Diagnóstico" };
     public string Tab
     {
         get => _tab;
@@ -359,6 +361,8 @@ public sealed class NetworkHubViewModel : ObservableObject
             if (value is null || !Set(ref _tab, value)) return;
             if (value == "Speed test") SpeedTest ??= SafeMode.Active && !SafeMode.Network
                 ? NotInSafeModeViewModel.SpeedTestWithoutNetwork : new SpeedTestViewModel();
+            if (value == "Diagnóstico") Diagnostics ??= SafeMode.Active && !SafeMode.Network
+                ? NotInSafeModeViewModel.DiagnosisWithoutNetwork : new NetDiagViewModel();
         }
     }
 }

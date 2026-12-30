@@ -1,9 +1,9 @@
 [English](BUILD.md) · **Español**
 
-# Cómo compilar SPECS OPTIMUS 3.2
+# Cómo compilar SPECS OPTIMUS 3.3
 
 > Lo que se entrega es el **instalador** (publicación autónoma en carpeta, empaquetada con NSIS): ver
-> «Compilar» y «Probar» en `LEEME.md`. Resultado: `installer/SPECS-OPTIMUS-3.2-Instalador.exe`.
+> «Compilar» y «Probar» en `LEEME.md`. Resultado: `installer/SPECS-OPTIMUS-3.3-Instalador.exe`.
 > La versión se define en `src/SPECS/SPECS.csproj` y en `installer/SPECS.nsi` (`makensis -DVERSION=x.y.z` reemplaza la del instalador).
 > Pruebas: `tests/energia`, `tests/actualizacion`, `tests/traducciones`, `tests/contraste.py`, `tests/escenas`, `tests/extremo`, `tests/instalador`.
 > `-p:Pruebas=true` habilita comportamientos solo para pruebas, como las variables `SPECS_ENERGIA_PRUEBA` y `SPECS_MODO_SEGURO`;
@@ -12,11 +12,11 @@
 ## Requisitos
 
 - Windows 10/11 x64
-- [SDK de .NET 8.0](https://dotnet.microsoft.com/download/dotnet/8.0) (cualquier 8.0.x)
+- [SDK de .NET 10.0](https://dotnet.microsoft.com/download/dotnet/10.0) (cualquier 10.0.x)
 - [NSIS 3](https://nsis.sourceforge.io/) para generar el instalador
 - Internet **solo para la primera restauración** (paquetes NuGet: `LibreHardwareMonitorLib`, `Microsoft.Diagnostics.Tracing.TraceEvent`, `System.Management`, `System.Diagnostics.PerformanceCounter`)
 
-También sirve Visual Studio 2022 17.8 o posterior con la carga «Desarrollo de escritorio de .NET», pero no hace falta.
+También sirve Visual Studio 2026 con la carga «Desarrollo de escritorio de .NET», pero no hace falta.
 
 ## Comandos
 
@@ -36,7 +36,7 @@ makensis -DSRCDIR=..\publish SPECS.nsi
 
 ## Qué genera la publicación
 
-Una carpeta autónoma con `SPECS.exe`, el entorno de .NET 8 y sus dependencias (`PublishSingleFile` está desactivado).
+Una carpeta autónoma con `SPECS.exe`, el entorno de .NET 10 y sus dependencias (`PublishSingleFile` está desactivado).
 El manifiesto es `asInvoker`, con soporte de DPI por monitor (V2).
 
 ## Lista de comprobación

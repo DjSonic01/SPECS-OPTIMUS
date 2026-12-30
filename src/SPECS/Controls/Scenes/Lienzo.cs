@@ -374,6 +374,43 @@ internal sealed class Lienzo : IDisposable
         if (StrokePen() is { } p) PaintText(text, x, y, maxWidth, null, p);
     }
 
+    private sealed record Run(GlyphTypeface Face, ushort[] Indices, double[] Advances, double Size);
+    private static readonly Dictionary<(string Font, string Text), Run?> Runs = new();
+
+    /// <summary>
+    /// Como <see cref="fillText"/> pero con los glifos de la fuente en vez de su contorno: cuesta mucho menos, para
+    /// las escenas que escriben muchos renglones por cuadro. Siempre alineado a la izquierda y por la línea de base
+    /// («alphabetic») o el centro («middle»), sin degradados.
+    /// </summary>
+    public void fillGlyphs(string text, double x, double y)
+    {
+        if (text.Length == 0 || !_s.M.HasInverse || FillBrush() is not { } b) return;
+        if (!Runs.TryGetValue((_s.Font, text), out var run))
+        {
+            if (Runs.Count > 1000) Runs.Clear();
+            Runs[(_s.Font, text)] = run = MakeRun(_s.Font, text);
+        }
+        if (run is null) { fillText(text, x, y); return; }   // algún carácter que la fuente no tiene
+        if (_s.Baseline == "middle") y += run.Size * (Font(_s.Font).Ascent - .5);
+        SetXf(_s.M);
+        _dc.DrawGlyphRun(b, new GlyphRun(run.Face, 0, false, run.Size, 1f, run.Indices, new Point(x, y), run.Advances,
+            null, null, null, null, null, null));
+    }
+
+    private static Run? MakeRun(string font, string text)
+    {
+        var (face, size, _) = Font(font);
+        if (!face.TryGetGlyphTypeface(out var glyphs)) return null;
+        var indices = new ushort[text.Length];
+        var advances = new double[text.Length];
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (!glyphs.CharacterToGlyphMap.TryGetValue(text[i], out indices[i])) return null;
+            advances[i] = glyphs.AdvanceWidths[indices[i]] * size;
+        }
+        return new Run(glyphs, indices, advances, Math.Max(.1, size));
+    }
+
     private void PaintText(string text, double x, double y, double maxWidth, Brush? b, Pen? p)
     {
         if (!_s.M.HasInverse || maxWidth <= 0) return;

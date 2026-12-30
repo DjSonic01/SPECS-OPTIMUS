@@ -168,6 +168,25 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="HISTORIAL" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+            <Border Style="{StaticResource Card}" DataContext="{Binding History}">
+                <StackPanel>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Guardar historial" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Una línea por minuto con uso, temperaturas y los tres programas que más usaban, y una vez por día la salud de los discos y la batería. Queda sólo en este equipo y se borra solo después de un año." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Switch}" IsChecked="{Binding Enabled}"
+                                  AutomationProperties.Name="Guardar historial"/>
+                    </Grid>
+                    <Button Content="Borrar historial" Command="{Binding ClearCommand}" HorizontalAlignment="Left" Margin="0,4,0,4"/>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="WIDGET" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -211,6 +230,8 @@
                     <TextBlock Text="Las opciones visuales del widget (qué mostrar, gráficos, fuentes, tamaño, transparencia y bordes) están en la sección Widget." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
+            <local:PreferencesView/>
+
             <ContentControl Content="{Binding Extras}">
                 <ContentControl.ContentTemplate>
                     <DataTemplate><local:ConfigExtrasView/></DataTemplate>

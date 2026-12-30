@@ -213,6 +213,8 @@ public partial class App : Application
             if (failed.Count > 0) Log.Warn($"Hotkeys in use: {string.Join(", ", failed)}");
         });
         Try("Alerts", vm.Alerts.Sync);
+        Try("History", vm.HistoryRecorder.Sync);
+        _ = Task.Run(Services.ProgramNetworkService.CloseOrphanSession);
         Try("Game mode", vm.GameMode.Sync);
         // Versiones nuevas: un minuto después de abrir y después cada hora, según el modo elegido
         Try("Updates", Services.UpdateService.Instance.Start);
@@ -289,6 +291,8 @@ public partial class App : Application
         try { Services.FpsMonitor.Instance.Dispose(); } catch { }   // cierra la sesión ETW (y guarda la partida en curso)
         try { _vm?.GameMode.Shutdown(); } catch { }                 // restaura el plan de energía si había un juego abierto
         Tray?.Dispose();
+        try { _vm?.Programs.Shutdown(); } catch { }                 // cierra la sesión de red por programa
+        try { _vm?.HistoryRecorder.Shutdown(); } catch { }          // guarda el minuto empezado
         try { _vm?.LiveMonitor.Dispose(); } catch { }
         try { Services.SensorService.Instance.Dispose(); } catch { }
         ReleaseSingleInstance();

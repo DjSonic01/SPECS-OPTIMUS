@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
@@ -12,12 +12,12 @@
     <RootNamespace>Specs</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\optimus.ico</ApplicationIcon>
-    <Version>3.2.0</Version>
+    <Version>3.3.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>SPECS OPTIMUS - Diagnóstico y Optimización del Sistema</Product>
     <Company>SPECS OPTIMUS</Company>
     <Authors>unupunct; Dj Sonic</Authors>
-    <Copyright>Copyright (c) 2026 unupunct · Modifications Copyright (c) 2026 Dj Sonic</Copyright>
+    <Copyright>Copyright (c) 2026 unupunct · Copyright (c) 2026 Dj Sonic (modifications)</Copyright>
     <AssemblyTitle>SPECS OPTIMUS</AssemblyTitle>
     <NeutralLanguage>es</NeutralLanguage>
     <!-- Versión instalable: publicación en carpeta (sin single-file), empaquetada luego con el instalador -->
@@ -43,9 +43,9 @@
 
   <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
-    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.2.8" />
-    <PackageReference Include="System.Management" Version="10.0.2" />
-    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
+    <PackageReference Include="System.Management" Version="10.0.16" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
@@ -57,6 +57,7 @@
     <Resource Include="Assets\optimus.ico" />
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\Fonts\*.ttf" />
+    <Resource Include="Assets\Img\*.png" />
     <EmbeddedResource Include="Assets\Lang\strings.tsv" LogicalName="Specs.Assets.Lang.strings.tsv" />
   </ItemGroup>
 

@@ -9,6 +9,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        IsVisibleChanged += (_, _) => TellShown();
         InputBindings.Add(new KeyBinding(new Core.RelayCommand(() => { SearchBox.Focus(); SearchBox.SelectAll(); }), Key.F, ModifierKeys.Control));
     }
 
@@ -25,6 +26,7 @@ public partial class MainWindow : Window
     protected override void OnStateChanged(EventArgs e)
     {
         base.OnStateChanged(e);
+        TellShown();
         // Sin marco de Windows, una ventana maximizada se pasa unos píxeles de la pantalla: se compensa
         // y se limita al área de trabajo para no tapar la barra de tareas.
         if (WindowState == WindowState.Maximized)
@@ -45,6 +47,9 @@ public partial class MainWindow : Window
             MaxButton.ToolTip = "Maximizar";
         }
     }
+
+    /// <summary>Con la ventana oculta o minimizada las pantallas dejan de medir.</summary>
+    private void TellShown() => (DataContext as MainViewModel)?.SetWindowShown(IsVisible && WindowState != WindowState.Minimized);
 
     private void ToggleCompact_Click(object sender, RoutedEventArgs e)
     {

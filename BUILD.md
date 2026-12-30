@@ -1,9 +1,9 @@
 **English** · [Español](COMPILAR.md)
 
-# Building SPECS OPTIMUS 3.2
+# Building SPECS OPTIMUS 3.3
 
 > The delivered product is the **installer** (self-contained folder publish packaged with NSIS): see
-> "Building" and "Testing" in `README.md`. Output: `installer/SPECS-OPTIMUS-3.2-Instalador.exe`.
+> "Building" and "Testing" in `README.md`. Output: `installer/SPECS-OPTIMUS-3.3-Instalador.exe`.
 > The version is set in `src/SPECS/SPECS.csproj` and `installer/SPECS.nsi` (`makensis -DVERSION=x.y.z` overrides the latter).
 > Tests: `tests/energia`, `tests/actualizacion`, `tests/traducciones`, `tests/contraste.py`, `tests/escenas`, `tests/extremo`, `tests/instalador`.
 > `-p:Pruebas=true` enables test-only behavior such as the environment variables `SPECS_ENERGIA_PRUEBA` and `SPECS_MODO_SEGURO`;
@@ -12,11 +12,11 @@
 ## Prerequisites
 
 - Windows 10/11 x64
-- [.NET SDK 8.0](https://dotnet.microsoft.com/download/dotnet/8.0) (any 8.0.x)
+- [.NET SDK 10.0](https://dotnet.microsoft.com/download/dotnet/10.0) (any 10.0.x)
 - [NSIS 3](https://nsis.sourceforge.io/) to build the installer
 - Internet access **only for the first restore** (NuGet packages: `LibreHardwareMonitorLib`, `Microsoft.Diagnostics.Tracing.TraceEvent`, `System.Management`, `System.Diagnostics.PerformanceCounter`)
 
-Visual Studio 2022 17.8+ with the ".NET desktop development" workload also works, but is not required.
+Visual Studio 2026 with the ".NET desktop development" workload also works, but is not required.
 
 ## Commands
 
@@ -36,7 +36,7 @@ makensis -DSRCDIR=..\publish SPECS.nsi
 
 ## What the publish produces
 
-A self-contained folder with `SPECS.exe`, the .NET 8 runtime and its dependencies (`PublishSingleFile` is off).
+A self-contained folder with `SPECS.exe`, the .NET 10 runtime and its dependencies (`PublishSingleFile` is off).
 The manifest is `asInvoker`, per-monitor-V2 DPI aware.
 
 ## Verification checklist

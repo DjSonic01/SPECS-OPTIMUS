@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Publica el programa de prueba de escenas y lo corre en Wine.
-#   bash tests/escenas/ver.sh <clave> <ancho> <alto> <salida.png> <t1> [t2 …]
+#   bash tests/escenas/ver.sh <clave> <ancho> <alto> <salida.png> <t1> [t2 …] [--carga 0.9]
 #   bash tests/escenas/ver.sh bench
 # La carpeta de publicación sale de la ruta del proyecto (o de ESCENAS_PUB), así cada copia usa la suya.
 set -e

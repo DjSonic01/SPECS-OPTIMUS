@@ -144,9 +144,23 @@ internal sealed class PixelLienzo
     public void Present(Lienzo c, uint[] palette, int scale)
     {
         _bgra ??= new uint[W * H];
-        _bitmap ??= new WriteableBitmap(W, H, 96, 96, PixelFormats.Bgr32, null);
         for (int i = 0; i < P.Length; i++) _bgra[i] = palette[P[i]];
-        _bitmap.WritePixels(new Int32Rect(0, 0, W, H), _bgra, W * 4, 0);
+        Blit(c, scale);
+    }
+
+    /// <summary>Como la otra, con mapa de luces: <paramref name="lut"/> tiene 256 colores por nivel y
+    /// <paramref name="light"/> dice el nivel de cada píxel.</summary>
+    public void Present(Lienzo c, uint[] lut, byte[] light, int scale)
+    {
+        _bgra ??= new uint[W * H];
+        for (int i = 0; i < P.Length; i++) _bgra[i] = lut[light[i] << 8 | P[i]];
+        Blit(c, scale);
+    }
+
+    private void Blit(Lienzo c, int scale)
+    {
+        _bitmap ??= new WriteableBitmap(W, H, 96, 96, PixelFormats.Bgr32, null);
+        _bitmap.WritePixels(new Int32Rect(0, 0, W, H), _bgra!, W * 4, 0);
         c.drawImage(_bitmap, 0, 0, W * scale / c.Dpi, H * scale / c.Dpi);
     }
 

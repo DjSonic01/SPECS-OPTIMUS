@@ -16,6 +16,11 @@ public static class FontCatalog
         ("Rajdhani", true, 1.08), ("Teko", true, 1.3), ("Oxanium", true, 1.0), ("Share Tech Mono", true, 1.0),
         ("Silkscreen", true, 0.8), ("Pixelify Sans", true, 1.0), ("Monoton", true, 0.8), ("Bungee", true, 0.82),
         ("Michroma", true, 0.78), ("Zen Dots", true, 0.8), ("Chakra Petch", true, 1.0),
+        // skins de la 3.3
+        ("Jost", true, 1.0), ("Almendra", true, 1.05), ("JetBrains Mono", true, 0.9),
+        // títulos de las skins de historieta y de máquinas
+        ("Bangers", true, 1.1), ("Rye", true, 0.85),
+        ("Jersey 15", true, 1.3), ("IM Fell English SC", true, 1.0),
     };
 
     public const string ThemeDefault = "Del tema";

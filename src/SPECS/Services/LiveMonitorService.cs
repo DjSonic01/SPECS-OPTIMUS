@@ -25,6 +25,8 @@ public sealed class LiveSample
     public int? BatteryPercent { get; init; }
     /// <summary>Actividad (0–100 %) de cada unidad por letra, p. ej. "C:" → 12.</summary>
     public Dictionary<string, double> DrivePercent { get; init; } = new();
+    /// <summary>Muestra liviana (nadie mirando): sin unidades, núcleos, zonas de la GPU ni batería.</summary>
+    public bool Light { get; init; }
 }
 
 /// <summary>1-second sampler built on performance counters. All counters optional.</summary>
@@ -115,7 +117,11 @@ public sealed class LiveMonitorService : IDisposable
         Log.Warn($"Monitor en vivo · {name} {msg}");
     }
 
-    public LiveSample Sample()
+    /// <summary>
+    /// Toma una muestra. La liviana (<paramref name="light"/>) es para cuando nadie está mirando y sólo hacen falta los
+    /// datos de las alertas y del historial: CPU, RAM, disco total, red, temperaturas y uso de la GPU.
+    /// </summary>
+    public LiveSample Sample(bool light = false)
     {
         var cfg = AppSettings.Current;
         double cpu = Timed("CPU", () => SafeNext(_cpu), 0);
@@ -127,7 +133,7 @@ public sealed class LiveMonitorService : IDisposable
         var (down, up) = cfg.MonNetwork ? Timed("Red", SampleNetwork, (0d, 0d)) : (0, 0);
 
         var drives = new Dictionary<string, double>();
-        if (cfg.MonDiskActivity)
+        if (cfg.MonDiskActivity && !light)
             Timed("Unidades", () => { SampleDrives(drives); return 0; }, 0);
 
         float? cpuTemp = null, gpuTemp = null, gpuLoad = null;
@@ -136,10 +142,13 @@ public sealed class LiveMonitorService : IDisposable
         var gpus = new List<GpuReading>();
         if (cfg.MonSensors)
         {
-            Timed("Sensores", () => { SensorService.Instance.Update(); return 0; }, 0);
+            Timed("Sensores", () => { SensorService.Instance.Update(light); return 0; }, 0);
             cpuTemp = Timed("Temp. CPU", () => SensorService.Instance.CpuTemperature(), null);
-            coreTemps = Timed("Temp. núcleos", () => SensorService.Instance.CpuCoreTemperatures(), coreTemps);
-            cores = Timed("Núcleos", () => SensorService.Instance.CpuCores(), cores);
+            if (!light)
+            {
+                coreTemps = Timed("Temp. núcleos", () => SensorService.Instance.CpuCoreTemperatures(), coreTemps);
+                cores = Timed("Núcleos", () => SensorService.Instance.CpuCores(), cores);
+            }
             gpus = Timed("Zonas GPU", () => SensorService.Instance.GpuReadings(), gpus);
             // la placa principal (dedicada si hay) da la temperatura y el uso generales; si no informa, como antes
             var main = gpus.FirstOrDefault(g => g.General is not null || g.Load is not null);
@@ -149,7 +158,7 @@ public sealed class LiveMonitorService : IDisposable
             gpuLoad = main?.Load ?? Timed("GPU", () => SensorService.Instance.GpuLoad() ?? GpuLoadFromCounters(), null);
         }
 
-        int? battery = Timed("Batería", SampleBattery, null);
+        int? battery = light ? null : Timed("Batería", SampleBattery, null);
 
         return new LiveSample
         {
@@ -165,9 +174,10 @@ public sealed class LiveMonitorService : IDisposable
             Cores = cores,
             GpuTempC = gpuTemp,
             GpuPercent = gpuLoad,
-            Gpus = gpus,
+            Gpus = light ? new() : gpus,
             BatteryPercent = battery,
             DrivePercent = drives,
+            Light = light,
         };
     }
 

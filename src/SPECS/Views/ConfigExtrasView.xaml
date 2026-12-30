@@ -9,7 +9,7 @@
                 <Grid>
                     <StackPanel Margin="0,0,80,0">
                         <TextBlock Text="Avisarme si algo anda mal" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                        <TextBlock Text="Notificaciones de Windows junto al reloj (cada alerta se repite como mucho cada 15 minutos). Las temperaturas necesitan los sensores, que dan más datos con SPECS OPTIMUS abierto como administrador." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Notificaciones junto al reloj o, si el ícono no está en la bandeja, en una ventana propia; quedan guardadas en la campana de arriba (cada alerta se repite como mucho cada 15 minutos). Las temperaturas necesitan los sensores, que dan más datos con SPECS OPTIMUS abierto como administrador." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                     </StackPanel>
                     <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AlertsEnabled}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>

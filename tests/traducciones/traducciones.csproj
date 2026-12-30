@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><RootNamespace>Specs</RootNamespace></PropertyGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><RootNamespace>Specs</RootNamespace></PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/SPECS/Core/Loc.cs" />
     <EmbeddedResource Include="../../src/SPECS/Assets/Lang/strings.tsv" LogicalName="Specs.Assets.Lang.strings.tsv" />
