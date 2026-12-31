@@ -40,7 +40,7 @@ public partial class WidgetSettingsView : UserControl
         var item = _dragItem;
         _dragItem = null;
         try { DragDrop.DoDragDrop((DependencyObject)sender, new DataObject(typeof(WidgetOption), item), DragDropEffects.Move); }
-        catch { }
+        catch (Exception ex) { Log.Once("Widget drag", ex); }
     }
 
     private static WidgetOption? Dragged(DragEventArgs e) => e.Data.GetData(typeof(WidgetOption)) as WidgetOption;

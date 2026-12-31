@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using Specs.ViewModels;
 
 namespace Specs.Views;
@@ -50,6 +51,46 @@ public partial class MainWindow : Window
 
     /// <summary>Con la ventana oculta o minimizada las pantallas dejan de medir.</summary>
     private void TellShown() => (DataContext as MainViewModel)?.SetWindowShown(IsVisible && WindowState != WindowState.Minimized);
+
+    /// <summary>
+    /// Las flechas recorren lo que está a la vista, títulos plegables incluidos: nunca caen en una opción escondida.
+    /// </summary>
+    private void Nav_KeyDown(object sender, KeyEventArgs e)
+    {
+        int delta = e.Key switch { Key.Up => -1, Key.Down => 1, Key.PageUp => -8, Key.PageDown => 8, Key.Home => -999, Key.End => 999, _ => 0 };
+        if (delta == 0 || Keyboard.Modifiers != ModifierKeys.None || DataContext is not MainViewModel vm) return;
+        if (Keyboard.FocusedElement is not FrameworkElement { DataContext: var current } || current is not (NavItem or NavSection)) return;
+
+        var order = new List<object>();
+        foreach (var section in vm.NavSections)
+        {
+            if (section.CanFold) order.Add(section);
+            order.AddRange(vm.NavItems.Where(n => ReferenceEquals(n.Section, section)));
+        }
+        int from = order.IndexOf(current);
+        if (from < 0) return;
+        e.Handled = true;
+        var next = order[Core.NavRules.Step(order.Select(o => o is not NavItem { IsHidden: true }).ToList(), from, delta)];
+        if (next is NavItem item)
+        {
+            vm.SelectedNav = item;
+            Nav.ScrollIntoView(item);
+        }
+        var target = next is NavItem ? Nav.ItemContainerGenerator.ContainerFromItem(next) as FrameworkElement : Header(Nav, next);
+        target?.BringIntoView();
+        target?.Focus();
+    }
+
+    private static FrameworkElement? Header(DependencyObject root, object section)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is Controls.FoldHeader header && ReferenceEquals(header.DataContext, section)) return header;
+            if (Header(child, section) is { } found) return found;
+        }
+        return null;
+    }
 
     private void ToggleCompact_Click(object sender, RoutedEventArgs e)
     {

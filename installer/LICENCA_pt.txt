@@ -1,14 +1,14 @@
-SPECS OPTIMUS — Diagnóstico e Otimização do Sistema (versão 3.3)
+SPECS OPTIMUS — Diagnóstico e Otimização do Sistema (versão 3.4)
 
 O SPECS OPTIMUS é uma edição redesenhada, disponível em espanhol, inglês e
 português, com gráficos, aparências, widget, contador de FPS, otimização do
 sistema e instalador, baseada no projeto de código aberto SPECS — System Insight
 (https://github.com/unupunct/SPECS).
 
-NOVIDADES DA 3.3: consumo por programa, histórico de uso e temperaturas,
-problemas do Windows explicados em palavras simples, diagnóstico de rede, sino
-de avisos, relatório sem dados pessoais, cópia de preferências, relatar um
-problema e exclusão mais segura.
+NOVIDADES DA 3.4: janela de aviso de versão nova, perfis de Jogo, Trabalho e
+Noite, resumo de cada mês, comparação de antes e depois, Painel do seu jeito,
+menu que se recolhe, senha opcional para o desligamento programado, boas-vindas
+para instalações novas e cinco skins animadas.
 
 AVISO: desligar, reiniciar, sair da conta e reiniciar no modo de segurança
 encerram a sessão do Windows e podem fazer perder o trabalho não salvo,
@@ -67,4 +67,5 @@ Fontes incluídas (SIL Open Font License 1.1): Press Start 2P, VT323, Orbitron,
 Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium,
 Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots,
 Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC,
-Bangers e Rye (cada uma © de seus autores, distribuídas via Google Fonts e Fontsource).
+Bangers, Rye, Bowlby One, Comic Neue, Knewave, Poppins e Ranchers (cada uma ©
+de seus autores, distribuídas via Google Fonts e Fontsource).

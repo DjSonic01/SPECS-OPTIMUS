@@ -46,9 +46,9 @@ public static class DriverUpdateService
             try
             {
                 DateTime? date = null;
-                try { date = (DateTime)u.DriverVerDate; } catch { }
+                try { date = (DateTime)u.DriverVerDate; } catch { /* dato opcional: queda sin fecha */ }
                 long size = 0;
-                try { size = Convert.ToInt64(u.MaxDownloadSize); } catch { }
+                try { size = Convert.ToInt64(u.MaxDownloadSize); } catch { /* dato opcional: queda sin tamaño */ }
                 list.Add(new DriverUpdate
                 {
                     UpdateId = (string)u.Identity.UpdateID,
@@ -123,7 +123,7 @@ public static class DriverUpdateService
             if (code is 2 or 3) installed++; else failed++;   // 2 = correcto, 3 = correcto con errores
         }
         bool reboot = false;
-        try { reboot = (bool)result.RebootRequired; } catch { }
+        try { reboot = (bool)result.RebootRequired; } catch (Exception ex) { Log.Warn($"Driver install: no se pudo saber si hace falta reiniciar: {Log.Cause(ex)}"); }
         Log.Info($"Driver install: {installed} ok, {failed} failed, reboot={reboot}");
         string msg = L.F("Se instalaron {0} de {1} controlador(es).", installed, updates.Count)
                      + (failed > 0 ? " " + L.F("{0} no se pudieron instalar.", failed) : "")

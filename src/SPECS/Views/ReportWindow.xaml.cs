@@ -92,7 +92,7 @@ public partial class ReportWindow : Window
 
     private void Open_Click(object sender, RoutedEventArgs e)
     {
-        UpdateService.Open(_url);
+        Links.Open(_url);
         Status.Text = L.T("Se abrió el navegador. Revisá el texto y tocá el botón de GitHub para enviarlo.");
     }
 
@@ -107,8 +107,5 @@ public partial class ReportWindow : Window
     }
 
     private void Logs_Click(object sender, RoutedEventArgs e)
-    {
-        try { Process.Start(new ProcessStartInfo(Path.GetDirectoryName(Log.LogPath)!) { UseShellExecute = true })?.Dispose(); }
-        catch (Exception ex) { Log.Warn($"Open logs: {ex.Message}"); }
-    }
+        => Links.Open(Path.GetDirectoryName(Log.LogPath)!);
 }

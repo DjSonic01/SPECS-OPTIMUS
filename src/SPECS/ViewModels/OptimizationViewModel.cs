@@ -157,7 +157,7 @@ public sealed class OptimizationViewModel : ObservableObject
             {
                 Parallel.ForEach(Targets, new ParallelOptions { MaxDegreeOfParallelism = 3 }, t =>
                 {
-                    try { CleanupService.Measure(t); } catch { t.Bytes = 0; }
+                    try { CleanupService.Measure(t); } catch (Exception ex) { Log.Once("Cleanup measure", ex); t.Bytes = 0; }
                 });
             });
             long total = Targets.Where(t => t.IsChecked && t.Bytes > 0).Sum(t => t.Bytes);
@@ -278,7 +278,7 @@ public sealed class OptimizationViewModel : ObservableObject
 
     private void RefreshMemory()
     {
-        try { Memory = MemoryOptimizer.Snapshot(); } catch { }
+        try { Memory = MemoryOptimizer.Snapshot(); } catch (Exception ex) { Log.Once("Memory snapshot", ex); }
     }
 
     private void RefreshProcesses()
@@ -299,7 +299,7 @@ public sealed class OptimizationViewModel : ObservableObject
         int n = 0;
         foreach (var p in System.Diagnostics.Process.GetProcessesByName(row.Name))
         {
-            try { p.Kill(); n++; } catch { }
+            try { p.Kill(); n++; } catch (Exception ex) { Log.Once("Close processes", ex); }
             finally { p.Dispose(); }
         }
         RamResult = n > 0 ? L.F("Se cerraron {0} proceso(s) de «{1}».", n, row.Name) : L.F("No se pudo cerrar «{0}» (protegido o requiere administrador).", row.Name);
@@ -336,7 +336,7 @@ public sealed class OptimizationViewModel : ObservableObject
     {
         if (!AutoEnabled || IsBusy) return;
         MemorySnapshot snap;
-        try { snap = MemoryOptimizer.Snapshot(); } catch { return; }
+        try { snap = MemoryOptimizer.Snapshot(); } catch (Exception ex) { Log.Once("Memory auto clean", ex); return; }
         bool overThreshold = snap.UsedPercent >= AutoThreshold && (DateTime.Now - _lastAuto).TotalMinutes >= 2;
         bool interval = AutoInterval > 0 && (DateTime.Now - _lastAuto).TotalMinutes >= AutoInterval;
         if (overThreshold || interval) await FreeRamAsync(manual: false);

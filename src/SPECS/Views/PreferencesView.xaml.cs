@@ -74,16 +74,19 @@ public partial class PreferencesView : UserControl
         text += "\n\n" + L.T("SPECS OPTIMUS se va a reiniciar. ¿Continuar?");
         if (MessageBox.Show(Window.GetWindow(this)!, text, "SPECS OPTIMUS", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
-        try
+        PowerFlow.Leave(() =>
         {
-            PreferencesFile.Apply(package, backup: !restoring);
-            App.Restart();
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Preferences apply", ex);
-            Say(L.F("No se pudo importar: {0}", ex.Message));
-        }
+            try
+            {
+                PreferencesFile.Apply(package, backup: !restoring);
+                App.Restart();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Preferences apply", ex);
+                Say(L.F("No se pudo importar: {0}", ex.Message));
+            }
+        });
     }
 
     private static List<string> Contents(PreferencesPackage p)
@@ -96,6 +99,8 @@ public partial class PreferencesView : UserControl
         Add(Has(k => k.StartsWith("Widget") || k == "ExtraWidgets"), "Widgets");
         Add(Has(k => k.StartsWith("Fps")), "Contador de FPS");
         Add(Has(k => k.StartsWith("Alert")), "Alertas");
+        Add(p.Values.TryGetValue("Profiles", out var own) && own is List<Profile> { Count: > 0 }, "Perfiles");
+        Add(Has(k => k.StartsWith("Dashboard")), "Panel");
         Add(Has(k => k == "Hotkeys"), "Atajos de teclado");
         Add(Has(k => k == "Language"), "Idioma");
         Add(Has(k => k == "StartPage"), "Página de inicio");

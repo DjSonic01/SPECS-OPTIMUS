@@ -79,7 +79,7 @@ public static class PreferencesFile
         Directory.CreateDirectory(Backups);
         Export(Path.Combine(Backups, $"antes-de-importar-{DateTime.Now:yyyyMMdd-HHmmss-fff}.{Extension}"));
         foreach (var old in Directory.GetFiles(Backups, "antes-de-importar-*." + Extension).OrderDescending(StringComparer.Ordinal).Skip(10))
-            try { File.Delete(old); } catch { }
+            try { File.Delete(old); } catch { /* queda una copia vieja de más */ }
     }
 
     /// <summary>
@@ -90,7 +90,7 @@ public static class PreferencesFile
     {
         if (backup) Backup();   // si no se puede guardar la copia, no se importa nada
         var s = AppSettings.Current;
-        PreferencesPortability.Apply(s, package);
+        PreferencesPortability.Apply(s, package, exact: !backup);
 
         if (package.Image is { } image)
         {
@@ -98,7 +98,7 @@ public static class PreferencesFile
             var file = Path.Combine(Root, $"fondo-importado-{DateTime.Now:yyyyMMddHHmmss}{package.ImageExtension}");
             File.WriteAllBytes(file, image);
             foreach (var old in Directory.GetFiles(Root, "fondo-importado-*"))
-                if (old != file) try { File.Delete(old); } catch { }
+                if (old != file) try { File.Delete(old); } catch { /* queda la imagen anterior, sin usar */ }
             s.CustomImage = file;
         }
         else s.CustomImage = "";

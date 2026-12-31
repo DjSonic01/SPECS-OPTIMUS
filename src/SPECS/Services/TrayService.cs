@@ -22,6 +22,7 @@ public sealed class TrayService : IDisposable
         _vm = vm;
         _window.StateChanged += OnStateChanged;
         _window.Closing += OnClosing;
+        Application.Current.SessionEnding += (_, _) => _exiting = true;   // Windows se cierra: no se pregunta nada
         _vm.LiveMonitor.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(LiveMonitorViewModel.Version)) UpdateTooltip(); };
         PowerScheduleService.Instance.Changed += UpdateTooltip;
         Apply();
@@ -43,7 +44,7 @@ public sealed class TrayService : IDisposable
     private void Create()
     {
         System.Drawing.Icon? ico = null;
-        try { if (Environment.ProcessPath is { } exe) ico = System.Drawing.Icon.ExtractAssociatedIcon(exe); } catch { }
+        try { if (Environment.ProcessPath is { } exe) ico = System.Drawing.Icon.ExtractAssociatedIcon(exe); } catch (Exception ex) { Log.Warn($"Tray icon: {Log.Cause(ex)}"); }
 
         var menu = new WinForms.ContextMenuStrip();
         var open = new WinForms.ToolStripMenuItem(L.T("Abrir SPECS OPTIMUS"), null, (_, _) => ShowWindow()) { Font = new System.Drawing.Font(WinForms.Control.DefaultFont, System.Drawing.FontStyle.Bold) };
@@ -53,13 +54,15 @@ public sealed class TrayService : IDisposable
         var bench = new WinForms.ToolStripMenuItem(L.T("Pruebas de rendimiento"), null, (_, _) => { ShowWindow(); Navigate("Pruebas de rendimiento"); });
         var power = new WinForms.ToolStripMenuItem(L.T("Apagado programado")) { Visible = !SafeMode.Active };
         foreach (var (text, minutes) in new[] { ("Apagar en 30 minutos", 30), ("Apagar en 1 hora", 60), ("Apagar en 2 horas", 120) })
-            power.DropDownItems.Add(new WinForms.ToolStripMenuItem(L.T(text), null, (_, _) => ShutdownIn(minutes)));
-        var cancelAll = new WinForms.ToolStripMenuItem(L.T("Cancelar todo"), null, (_, _) => PowerScheduleService.Instance.CancelAll());
+            power.DropDownItems.Add(new WinForms.ToolStripMenuItem(L.T(text), null, (_, _) => PowerLock.Require(() => ShutdownIn(minutes))));
+        var cancelAll = new WinForms.ToolStripMenuItem(L.T("Cancelar todo"), null, (_, _) => PowerLock.Require(PowerScheduleService.Instance.CancelAll));
         power.DropDownItems.Add(new WinForms.ToolStripSeparator());
         power.DropDownItems.Add(cancelAll);
+        var profiles = new WinForms.ToolStripMenuItem(L.T("Perfil")) { Visible = !SafeMode.Active };
+        profiles.DropDownItems.Add(new WinForms.ToolStripSeparator());   // para que se dibuje la flecha; se llena al abrir
         var update = new WinForms.ToolStripMenuItem("", null, (_, _) => Views.UpdateWindow.Open()) { Visible = false };
-        var exit = new WinForms.ToolStripMenuItem(L.T("Salir"), null, (_, _) => Exit());
-        menu.Items.AddRange(new WinForms.ToolStripItem[] { open, _widgetItem, fps, new WinForms.ToolStripSeparator(), live, bench, power, new WinForms.ToolStripSeparator(), update, exit });
+        var exit = new WinForms.ToolStripMenuItem(L.T("Salir"), null, (_, _) => PowerFlow.Leave(Exit));
+        menu.Items.AddRange(new WinForms.ToolStripItem[] { open, _widgetItem, fps, profiles, new WinForms.ToolStripSeparator(), live, bench, power, new WinForms.ToolStripSeparator(), update, exit });
         menu.Opening += (_, _) =>
         {
             if (_widgetItem is not null)
@@ -67,6 +70,7 @@ public sealed class TrayService : IDisposable
                 bool any = _vm.Widgets.All.Any(w => w.IsEnabled), many = _vm.Widgets.All.Count > 1;
                 _widgetItem.Text = L.T(any ? (many ? "Ocultar widgets" : "Ocultar widget") : (many ? "Mostrar widgets" : "Mostrar widget"));
             }
+            FillProfiles(profiles);
             update.Visible = UpdateService.Instance.HasNotice;
             update.Text = UpdateService.Instance.NoticeText;
             cancelAll.Enabled = PowerScheduleService.Instance.Plans.Count > 0 || PowerFlow.AnyOpen;
@@ -83,6 +87,20 @@ public sealed class TrayService : IDisposable
         _icon.BalloonTipClicked += (_, _) => _balloonClick?.Invoke();
         _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) ToggleWindow(); };
         UpdateTooltip();
+    }
+
+    private void FillProfiles(WinForms.ToolStripMenuItem menu)
+    {
+        var service = _vm.Profiles;
+        menu.DropDownItems.Clear();
+        foreach (var p in ProfileService.All)
+        {
+            var id = p.Id;
+            var name = (ProfileRules.IsFactory(id) ? L.T(p.Name) : p.Name).Replace("&", "&&");
+            menu.DropDownItems.Add(new WinForms.ToolStripMenuItem(name, null, (_, _) => service.Activate(id)) { Checked = service.ActiveId == id });
+        }
+        menu.DropDownItems.Add(new WinForms.ToolStripSeparator());
+        menu.DropDownItems.Add(new WinForms.ToolStripMenuItem(L.T("Apagar perfil"), null, (_, _) => service.TurnOff()) { Enabled = service.ActiveId.Length > 0 });
     }
 
     private void ShutdownIn(int minutes)
@@ -119,7 +137,7 @@ public sealed class TrayService : IDisposable
     internal void Balloon(string title, string text, Action? click)
     {
         _balloonClick = click;
-        try { _icon?.ShowBalloonTip(4000, title, text, WinForms.ToolTipIcon.Info); } catch { }
+        try { _icon?.ShowBalloonTip(4000, title, text, WinForms.ToolTipIcon.Info); } catch (Exception ex) { Log.Once("Tray balloon", ex); }
     }
 
     /// <summary>Esconde la ventana en la bandeja (sin botón en la barra de tareas).</summary>
@@ -132,7 +150,7 @@ public sealed class TrayService : IDisposable
         {
             _hintShown = true;
             _balloonClick = null;
-            try { _icon.ShowBalloonTip(2500, L.T("SPECS OPTIMUS sigue funcionando"), L.T("Hacé clic en este ícono para abrirlo."), WinForms.ToolTipIcon.Info); } catch { }
+            try { _icon.ShowBalloonTip(2500, L.T("SPECS OPTIMUS sigue funcionando"), L.T("Hacé clic en este ícono para abrirlo."), WinForms.ToolTipIcon.Info); } catch (Exception ex) { Log.Once("Tray hint", ex); }
         }
     }
 
@@ -162,6 +180,11 @@ public sealed class TrayService : IDisposable
         {
             e.Cancel = true;
             HideToTray();
+        }
+        else if (!_exiting && PowerFlow.LeavingAsks)
+        {
+            e.Cancel = true;
+            _window.Dispatcher.BeginInvoke(() => PowerFlow.Leave(Exit));
         }
     }
 

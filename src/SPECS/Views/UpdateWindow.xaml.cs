@@ -49,6 +49,7 @@ public partial class UpdateWindow : Window
             w.Draw();
         }
         Present(w);
+        UpdateService.Instance.Seen();
     }
 
     public static void ShowResult(string title, string detail, string page)
@@ -131,7 +132,7 @@ public partial class UpdateWindow : Window
 
     private async void Update_Click(object sender, RoutedEventArgs e) => await _updates.UpdateNowAsync();
 
-    private void Notes_Click(object sender, RoutedEventArgs e) => UpdateService.Open(_result ?? UpdateRules.ReleasesUrl);
+    private void Notes_Click(object sender, RoutedEventArgs e) => Links.Open(_result ?? UpdateRules.ReleasesUrl);
 
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {

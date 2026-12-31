@@ -21,6 +21,7 @@
     <SolidColorBrush x:Key="ThumbBrush" Color="#3A4356"/>
     <SolidColorBrush x:Key="GridLineBrush" Color="#1AFFFFFF"/>
     <SolidColorBrush x:Key="OnAccentBrush" Color="White"/>
+    <SolidColorBrush x:Key="SwitchKnobBrush" Color="White"/>
     <!-- Placa de los textos sueltos sobre skins con dibujo (ver Controls/Plate.cs) -->
     <x:Null x:Key="PlateBrush"/>
     <sys:Double x:Key="NavFontSize">13</sys:Double>
@@ -154,6 +155,37 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Cuadro de contraseña: igual que el de texto -->
+    <Style TargetType="PasswordBox">
+        <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                            CornerRadius="8">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                      VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            <Setter TargetName="bd" Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -425,6 +457,34 @@
     </Style>
 
     <!-- Selector tipo "chip" para listas de opciones -->
+    <!-- Ficha que se marca: filtros de skins y días de un perfil -->
+    <Style x:Key="FilterChip" TargetType="ToggleButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="0,0,8,8"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource LineBrush}"
+                            BorderThickness="2" CornerRadius="{DynamicResource ButtonCorner}" Padding="11,5">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource TextDimBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}"/>
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="ChipList" TargetType="ListBox">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
@@ -554,7 +614,7 @@
                     <Border Background="Transparent" ctl:Plate.Brush="{DynamicResource PlateBrush}">
                     <StackPanel Orientation="Horizontal">
                         <Border x:Name="track" Width="40" Height="20" CornerRadius="10" Background="{DynamicResource LineBrush}">
-                            <Ellipse x:Name="knob" Width="14" Height="14" Fill="{DynamicResource TextBrush}"
+                            <Ellipse x:Name="knob" Width="14" Height="14" Fill="{DynamicResource SwitchKnobBrush}"
                                      HorizontalAlignment="Left" Margin="3,0"/>
                         </Border>
                         <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>

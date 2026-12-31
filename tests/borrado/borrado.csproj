@@ -15,5 +15,7 @@
     <Compile Include="../../src/SPECS/Services/CleanupService.cs" />
     <Compile Include="../../src/SPECS/Services/FileFinderService.cs" />
     <Compile Include="../../src/SPECS/Services/RecycleService.cs" />
+    <Compile Include="../../src/SPECS/Services/SafeDelete.cs" />
+    <Compile Include="../../src/SPECS/Services/Links.cs" />
   </ItemGroup>
 </Project>

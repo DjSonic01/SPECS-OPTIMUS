@@ -46,7 +46,19 @@ public partial class PowerCountdownWindow : Window
             Draw((int)Math.Ceiling(Math.Max(0, (_end - DateTime.UtcNow).TotalSeconds)));
         };
         // La cruz y Alt+F4 son el usuario; cualquier otro cierre es SPECS o la sesión que terminan.
-        Closing += (_, _) => { _closing = true; Finish(_userClose ? CountdownEnd.Cancel : CountdownEnd.Abandoned); };
+        Closing += (_, e) =>
+        {
+            // Si cancelar pide contraseña, la cruz no cierra: pide.
+            if (_userClose && !_finished && AsksToCancel)
+            {
+                _userClose = false;
+                e.Cancel = true;
+                Dispatcher.BeginInvoke(() => Guard(true, () => Finish(CountdownEnd.Cancel)));
+                return;
+            }
+            _closing = true;
+            Finish(_userClose ? CountdownEnd.Cancel : CountdownEnd.Abandoned);
+        };
         SourceInitialized += (_, _) => HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(
             (IntPtr _, int msg, IntPtr wp, IntPtr _, ref bool _) =>
             {
@@ -138,18 +150,32 @@ public partial class PowerCountdownWindow : Window
         Dispatcher.BeginInvoke(Close);   // diferido: Finish también se llama desde Closing
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e) => Finish(CountdownEnd.Cancel);
+    /// <summary>La prueba del aviso no hace nada: nunca pide.</summary>
+    private bool AsksToCancel => !_test && PowerLock.AlsoCountdown;
+
+    /// <summary>Mientras se escribe la contraseña la cuenta sigue; si ya terminó, lo pedido no se hace.</summary>
+    private void Guard(bool ask, Action then)
+    {
+        if (!ask) { then(); return; }
+        PowerLock.Require(() => { if (!_finished) then(); }, beside: this);
+    }
+
+    private void Cancel_Click(object sender, RoutedEventArgs e) => Guard(AsksToCancel, () => Finish(CountdownEnd.Cancel));
 
     private void Now_Click(object sender, RoutedEventArgs e)
     {
         if (_test) { _end = DateTime.UtcNow; return; }
-        Finish(CountdownEnd.Run);
+        Guard(true, () => Finish(CountdownEnd.Run));   // hacerlo antes es hacer una acción ahora
     }
 
     private void Postpone_Click(object sender, RoutedEventArgs e)
     {
         if (_test) { EndTest(); return; }
-        if (Postpone?.Invoke(int.Parse((string)((Button)sender).Tag)) == true) Finish(CountdownEnd.Postponed);
-        else Say(HintText.Text = L.T("No se pudo posponer: la cuenta sigue."));
+        int minutes = int.Parse((string)((Button)sender).Tag);
+        Guard(AsksToCancel, () =>
+        {
+            if (Postpone?.Invoke(minutes) == true) Finish(CountdownEnd.Postponed);
+            else Say(HintText.Text = L.T("No se pudo posponer: la cuenta sigue."));
+        });
     }
 }

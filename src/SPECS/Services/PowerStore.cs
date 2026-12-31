@@ -116,7 +116,7 @@ public sealed class PowerStore(string path)
     {
         using var m = SharedSync.Mutex("SPECS-Energia-Datos");
         try { if (!m.WaitOne(TimeSpan.FromSeconds(5))) throw new TimeoutException("Datos en uso por otro proceso."); }
-        catch (AbandonedMutexException) { }
+        catch (AbandonedMutexException) { /* el otro proceso se cerró a mitad: el turno ya es de este */ }
         try { return f(); }
         finally { m.ReleaseMutex(); }
     }

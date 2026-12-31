@@ -20,9 +20,61 @@
     <Window.Resources>
         <CollectionViewSource x:Key="NavView" Source="{Binding NavItems}">
             <CollectionViewSource.GroupDescriptions>
-                <PropertyGroupDescription PropertyName="Group"/>
+                <PropertyGroupDescription PropertyName="Section"/>
             </CollectionViewSource.GroupDescriptions>
         </CollectionViewSource>
+        <!-- Título de sección del menú: «−» aparece al pasar el mouse o con el teclado; «+» queda siempre a la vista -->
+        <Style x:Key="NavHeader" TargetType="ctl:FoldHeader">
+            <Setter Property="Command" Value="{Binding ToggleCommand}"/>
+            <Setter Property="IsFolded" Value="{Binding IsFolded}"/>
+            <Setter Property="IsTabStop" Value="{Binding IsTabStop}"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Spoken}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Margin" Value="8,6,8,0"/>
+            <Setter Property="ContextMenu">
+                <Setter.Value>
+                    <ContextMenu>
+                        <MenuItem Header="{Binding FoldAllText}" Command="{Binding FoldAllCommand}"/>
+                        <MenuItem Header="{Binding UnfoldAllText}" Command="{Binding UnfoldAllCommand}"/>
+                    </ContextMenu>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ctl:FoldHeader">
+                        <Border Background="Transparent" Padding="14,6,0,4">
+                            <TextBlock x:Name="label" Style="{StaticResource SectionLabel}" Margin="0"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="&#160;&#160;"/><Run x:Name="sign" Text="{Binding Sign, Mode=OneWay}" Foreground="Transparent"/><Run x:Name="dot" Text=" ●" Foreground="Transparent" FontFamily="Segoe UI"/></TextBlock>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="sign" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="sign" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsFolded}" Value="True">
+                                <Setter TargetName="sign" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Highlight}" Value="True">
+                                <Setter TargetName="label" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="sign" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ShowDot}" Value="True">
+                                <Setter TargetName="dot" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <!-- con el plegado apagado el título es solo un título -->
+                <DataTrigger Binding="{Binding CanFold}" Value="False">
+                    <Setter Property="Focusable" Value="False"/>
+                    <Setter Property="IsHitTestVisible" Value="False"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <core:BoolToGridLengthConverter x:Key="NavWidth" TrueValue="72" FalseValue="236"/>
         <core:BoolToThicknessConverter x:Key="IconGap" TrueValue="0" FalseValue="0,0,12,0"/>
         <core:BoolToThicknessConverter x:Key="ItemPad" TrueValue="0,9" FalseValue="14,9"/>
@@ -98,8 +150,8 @@
                 </StackPanel>
 
                 <!-- Navegación agrupada -->
-                <ListBox Style="{StaticResource NavList}" ItemsSource="{Binding Source={StaticResource NavView}}"
-                         SelectedItem="{Binding SelectedNav}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                <ListBox x:Name="Nav" Style="{StaticResource NavList}" PreviewKeyDown="Nav_KeyDown" ItemsSource="{Binding Source={StaticResource NavView}}"
+                         SelectedItem="{Binding SelectedNav}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" KeyboardNavigation.TabNavigation="Local"
                          ScrollViewer.VerticalScrollBarVisibility="{Binding Settings.CompactNav, Converter={StaticResource CompactScroll}}">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
@@ -109,6 +161,9 @@
                             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
                             <Setter Property="Cursor" Value="Hand"/>
                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Spoken}"/>
+                            <!-- un solo punto de entrada con Tab; el resto se recorre con las flechas -->
+                            <Setter Property="IsTabStop" Value="{Binding IsTabStop}"/>
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
@@ -128,14 +183,20 @@
                                     </ControlTemplate>
                                 </Setter.Value>
                             </Setter>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsHidden}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
                         </Style>
                     </ListBox.ItemContainerStyle>
                     <ListBox.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource SectionLabel}" Margin="22,12,0,4"
-                                               Visibility="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolVis}}"/>
+                                    <!-- toda la fila del título pliega y despliega la sección -->
+                                    <ctl:FoldHeader DataContext="{Binding Name}" Style="{StaticResource NavHeader}"
+                                                    Visibility="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolVis}}"/>
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>
@@ -151,6 +212,9 @@
                                     <Path Data="{Binding Icon}" Width="16" Height="16" Stretch="None"
                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
                                 </Viewbox>
+                                <!-- punto de versión nueva -->
+                                <Ellipse DockPanel.Dock="Right" Width="8" Height="8" Margin="4,0,0,0" VerticalAlignment="Center" Fill="{DynamicResource AccentBrush}"
+                                         Visibility="{Binding HasDot, Converter={StaticResource BoolVis}}"/>
                                 <TextBlock Text="{Binding Name}" FontSize="{DynamicResource NavFontSize}" VerticalAlignment="Center" TextWrapping="Wrap"
                                            Visibility="{Binding DataContext.Settings.CompactNav, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolVis}}"/>
                             </DockPanel>

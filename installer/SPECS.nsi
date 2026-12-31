@@ -9,7 +9,7 @@ ManifestDPIAware true
 !define FULLNAME  "SPECS OPTIMUS - Diagnóstico y Optimización del Sistema"
 ; La versión se escribe solo acá (o se pasa con -DVERSION=x.y.z)
 !ifndef VERSION
-  !define VERSION "3.3.0"
+  !define VERSION "3.4.0"
 !endif
 ; Versión a mostrar: «3.2» para la 3.2.0 y «3.2.1» para una corrección
 !searchparse "${VERSION}" "" VMAYOR "." VMENOR "." VPARCHE
@@ -249,6 +249,23 @@ Function MigrateOld
   DeleteRegKey HKLM "${OLDKEY}"
   Delete "$DESKTOP\SPECS.lnk"
   RMDir /r "$SMPROGRAMS\SPECS"
+FunctionEnd
+
+; El programa puede arrancar con permisos de administrador: fuera de «Archivos de programa» la carpeta heredaría permiso
+; de escritura para cualquiera, y otro programa podría cambiar SPECS.exe. Solo si la carpeta es la propia (\SPECS OPTIMUS).
+Function Proteger
+  StrLen $0 "$PROGRAMFILES64\"
+  StrCpy $1 $INSTDIR $0
+  StrCpy $2 $INSTDIR "" -14
+  ${If} $1 != "$PROGRAMFILES64\"
+  ${AndIf} $2 == "\${APPNAME}"
+    nsExec::Exec '"$SYSDIR\icacls.exe" "$INSTDIR" /setowner *S-1-5-32-544 /T /C /Q'
+    Pop $0
+    nsExec::Exec '"$SYSDIR\icacls.exe" "$INSTDIR" /inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F *S-1-5-32-545:(OI)(CI)RX /C /Q'
+    Pop $0
+    nsExec::Exec '"$SYSDIR\icacls.exe" "$INSTDIR\*" /reset /T /C /Q'
+    Pop $0
+  ${EndIf}
 FunctionEnd
 
 ; ---- Copia segura ----
@@ -516,6 +533,7 @@ Section "$(SecMainName)" SecMain
   Call Reemplazar
   RMDir /r "${ANTERIOR}"
   RMDir /r "${NUEVA}"
+  Call Proteger
   SetOutPath "$INSTDIR"
   Delete "$INSTDIR\specs.ico"
   Delete "$INSTDIR\djsonic.ico"

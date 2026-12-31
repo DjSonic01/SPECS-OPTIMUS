@@ -57,7 +57,7 @@ public partial class FpsOverlay : Window
             if (Math.Abs(Left - left) > 0.5) Left = left;
             if (Math.Abs(Top - top) > 0.5) Top = top;
         }
-        catch { }
+        catch (Exception ex) { Log.Once("FPS overlay position", ex); }
     }
 
     /// <summary>Lo llama el temporizador: lo mantiene encima del juego y en el monitor correcto.</summary>
@@ -74,6 +74,6 @@ public partial class FpsOverlay : Window
             }
             SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
         }
-        catch { }
+        catch (Exception ex) { Log.Once("FPS overlay on top", ex); }
     }
 }

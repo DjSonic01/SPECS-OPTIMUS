@@ -98,6 +98,50 @@
                     </StackPanel>
                 </StackPanel>
             </Border>
+
+            <!-- Resumen del mes -->
+            <StackPanel Visibility="{Binding IsMonth, Converter={StaticResource BoolVis}}">
+              <StackPanel DataContext="{Binding Monthly}">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <WrapPanel Visibility="{Binding HasMonths, Converter={StaticResource BoolVis}}">
+                            <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding Month}" MinWidth="200" Margin="0,0,12,6"
+                                      AutomationProperties.Name="Mes del resumen"/>
+                            <Button Content="Copiar" Command="{Binding CopyCommand}" Margin="0,0,8,6"/>
+                            <Button Content="Guardar" Command="{Binding SaveCommand}" Margin="0,0,8,6"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Note}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Visibility="{Binding Note, Converter={StaticResource NullVis}}"/>
+                        <TextBlock x:Name="MonthStatus" Text="{Binding Status, NotifyOnTargetUpdated=True}" TargetUpdated="Status_Updated" Style="{StaticResource Dim}" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" Visibility="{Binding Status, Converter={StaticResource NullVis}}"/>
+                        <CheckBox Style="{StaticResource Switch}" Content="Avisarme en la campana cuando esté el resumen de cada mes" IsChecked="{Binding Notify}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Sections}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,2,0,2">
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Dim}" TextWrapping="Wrap"
+                                                               Visibility="{Binding HasName, Converter={StaticResource BoolVis}}"/>
+                                                    <TextBlock Text="{Binding Value}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Solo cuenta el tiempo en que SPECS OPTIMUS estuvo abierto." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+              </StackPanel>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -1,0 +1,123 @@
+<Window x:Class="Specs.Views.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Bienvenida a SPECS OPTIMUS" Width="990" Height="660" Icon="/Assets/optimus.ico"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize" MinWidth="560" MinHeight="420" ShowInTaskbar="False"
+        FontFamily="{DynamicResource UiFont}"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
+    <DockPanel x:Name="Root" Margin="24,20,24,16">
+        <!-- Pie: avance y botones -->
+        <Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel x:Name="Dots" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="9" Height="9" Margin="0,0,6,0"/>
+                    <Ellipse Width="9" Height="9" Margin="0,0,6,0"/>
+                    <Ellipse Width="9" Height="9" Margin="0,0,6,0"/>
+                </StackPanel>
+                <TextBlock x:Name="StepText" Style="{StaticResource Dim}" Margin="6,0,0,0" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+            <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
+                <Button Content="Saltar" IsCancel="True" Margin="8,4,0,0" MinWidth="100" Click="Skip_Click"/>
+                <Button x:Name="BackButton" Content="Anterior" Margin="8,4,0,0" MinWidth="100" Click="Back_Click"/>
+                <Button x:Name="NextButton" Style="{StaticResource AccentButton}" IsDefault="True" Margin="8,4,0,0" MinWidth="120" Click="Next_Click"/>
+            </WrapPanel>
+        </Grid>
+
+        <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <Grid>
+                <!-- 1 · Idioma -->
+                <StackPanel x:Name="Step1">
+                    <DockPanel Margin="0,0,0,26">
+                        <Image DockPanel.Dock="Left" Source="/Assets/logo.png" Width="72" Height="72" Margin="0,0,18,0" VerticalAlignment="Center"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Te damos la bienvenida a SPECS OPTIMUS" Style="{StaticResource H1}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Conocé tu PC, seguí su estado y mantenela al día. Son tres pasos cortos y podés saltarlos." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            <TextBlock Text="Todo queda en esta PC: no se envían datos del equipo." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Text="Idioma" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Elegí el idioma del programa." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,16"/>
+                    <ListBox x:Name="Languages" Style="{StaticResource ChipList}" AutomationProperties.Name="Idioma del programa">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource CardBrush}" CornerRadius="10" Padding="28,22" MinWidth="200">
+                                    <!-- los nombres de los idiomas no se traducen -->
+                                    <TextBlock Text="{Binding Mode=OneWay, StringFormat={}{0}}" FontSize="17" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center"/>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="RestartNote" Foreground="{DynamicResource SevWarningBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                </StackPanel>
+
+                <!-- 2 · Apariencia -->
+                <StackPanel x:Name="Step2" Visibility="Collapsed">
+                    <TextBlock Text="Apariencia" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Elegí cómo se ve. Se aplica en el momento." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                    <ListBox x:Name="Looks" Style="{StaticResource ChipList}" AutomationProperties.Name="Apariencia"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                    <TextBlock Text="Hay más en Apariencia." Style="{StaticResource Dim}"/>
+                </StackPanel>
+
+                <!-- 3 · Avisos y arranque -->
+                <StackPanel x:Name="Step3" Visibility="Collapsed">
+                    <TextBlock Text="Avisos y arranque" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Todo esto se puede cambiar después en Configuración." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                    <TextBlock x:Name="SafeNote" Text="En modo seguro estas opciones no se pueden cambiar." Foreground="{DynamicResource SevWarningBrush}"
+                               TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel x:Name="Switches">
+                            <DockPanel Margin="0,8">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="16,0,0,0" VerticalAlignment="Center" IsChecked="{Binding Temperature}"
+                                          AutomationProperties.Name="Alertas de temperatura"/>
+                                <StackPanel>
+                                    <TextBlock Text="Alertas de temperatura" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Avisa si el procesador o la placa de video se calientan de más" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Margin="0,8">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="16,0,0,0" VerticalAlignment="Center" IsChecked="{Binding DiskHealth}"
+                                          AutomationProperties.Name="Salud de discos"/>
+                                <StackPanel>
+                                    <TextBlock Text="Salud de discos" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Avisa si la salud de un disco baja" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Margin="0,8">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="16,0,0,0" VerticalAlignment="Center" IsChecked="{Binding LowSpace}"
+                                          AutomationProperties.Name="Poco espacio libre"/>
+                                <StackPanel>
+                                    <TextBlock Text="Poco espacio libre" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Avisa cuando una unidad se está llenando" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Margin="0,8">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="16,0,0,0" VerticalAlignment="Center" IsChecked="{Binding NewVersion}"
+                                          AutomationProperties.Name="Avisar cuando haya una versión nueva"/>
+                                <StackPanel>
+                                    <TextBlock Text="Avisar cuando haya una versión nueva" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Consulta en GitHub al abrirse. No envía datos del equipo." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Margin="0,8">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="16,0,0,0" VerticalAlignment="Center" IsChecked="{Binding StartWithWindows}"
+                                          AutomationProperties.Name="Iniciar con Windows"/>
+                                <StackPanel>
+                                    <TextBlock Text="Iniciar con Windows" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Se abre solo al iniciar sesión" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding StartupMessage}" Foreground="{DynamicResource SevGoodBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

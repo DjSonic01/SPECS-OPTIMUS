@@ -59,6 +59,9 @@ public sealed class WidgetsViewModel : ObservableObject
         Selected = vm;
     }
 
+    /// <summary>Se quitó el widget de esa posición.</summary>
+    public event Action<int>? Removed;
+
     private void Remove()
     {
         var vm = Selected;
@@ -69,7 +72,9 @@ public sealed class WidgetsViewModel : ObservableObject
         AppSettings.Current.ExtraWidgets.Remove(cfg);
         AppSettings.Current.Save();
         Selected = Main;
+        int index = All.IndexOf(vm);
         All.Remove(vm);
+        Removed?.Invoke(index);
     }
 
     public void SyncAll()

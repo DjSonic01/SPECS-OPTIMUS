@@ -33,6 +33,26 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="MENÚ Y BIENVENIDA" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Plegar las secciones del menú" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="Un clic en el título de una sección esconde o muestra sus opciones" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Switch}" IsChecked="{Binding S.NavFolding}"
+                                  AutomationProperties.Name="Plegar las secciones del menú"/>
+                    </Grid>
+                    <Button Content="Ver la bienvenida" Click="Welcome_Click" HorizontalAlignment="Left" Margin="0,4,0,4"/>
+                </StackPanel>
+            </Border>
+
+
             <TextBlock Text="INICIO CON WINDOWS" Style="{StaticResource SectionLabel}"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -230,6 +250,8 @@
                     <TextBlock Text="Las opciones visuales del widget (qué mostrar, gráficos, fuentes, tamaño, transparencia y bordes) están en la sección Widget." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
+            <local:ProfilesView DataContext="{Binding Profiles}"/>
+
             <local:PreferencesView/>
 
             <ContentControl Content="{Binding Extras}">

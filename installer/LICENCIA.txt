@@ -1,14 +1,14 @@
-SPECS OPTIMUS — Diagnóstico y Optimización del Sistema (versión 3.3)
+SPECS OPTIMUS — Diagnóstico y Optimización del Sistema (versión 3.4)
 
 SPECS OPTIMUS es una edición rediseñada, en español, inglés y portugués, con
 gráficos, apariencias, widget, contador de FPS, optimización del sistema e instalador,
 basada en el proyecto de código abierto SPECS — System Insight
 (https://github.com/unupunct/SPECS).
 
-NOVEDADES DE LA 3.3: consumo por programa, historial de uso y temperaturas,
-problemas de Windows explicados en palabras simples, diagnóstico de red,
-campana de avisos, informe sin datos personales, copia de preferencias,
-reportar un problema y borrado más seguro.
+NOVEDADES DE LA 3.4: ventana de aviso de versión nueva, perfiles de Juego,
+Trabajo y Noche, resumen de cada mes, comparación de antes y después, Panel a
+gusto, menú que se pliega, contraseña opcional para el apagado programado,
+bienvenida para instalaciones nuevas y cinco skins animadas.
 
 ADVERTENCIA: apagar, reiniciar, cerrar la sesión y reiniciar en modo seguro
 cierran la sesión de Windows y pueden hacer perder el trabajo sin guardar, en
@@ -17,8 +17,8 @@ abierto. Para el modo seguro vas a necesitar la contraseña de tu cuenta (no el
 PIN) y, si el disco tiene BitLocker, la clave de recuperación. El programa se
 entrega sin garantías (ver la licencia abajo).
 
-Créditos: edición firmada por Dj Sonic. Aportes de esta edición: consumo por
-programa e historial; problemas de Windows y diagnóstico de red; informe sin
+Créditos: edición firmada por Dj Sonic. Aportes de esta edición: perfiles,
+consumo por programa e historial; problemas de Windows y diagnóstico de red; informe sin
 datos personales; apagado programado y modo seguro; actualización desde el
 programa; instalador propio y nombre SPECS OPTIMUS; traducción al inglés y al
 portugués; interfaz con gráficos, temas, skins animadas y editor de temas;
@@ -66,4 +66,5 @@ Fuentes incluidas (SIL Open Font License 1.1): Press Start 2P, VT323, Orbitron,
 Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium,
 Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots,
 Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC,
-Bangers y Rye (cada una © de sus autores, distribuidas vía Google Fonts y Fontsource).
+Bangers, Rye, Bowlby One, Comic Neue, Knewave, Poppins y Ranchers (cada una ©
+de sus autores, distribuidas vía Google Fonts y Fontsource).

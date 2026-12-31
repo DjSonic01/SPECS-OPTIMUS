@@ -7,6 +7,8 @@
     <Compile Include="../../src/SPECS/Core/Log.cs" />
     <Compile Include="../../src/SPECS/Core/LogRules.cs" />
     <Compile Include="../../src/SPECS/Services/PowerStore.cs" />
+    <Compile Include="../../src/SPECS/Core/PowerLockRules.cs" />
+    <Compile Include="../../src/SPECS/Services/PowerLockStore.cs" />
     <Compile Include="../../src/SPECS/Core/Loc.cs" />
     <Compile Include="../../src/SPECS/Core/PowerPhrases.cs" />
   </ItemGroup>

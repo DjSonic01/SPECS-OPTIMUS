@@ -113,7 +113,7 @@ public sealed class ProgramUsageViewModel : ObservableObject
             : "Para ver la red por programa, ejecutá SPECS OPTIMUS como administrador.";
         _column = Columns[0];
         OpenFolderCommand = new RelayCommand(OpenFolder, () => Selected is { Path.Length: > 0 });
-        TaskManagerCommand = new RelayCommand(() => Open("taskmgr.exe", ""));
+        TaskManagerCommand = new RelayCommand(() => Open(System.IO.Path.Combine(Environment.SystemDirectory, "taskmgr.exe"), ""));
     }
 
     public ObservableCollection<ProgramColumnOption> Columns { get; } = new();
@@ -258,7 +258,7 @@ public sealed class ProgramUsageViewModel : ObservableObject
 
     private void OpenFolder()
     {
-        if (Selected is { Path.Length: > 0 } row) Open("explorer.exe", $"/select,\"{row.Path}\"");
+        if (Selected is { Path.Length: > 0 } row) Open(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"/select,\"{row.Path}\"");
     }
 
     private static void Open(string file, string arguments)

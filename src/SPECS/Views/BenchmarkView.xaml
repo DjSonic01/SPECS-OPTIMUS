@@ -101,6 +101,114 @@
 
             <TextBlock Text="{Binding Progress}" Style="{StaticResource Dim}" Margin="4,2,0,0"/>
 
+            <!-- Antes y después -->
+            <TextBlock Text="ANTES Y DESPUÉS" Style="{StaticResource SectionLabel}" Margin="2,14,0,8"/>
+            <StackPanel DataContext="{Binding Compare}">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Medí antes de un cambio y volvé a medir después. Corre las pruebas de CPU, RAM y almacenamiento (en la unidad elegida arriba) y mira el uso y la temperatura en reposo durante 30 segundos. Tarda cerca de un minuto: cerrá lo que no uses."
+                                   Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <TextBlock Text="Nota (por ejemplo: cambié el controlador de video)" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <WrapPanel>
+                            <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="120" Width="380" Margin="0,0,10,6"
+                                     AutomationProperties.Name="Nota de la comparación"/>
+                            <Button Content="Marcar el antes" Style="{StaticResource AccentButton}" Command="{Binding MarkCommand}" Margin="0,0,10,6"/>
+                            <Button Content="Cancelar" Command="{Binding CancelCommand}" Margin="0,0,0,6"
+                                    Visibility="{Binding IsMeasuring, Converter={StaticResource BoolVis}}"/>
+                        </WrapPanel>
+                        <ProgressBar Style="{StaticResource BusyBar}" Margin="0,2,0,4" Visibility="{Binding IsMeasuring, Converter={StaticResource BoolVis}}"/>
+                        <TextBlock x:Name="CompareStatus" Text="{Binding Status, NotifyOnTargetUpdated=True}" TargetUpdated="Status_Updated" Foreground="{DynamicResource TextBrush}"
+                                   TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Status, Converter={StaticResource NullVis}}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- resultado -->
+                <Border Style="{StaticResource Card}" Visibility="{Binding HasResult, Converter={StaticResource BoolVis}}">
+                    <StackPanel Grid.IsSharedSizeScope="True">
+                        <TextBlock Text="{Binding ResultTitle}" Style="{StaticResource H2}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Conclusion}" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                        <StackPanel Visibility="{Binding HasWarnings, Converter={StaticResource BoolVis}}">
+                            <TextBlock Text="Ojo: la comparación no es pareja." Foreground="{DynamicResource SevWarningBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <ItemsControl ItemsSource="{Binding Warnings}" Margin="0,0,0,8" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Foreground="{DynamicResource SevWarningBrush}" TextWrapping="Wrap"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <Grid Margin="0,0,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="before"/>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="after"/>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="change"/>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="verdict"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Medida" Style="{StaticResource Dim}"/>
+                            <TextBlock Grid.Column="1" Text="Antes" Style="{StaticResource Dim}" HorizontalAlignment="Right" Margin="12,0,0,0"/>
+                            <TextBlock Grid.Column="2" Text="Después" Style="{StaticResource Dim}" HorizontalAlignment="Right" Margin="16,0,0,0"/>
+                            <TextBlock Grid.Column="3" Text="Cambio" Style="{StaticResource Dim}" HorizontalAlignment="Right" Margin="16,0,0,0"/>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Lines}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,4">
+                                        <Grid ToolTip="{Binding Spoken}" Background="Transparent">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="before"/>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="after"/>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="change"/>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="verdict"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Before}" Foreground="{DynamicResource TextDimBrush}" HorizontalAlignment="Right" Margin="12,0,0,0"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding After}" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right" Margin="16,0,0,0"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding Change}" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Right" Margin="16,0,0,0"/>
+                                            <TextBlock Grid.Column="4" Text="{Binding Verdict}" FontWeight="SemiBold" Foreground="{Binding ColorKey, Converter={StaticResource ResKeyBrush}}" Margin="16,0,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Missing}" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Visibility="{Binding Missing, Converter={StaticResource NullVis}}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- lista -->
+                <Border Style="{StaticResource Card}" Visibility="{Binding HasItems, Converter={StaticResource BoolVis}}">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="4,7">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock Text="{Binding Note}" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap"><Run Text="{Binding Date, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding State, Mode=OneWay}"/></TextBlock>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="Ver" Command="{Binding ShowCommand}" AutomationProperties.Name="{Binding ShowName}" Margin="0,0,8,0"
+                                                        Visibility="{Binding HasResult, Converter={StaticResource BoolVis}}"/>
+                                                <Button Content="{Binding MeasureText}" Command="{Binding MeasureCommand}" AutomationProperties.Name="{Binding MeasureName}" Margin="0,0,8,0"/>
+                                                <Button Style="{StaticResource IconButton}" Content="&#xE74D;" Command="{Binding DeleteCommand}" ToolTip="Borrar" AutomationProperties.Name="{Binding DeleteName}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="Borrar todas" Command="{Binding DeleteAllCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
             <TextBlock Text="HISTORIAL Y COMPARACIÓN" Style="{StaticResource SectionLabel}" Margin="2,14,0,8"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>

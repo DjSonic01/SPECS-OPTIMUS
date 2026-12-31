@@ -76,7 +76,7 @@ public static class MemoryOptimizer
             c ??= new PerformanceCounter("Memory", name, true);
             return (ulong)Math.Max(0, c.NextValue());
         }
-        catch { return 0; }
+        catch (Exception ex) { Log.Once("Memory counters", ex); return 0; }
     }
 
     public static MemorySnapshot Snapshot()
@@ -146,7 +146,7 @@ public static class MemoryOptimizer
         foreach (var p in Process.GetProcesses())
         {
             try { list.Add((p.Id, p.ProcessName, (ulong)p.WorkingSet64)); }
-            catch { }
+            catch { /* proceso protegido o que ya terminó: no entra en la lista */ }
             finally { p.Dispose(); }
         }
         return list.GroupBy(x => x.Item2).Select(g => (g.First().Item1, g.Key, (ulong)g.Sum(x => (double)x.Item3)))

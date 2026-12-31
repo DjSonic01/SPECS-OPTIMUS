@@ -62,10 +62,11 @@ public partial class NoticeWindow : Window
         w.Show();
     }
 
-    private static void Arrange()
+    /// <summary>Se apilan desde abajo, por encima del aviso de versión nueva si está en la misma esquina.</summary>
+    internal static void Arrange()
     {
         var work = SystemParameters.WorkArea;
-        double bottom = work.Bottom - Gap;
+        double bottom = work.Bottom - Gap - UpdateNoticeWindow.TakenOnMainScreen;
         for (int i = Open.Count - 1; i >= 0; i--)
         {
             var w = Open[i];

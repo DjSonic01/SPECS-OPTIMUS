@@ -45,6 +45,7 @@ public sealed class HistoryService
             _started = DateTime.Now;
             Enqueue(() => _programs.Sample());   // referencia para el primer minuto
             _live.Subscribe(this, LiveNeed.Background);
+            Enqueue(CheckMonthly);
         }
         else if (!Enabled && _subscribed)
         {
@@ -73,7 +74,7 @@ public sealed class HistoryService
         if (now.Date != _day && now - _started >= HardwareDelay)
         {
             _day = now.Date;
-            Enqueue(() => { Maintain(now); CollectHardware(); });
+            Enqueue(() => { Maintain(now); CollectHardware(); CheckMonthly(); });
         }
     }
 
@@ -83,7 +84,7 @@ public sealed class HistoryService
         if (!_subscribed) return;
         _subscribed = false;
         if (_minute.Close() is { } point) Enqueue(() => Append(point));
-        try { _queue.Wait(2000); } catch { }
+        try { _queue.Wait(2000); } catch (Exception ex) { Log.Warn($"History: no se terminó de guardar al salir: {Log.Cause(ex)}"); }
     }
 
     private void Append(HistoryPoint point)
@@ -116,6 +117,27 @@ public sealed class HistoryService
             var bytes = Utf8.GetBytes((cut ? "\n" : "") + line + "\n");
             stream.Write(bytes, 0, bytes.Length);
         }
+    }
+
+    // ---------------- resumen mensual ----------------
+
+    /// <summary>Está el resumen del mes anterior (en el hilo de la interfaz, una vez por mes).</summary>
+    public event Action<DateTime>? MonthReady;
+
+    private void CheckMonthly()
+    {
+        var today = DateTime.Today;
+        var month = MonthlyRules.MonthOf(today).AddMonths(-1);
+        var st = AppSettings.Current;
+        if (!st.MonthlyNotice || string.CompareOrdinal(st.MonthlyNoticeLast, MonthlyRules.Key(month)) >= 0) return;
+        var data = MonthlyRules.Build(month, Load(month), Array.Empty<DiskDay>(), Array.Empty<BatteryDay>());
+        System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
+        {
+            if (!MonthlyRules.ShouldNotify(st.MonthlyNotice, st.MonthlyNoticeLast, today, data)) return;
+            st.MonthlyNoticeLast = MonthlyRules.Key(month);
+            st.Save();
+            MonthReady?.Invoke(month);
+        });
     }
 
     // ---------------- mantenimiento ----------------
@@ -196,9 +218,9 @@ public sealed class HistoryService
         if (!HasToday(HistoryRules.DisksFile, l => HistoryRules.ParseDisk(l)?.Date))
         {
             var devices = StorageService.Collect();
-            try { SmartService.Enrich(devices); } catch { }
-            try { SensorService.Instance.Open(); SensorService.Instance.EnrichStorage(devices); } catch { }
-            foreach (var d in devices) try { HealthAnalyzer.Analyze(d); } catch { }
+            try { SmartService.Enrich(devices); } catch (Exception ex) { Log.Once("History: SMART", ex); }
+            try { SensorService.Instance.Open(); SensorService.Instance.EnrichStorage(devices); } catch (Exception ex) { Log.Once("History: disk sensors", ex); }
+            foreach (var d in devices) try { HealthAnalyzer.Analyze(d); } catch (Exception ex) { Log.Once("History: disk health", ex); }
             WriteDisks(devices);
         }
         RecordBattery();

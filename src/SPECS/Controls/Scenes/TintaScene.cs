@@ -196,13 +196,14 @@ internal sealed partial class TintaScene : ILoadScene
         Moth(c, t);
         double count = 12 + cpu * 48;
         var light = Color.FromRgb(255, 224, 130);
-        for (int i = 0; i < _flies.Length && i <= count; i++)
+        for (int i = 0; i < _flies.Length && i < count; i++)
         {
             var f = _flies[i];
             double X = f.X * W + Math.Cos(t * f.V + f.P) * f.R * S, Y = f.Y * H + Math.Sin(t * f.V * 1.6 + f.P) * f.R * .6 * S;
-            double a = .35 + .65 * Math.Abs(Math.Sin(t * 1.4 + f.P));
+            double a = (.35 + .65 * Math.Abs(Math.Sin(t * 1.4 + f.P))) * Math.Min(1, count - i);   // la última se va encendiendo
             Glow(c, X, Y, 17 * S, light, .5 * a);
-            Oval(c, X, Y, f.Z * S, f.Z * S, "#fff2b8");
+            double z = f.Z * S * Math.Min(1, count - i);
+            Oval(c, X, Y, z, z, "#fff2b8");
         }
         foreach (var (x, y, r, v, f) in _spores)
             Oval(c, x * W + Math.Sin(t * .3 + f) * 24 * S, ((y * H - t * v * S) % H + H) % H, r * S, r * S, "rgba(200,245,230,.32)");

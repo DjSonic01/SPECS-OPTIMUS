@@ -176,7 +176,7 @@ public static class ScoreService
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { Log.Once("Score: Windows build", ex); }
 
         // TRIM off on SSD systems
         if (storage.Any(d => d.IsSsd && d.TrimEnabled == false))

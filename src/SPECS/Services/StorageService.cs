@@ -134,7 +134,7 @@ public static class StorageService
             if (output.Contains("= 0")) return true;
             if (output.Contains("= 1")) return false;
         }
-        catch { }
+        catch (Exception ex) { Log.Once("TRIM state", ex); }
         return null;
     }
 

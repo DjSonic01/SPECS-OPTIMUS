@@ -1,11 +1,12 @@
 [English](BUILD.md) · **Español**
 
-# Cómo compilar SPECS OPTIMUS 3.3
+# Cómo compilar SPECS OPTIMUS 3.4
 
 > Lo que se entrega es el **instalador** (publicación autónoma en carpeta, empaquetada con NSIS): ver
-> «Compilar» y «Probar» en `LEEME.md`. Resultado: `installer/SPECS-OPTIMUS-3.3-Instalador.exe`.
+> «Compilar» y «Probar» en `LEEME.md`. Resultado: `installer/SPECS-OPTIMUS-3.4-Instalador.exe`.
 > La versión se define en `src/SPECS/SPECS.csproj` y en `installer/SPECS.nsi` (`makensis -DVERSION=x.y.z` reemplaza la del instalador).
-> Pruebas: `tests/energia`, `tests/actualizacion`, `tests/traducciones`, `tests/contraste.py`, `tests/escenas`, `tests/extremo`, `tests/instalador`.
+> Pruebas: `tests/actualizacion`, `tests/borrado`, `tests/datos`, `tests/diagnostico`, `tests/energia`, `tests/historial`, `tests/perfiles`, `tests/privacidad`,
+> `tests/skins`, `tests/traducciones`, `tests/ventana`, `tests/contraste.py`, `tests/silencio.py`, `tests/escenas`, `tests/extremo`, `tests/instalador`.
 > `-p:Pruebas=true` habilita comportamientos solo para pruebas, como las variables `SPECS_ENERGIA_PRUEBA` y `SPECS_MODO_SEGURO`;
 > esa compilación nunca se entrega.
 
@@ -14,7 +15,7 @@
 - Windows 10/11 x64
 - [SDK de .NET 10.0](https://dotnet.microsoft.com/download/dotnet/10.0) (cualquier 10.0.x)
 - [NSIS 3](https://nsis.sourceforge.io/) para generar el instalador
-- Internet **solo para la primera restauración** (paquetes NuGet: `LibreHardwareMonitorLib`, `Microsoft.Diagnostics.Tracing.TraceEvent`, `System.Management`, `System.Diagnostics.PerformanceCounter`)
+- Internet **solo para la primera restauración** (paquetes NuGet: `LibreHardwareMonitorLib`, `Microsoft.Diagnostics.Tracing.TraceEvent`, `System.Management`)
 
 También sirve Visual Studio 2026 con la carga «Desarrollo de escritorio de .NET», pero no hace falta.
 

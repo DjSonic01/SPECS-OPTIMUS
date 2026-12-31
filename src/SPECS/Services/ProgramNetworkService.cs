@@ -40,7 +40,7 @@ public sealed class ProgramNetworkService : IDisposable
     /// <param name="previous">Cierre de la sesión anterior: comparten nombre, así que primero tiene que terminar.</param>
     public void Start(Task? previous = null)
     {
-        var thread = new Thread(() => { try { previous?.Wait(3000); } catch { } Run(); }) { IsBackground = true, Name = "SPECS red por programa" };
+        var thread = new Thread(() => { try { previous?.Wait(3000); } catch { /* si la sesión anterior falló al cerrar, igual se intenta abrir la nueva */ } Run(); }) { IsBackground = true, Name = "SPECS red por programa" };
         thread.Start();
     }
 
@@ -80,7 +80,7 @@ public sealed class ProgramNetworkService : IDisposable
                 if (!_stopped) Failed = true;
                 _session = null;
             }
-            try { session?.Dispose(); } catch { }
+            try { session?.Dispose(); } catch (Exception ex) { Log.Warn($"Red por programa, cierre: {Log.Cause(ex)}"); }
         }
     }
 

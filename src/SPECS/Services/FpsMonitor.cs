@@ -97,7 +97,7 @@ public sealed class FpsMonitor : IDisposable
                 new TraceEventProviderOptions { EventIDsToEnable = new List<int> { DxgKrnlPresentInfo } });
             session.Source.AllEvents += OnEvent;
             // Windows entrega los eventos en tiempo real por tandas (cada ~1 s); forzamos la entrega 5 veces por segundo.
-            _flush = new Timer(_ => { try { _session?.Flush(); } catch { } }, null, 200, 200);
+            _flush = new Timer(_ => { try { _session?.Flush(); } catch (Exception ex) { Log.Once("FPS flush", ex); } }, null, 200, 200);
             _sessionTimer = new Timer(_ => { try { UpdateSessions(); } catch (Exception ex) { Log.Warn($"FPS sessions: {ex.Message}"); } }, null, 1000, 1000);
             Status = "Midiendo";
             Log.Info("FPS monitor ETW session started.");
@@ -147,7 +147,7 @@ public sealed class FpsMonitor : IDisposable
     public FpsReading Read()
     {
         int fgPid = 0;
-        try { GetWindowThreadProcessId(GetForegroundWindow(), out fgPid); } catch { }
+        try { GetWindowThreadProcessId(GetForegroundWindow(), out fgPid); } catch (Exception ex) { Log.Once("FPS foreground window", ex); }
         long now = Stopwatch.GetTimestamp();
 
         lock (_gate)
@@ -188,7 +188,7 @@ public sealed class FpsMonitor : IDisposable
     public void Stop()
     {
         TraceEventSession? s;
-        try { _sessionTimer?.Dispose(); } catch { }
+        try { _sessionTimer?.Dispose(); } catch { /* ya estaba cerrado */ }
         _sessionTimer = null;
         var pending = new List<FpsSession>();
         lock (_gate)
@@ -200,9 +200,9 @@ public sealed class FpsMonitor : IDisposable
             _tracker.Clear();
         }
         foreach (var fs in pending) FpsSessionStore.Add(fs);
-        try { _flush?.Dispose(); } catch { }
+        try { _flush?.Dispose(); } catch { /* ya estaba cerrado */ }
         _flush = null;
-        try { s?.Dispose(); } catch { }
+        try { s?.Dispose(); } catch (Exception ex) { Log.Warn($"FPS session close: {Log.Cause(ex)}"); }
         _running = false;
         Status = "Detenido";
     }
@@ -214,7 +214,7 @@ public sealed class FpsMonitor : IDisposable
     {
         if (!AppSettings.Current.FpsRecordSessions) return;
         int fg = 0;
-        try { GetWindowThreadProcessId(GetForegroundWindow(), out fg); } catch { }
+        try { GetWindowThreadProcessId(GetForegroundWindow(), out fg); } catch (Exception ex) { Log.Once("FPS session window", ex); }
         var finished = new List<FpsSession>();
         lock (_gate)
         {

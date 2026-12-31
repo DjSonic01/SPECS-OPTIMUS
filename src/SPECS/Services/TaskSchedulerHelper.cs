@@ -40,8 +40,8 @@ public static class TaskSchedulerHelper
         catch (Exception ex) { Log.Warn($"Task create {name}: {ex.Message}"); return false; }
         finally
         {
-            try { if (tmp != "") File.Delete(tmp); } catch { }
-            try { if (folder != "") Directory.Delete(folder); } catch { }
+            try { if (tmp != "") File.Delete(tmp); } catch { /* queda un temporal en la carpeta del usuario */ }
+            try { if (folder != "") Directory.Delete(folder); } catch { /* queda una carpeta temporal vacía */ }
         }
     }
 
@@ -64,7 +64,7 @@ public static class TaskSchedulerHelper
             if (p is null) return -1;
             var so = p.StandardOutput.ReadToEndAsync();
             var se = p.StandardError.ReadToEndAsync();
-            if (!p.WaitForExit(15000)) { try { p.Kill(); } catch { } return -1; }
+            if (!p.WaitForExit(15000)) { try { p.Kill(); } catch { /* terminó solo entre la espera y el cierre */ } return -1; }
             output = so.Result + se.Result;
             return p.ExitCode;
         }

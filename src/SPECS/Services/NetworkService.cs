@@ -79,7 +79,7 @@ public static class NetworkService
                     pct >= 70 ? Severity.Good : pct >= 40 ? Severity.Warning : Severity.Critical);
             }
         }
-        catch { }
+        catch (Exception ex) { Log.Once("Wi-Fi details", ex); }
     }
 
     private static bool IsInternetLikely()
@@ -91,7 +91,7 @@ public static class NetworkService
                 n.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
                 n.GetIPProperties().GatewayAddresses.Any(g => g.Address.ToString() != "0.0.0.0"));
         }
-        catch { return false; }
+        catch (Exception ex) { Log.Once("Network: connection check", ex); return false; }
     }
 
     private static string FormatMac(string raw)

@@ -264,7 +264,7 @@ public sealed class SpeedTestService
         {
             // siempre se corta la fase (también si hubo un error), así la latencia con carga deja de medir
             phaseCts.Cancel();
-            try { await loadTask.ConfigureAwait(false); } catch { }
+            try { await loadTask.ConfigureAwait(false); } catch { /* si falló la fase, ese error es el que importa */ }
         }
         ct.ThrowIfCancellationRequested();
 
@@ -294,7 +294,7 @@ public sealed class SpeedTestService
                 await Task.Delay(400, ct).ConfigureAwait(false);
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { /* terminó la fase */ }
     }
 
     /// <summary>Cuerpo de subida que se genera de a pedazos (no ocupa memoria) e informa cada pedazo enviado.</summary>
@@ -369,7 +369,7 @@ public sealed class SpeedTestService
                 band = c <= 14 ? "2.4 GHz" : "5 GHz";
             return (signal, band);
         }
-        catch { return (null, ""); }
+        catch (Exception ex) { Log.Once("Speed test: Wi-Fi details", ex); return (null, ""); }
     }
 
     // ------------------------------------------------------------ conexión de uso medido (datos del celular, etc.)

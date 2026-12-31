@@ -28,6 +28,28 @@ public sealed record GateState
     public TimeSpan Idle { get; init; }
 }
 
+/// <summary>Lo que se mira para decidir si sale el aviso de versión nueva.</summary>
+public sealed record NoticeState
+{
+    /// <summary>El modo ya resuelto con <see cref="UpdateRules.Effective"/>.</summary>
+    public UpdateMode Mode { get; init; }
+    /// <summary>Se puede instalar desde el programa (mientras no se sepa, se supone que sí).</summary>
+    public bool CanInstall { get; init; } = true;
+    public required Version Version { get; init; }
+    public string Skipped { get; init; } = "";
+    public DateTime RemindFrom { get; init; }
+    public DateTime Now { get; init; }
+    /// <summary>Versión cuya ventana ya se mostró en esta sesión ("" = ninguna).</summary>
+    public string Shown { get; init; } = "";
+    /// <summary>La ventana principal está en la bandeja o minimizada.</summary>
+    public bool WindowHidden { get; init; }
+    /// <summary>Hay algo que no conviene tapar: un programa a pantalla completa.</summary>
+    public bool FullScreen { get; init; }
+}
+
+/// <summary>Qué hacer con el aviso: nada, esperar, avisar junto al reloj o mostrar la ventana.</summary>
+public enum NoticeStep { None, Wait, Tray, Window }
+
 /// <summary>Reglas de la actualización, sin red ni disco.</summary>
 public static class UpdateRules
 {
@@ -201,15 +223,43 @@ public static class UpdateRules
         _ => oldAutoCheck ? UpdateMode.Notify : UpdateMode.Off,
     };
 
-    /// <summary>Una vez por día. Una última consulta en el futuro es de un reloj mal puesto y no cuenta.</summary>
-    public static bool ShouldCheck(UpdateMode mode, DateTime last, DateTime now)
-        => mode != UpdateMode.Off && (last > now || now - last >= TimeSpan.FromDays(1));
+    /// <summary>Primera consulta al rato de abrir; después el reloj mira cada media hora si toca.</summary>
+    public static readonly TimeSpan FirstCheck = TimeSpan.FromSeconds(8), LookEvery = TimeSpan.FromMinutes(30);
+    /// <summary>Entre consultas: con el programa abierto, y al abrirlo (para no insistir si se reinicia en cadena).</summary>
+    public static readonly TimeSpan CheckEvery = TimeSpan.FromHours(6), CheckOnOpen = TimeSpan.FromMinutes(2);
+
+    /// <summary>Al abrir, siempre; abierto, cada 6 horas. Una última consulta en el futuro es de un reloj mal puesto y no cuenta.</summary>
+    public static bool ShouldCheck(UpdateMode mode, DateTime last, DateTime now, bool opening)
+        => mode != UpdateMode.Off && (last > now || now - last >= (opening ? CheckOnOpen : CheckEvery));
 
     /// <summary>Si se avisa: ni la versión omitida, ni antes de que pase el «Más tarde» (nunca más de un día).</summary>
     public static bool ShouldOffer(UpdateInfo info, string skipped, DateTime remindFrom, DateTime now)
+        => ShouldOffer(info.Version, skipped, remindFrom, now);
+
+    public static bool ShouldOffer(Version version, string skipped, DateTime remindFrom, DateTime now)
     {
-        if (Version.TryParse(skipped, out var s) && Normalize(s) == Normalize(info.Version)) return false;
+        if (Version.TryParse(skipped, out var s) && Normalize(s) == Normalize(version)) return false;
         return now >= remindFrom || remindFrom - now > TimeSpan.FromDays(1);
+    }
+
+    /// <summary>
+    /// El aviso no sale con «No buscar», cuando se va a instalar solo, con la versión omitida o pospuesta, ni dos veces
+    /// en la misma sesión. A pantalla completa se espera; con la ventana escondida se avisa junto al reloj.
+    /// </summary>
+    public static NoticeStep NoticeAction(NoticeState s)
+    {
+        if (s.Mode == UpdateMode.Off || (s.Mode == UpdateMode.Auto && s.CanInstall)) return NoticeStep.None;
+        if (!ShouldOffer(s.Version, s.Skipped, s.RemindFrom, s.Now) || s.Shown == Text(s.Version)) return NoticeStep.None;
+        if (s.FullScreen) return NoticeStep.Wait;
+        return s.WindowHidden ? NoticeStep.Tray : NoticeStep.Window;
+    }
+
+    /// <summary>Las primeras líneas con texto de las notas, para el aviso.</summary>
+    public static string FirstLines(string notes, int count)
+    {
+        var lines = notes.Split('\n').Where(l => l.Trim().Length > 0).ToList();
+        var text = string.Join("\n", lines.Take(count));
+        return lines.Count > count ? text + "\n…" : text;
     }
 
     /// <summary>

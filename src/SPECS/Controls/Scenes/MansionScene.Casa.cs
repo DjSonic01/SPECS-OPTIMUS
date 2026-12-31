@@ -1,3 +1,4 @@
+using Specs.Core;
 namespace Specs.Controls;
 
 internal sealed partial class MansionScene
@@ -12,6 +13,7 @@ internal sealed partial class MansionScene
     private readonly PixelLienzo[][] _kinds = new PixelLienzo[6][];
     private readonly PixelLienzo[] _ghost = new PixelLienzo[4];
     private readonly Dweller[] _people = new Dweller[12];
+    private readonly Fader _awake = new(12);
     private readonly (int X, int Y, int V)[] _rain = new (int, int, int)[90];
     private readonly (int X, int Y, int V, int I)[] _bats = new (int, int, int, int)[6];
     private SceneLoad _load = SceneLoad.Empty;

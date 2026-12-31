@@ -48,7 +48,7 @@ public static class BoardService
             GetFirmwareType(out var type);
             return type switch { 1 => "BIOS heredado (Legacy)", 2 => "UEFI", _ => "Desconocido" };
         }
-        catch { return "Desconocido"; }
+        catch (Exception ex) { Log.Once("Firmware mode", ex); return "Desconocido"; }
     }
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll")]
@@ -67,7 +67,7 @@ public static class BoardService
                 _ => "No compatible / desconocido"
             };
         }
-        catch { return "Desconocido"; }
+        catch (Exception ex) { Log.Once("Secure Boot", ex); return "Desconocido"; }
     }
 
     private static string GetTpm()

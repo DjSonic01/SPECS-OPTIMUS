@@ -28,12 +28,14 @@ public partial class App : Application
 
     private void OnStartup(object sender, StartupEventArgs e)
     {
+        var scrubber = new Scrubber(Array.Empty<SensitiveValue>());
+        Log.Cleaner = text => scrubber.Text(text);
         bool fromStartup = e.Args.Contains(Services.StartupService.StartupArg);
         bool updated = e.Args.Contains(Services.UpdateRelaunch.UpdatedArg);
         // Tras actualizar también hay que esperar a que termine de cerrarse la versión anterior.
         bool relaunch = updated || e.Args.Contains(RelaunchArg);
         OpenConfigOnStart = e.Args.Contains(OpenConfigArg);
-        Log.Info($"SPECS starting (args: {string.Join(' ', e.Args)}; admin: {Services.CleanupService.IsAdmin()}).");
+        Log.Info($"SPECS starting (args: {PowerArgs.ForLog(e.Args)}; admin: {Services.CleanupService.IsAdmin()}).");
 
         if (SafeMode.Active)
         {
@@ -93,7 +95,7 @@ public partial class App : Application
                             else if (MainWindow is { } w) { w.Show(); w.WindowState = WindowState.Normal; w.Activate(); }
                         });
                 }
-                catch { }
+                catch (Exception ex) { Log.Warn($"Show window signal: {Log.Cause(ex)}"); }
             }) { IsBackground = true };
             waiter.Start();
         }
@@ -166,11 +168,22 @@ public partial class App : Application
         }
         else window.Show();
 
+        // La bienvenida, solo en una instalación nueva y con la ventana a la vista.
+        if (WelcomeRules.ShouldShow(AppSettings.IsNew, AppSettings.Current.WelcomeDone,
+                hidden || (fromStartup && AppSettings.Current.StartMinimized), SafeMode.Active, updated))
+        {
+            var vm = _vm;
+            Dispatcher.BeginInvoke(() => Try("Welcome", () => WelcomeWindow.ShowFor(vm.Settings, vm.ConfigExtras)),
+                System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
         // Cómo terminó una actualización, haya vuelto a abrirse sola o no.
         Try("Update result", () => Services.UpdateService.Instance.ResolveAfterUpdate(Services.UpdateRelaunch.CodeFrom(e.Args), hidden));
 
         // En modo seguro no se inicia nada en segundo plano.
         if (!SafeMode.Active) StartBackground(_vm);
+        // Solo cambia colores: también en modo seguro. Después de los perfiles, que tienen prioridad.
+        Try("Skin schedule", _vm.SkinSchedule.Start);
 
         // La recolección de datos empieza después del primer dibujado: el arranque es instantáneo.
         Dispatcher.BeginInvoke(async () =>
@@ -216,7 +229,9 @@ public partial class App : Application
         Try("History", vm.HistoryRecorder.Sync);
         _ = Task.Run(Services.ProgramNetworkService.CloseOrphanSession);
         Try("Game mode", vm.GameMode.Sync);
-        // Versiones nuevas: un minuto después de abrir y después cada hora, según el modo elegido
+        // Perfiles antes que el cambio por hora: una skin fijada por un perfil tiene prioridad.
+        Try("Profiles", vm.Profiles.Start);
+        // Versiones nuevas: al abrir y después cada 6 horas, según el modo elegido
         Try("Updates", Services.UpdateService.Instance.Start);
     }
 
@@ -227,7 +242,9 @@ public partial class App : Application
     /// Reinicia SPECS OPTIMUS (para aplicar el idioma): guarda las preferencias, abre la instancia nueva y cierra esta.
     /// Si el cierre se trabara, a los 15 s se fuerza para que la nueva no quede esperando.
     /// </summary>
-    public static void Restart()
+    public static void Restart() => Services.PowerFlow.Leave(RestartNow);
+
+    private static void RestartNow()
     {
         var exe = Environment.ProcessPath;
         if (string.IsNullOrEmpty(exe)) return;
@@ -239,7 +256,7 @@ public partial class App : Application
         {
             Thread.Sleep(15000);
             Log.Warn("Restart: el cierre tardó demasiado; se fuerza.");
-            try { System.Diagnostics.Process.GetCurrentProcess().Kill(); } catch { }
+            try { System.Diagnostics.Process.GetCurrentProcess().Kill(); } catch { /* ya se está cerrando: no hay nada más que hacer */ }
         }) { IsBackground = true };
         guard.Start();
         if (Tray is not null) Tray.Exit(); else Current.Shutdown();
@@ -268,7 +285,7 @@ public partial class App : Application
     /// <summary>Libera la instancia única (antes de reiniciar como administrador).</summary>
     public static void ReleaseSingleInstance()
     {
-        try { if (_ownsMutex) { _single?.ReleaseMutex(); _ownsMutex = false; } } catch { }
+        try { if (_ownsMutex) { _single?.ReleaseMutex(); _ownsMutex = false; } } catch (Exception ex) { Log.Warn($"Release single instance: {Log.Cause(ex)}"); }
     }
 
     /// <summary>Vuelve a tomar la instancia única (si se canceló la elevación).</summary>
@@ -276,25 +293,26 @@ public partial class App : Application
     {
         try { if (!_ownsMutex && _single is not null) _ownsMutex = _single.WaitOne(0); }
         catch (AbandonedMutexException) { _ownsMutex = true; }
-        catch { }
+        catch (Exception ex) { Log.Warn($"Reacquire single instance: {Log.Cause(ex)}"); }
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         // Los procesos de energía no abrieron nada de lo que se cierra acá (y no deben tocar lo de la instancia principal).
         if (Services.PowerProcess.Active || Services.UpdateRelaunch.Active) { base.OnExit(e); return; }
-        try { Services.KeepAwakeService.Instance.Stop(); } catch { }
-        try { AppSettings.Current.SaveNow(); } catch { }
+        Try("Exit: keep awake", () => Services.KeepAwakeService.Instance.Stop());
+        Try("Exit: settings", () => AppSettings.Current.SaveNow());
         // Las preferencias ya quedaron guardadas: si se está reiniciando, la instancia nueva puede arrancar mientras
         // esta termina de cerrar los sensores (y espera a que se cierre del todo antes de abrirlos).
         if (Restarting) ReleaseSingleInstance();
-        try { Services.FpsMonitor.Instance.Dispose(); } catch { }   // cierra la sesión ETW (y guarda la partida en curso)
-        try { _vm?.GameMode.Shutdown(); } catch { }                 // restaura el plan de energía si había un juego abierto
+        Try("Exit: FPS monitor", () => Services.FpsMonitor.Instance.Dispose());              // cierra la sesión ETW (y guarda la partida en curso)
+        Try("Exit: game mode", () => _vm?.GameMode.Shutdown());                              // restaura el plan de energía si había un juego abierto
+        Try("Exit: profiles", () => _vm?.Profiles.Shutdown());                               // y el que había antes del perfil
         Tray?.Dispose();
-        try { _vm?.Programs.Shutdown(); } catch { }                 // cierra la sesión de red por programa
-        try { _vm?.HistoryRecorder.Shutdown(); } catch { }          // guarda el minuto empezado
-        try { _vm?.LiveMonitor.Dispose(); } catch { }
-        try { Services.SensorService.Instance.Dispose(); } catch { }
+        Try("Exit: program usage", () => _vm?.Programs.Shutdown());                          // cierra la sesión de red por programa
+        Try("Exit: history", () => _vm?.HistoryRecorder.Shutdown());                         // guarda el minuto empezado
+        Try("Exit: live monitor", () => _vm?.LiveMonitor.Dispose());
+        Try("Exit: sensors", () => Services.SensorService.Instance.Dispose());
         ReleaseSingleInstance();
         Log.Info("SPECS exiting.");
         base.OnExit(e);

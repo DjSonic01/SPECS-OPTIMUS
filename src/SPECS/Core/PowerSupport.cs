@@ -5,7 +5,7 @@ using System.Xml.Linq;
 
 namespace Specs.Core;
 
-public enum PowerMode { Invalid, Plan, Now, Cancel, CleanBoot, ClearPermanent, CreateTask, Uninstall, DeleteTask }
+public enum PowerMode { Invalid, Plan, Now, Cancel, CleanBoot, ClearPermanent, CreateTask, Uninstall, DeleteTask, AllowForget }
 
 /// <summary>Argumentos de los modos de proceso del apagado programado. Todo lo que no se reconoce es Invalid.</summary>
 public sealed record PowerArgs(PowerMode Mode)
@@ -43,6 +43,7 @@ public sealed record PowerArgs(PowerMode Mode)
                 return r;
             case "--energia-admin" when a.Length == 2 && a[1] == "limpiar-arranque": return new(PowerMode.CleanBoot);
             case "--energia-admin" when a.Length == 2 && a[1] == "quitar-permanente": return new(PowerMode.ClearPermanent);
+            case "--energia-admin" when a.Length == 2 && a[1] == "quitar-clave": return new(PowerMode.AllowForget);
             case "--energia-admin" when a.Length == 3 && a[1] == "borrar-tarea" && IsId(a[2]): return new(PowerMode.DeleteTask) { Id = a[2] };
             case "--energia-admin" when a.Length == 7 && a[1] == "crear-tarea" && IsId(a[2]) && a[3] == "--usuario" && IsUser(a[4]) && a[5] == "--plan":
                 var plan = DecodePlan(a[6]);
@@ -50,6 +51,11 @@ public sealed record PowerArgs(PowerMode Mode)
         }
         return bad;
     }
+
+    /// <summary>
+    /// Para el registro. Lo que no se reconoce no se copia: podría ser una contraseña escrita donde no va.
+    /// </summary>
+    public static string ForLog(string[] a) => Parse(a) is { Mode: PowerMode.Invalid } ? "(energía: argumentos no válidos)" : string.Join(' ', a);
 
     public static bool IsId(string s) => Regex.IsMatch(s, @"^[0-9a-fA-F]{8}\z");
 
@@ -67,7 +73,7 @@ public sealed record PowerArgs(PowerMode Mode)
             p.Days ??= new(); p.Conditions ??= new(); p.RunBefore ??= "";
             return p;
         }
-        catch { return null; }
+        catch (Exception ex) { Log.Once("Energía: argumento de programación", ex); return null; }
     }
 }
 

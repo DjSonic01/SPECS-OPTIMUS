@@ -7,7 +7,7 @@
         <Border Style="{StaticResource Card}">
             <StackPanel>
                 <TextBlock Text="{Binding Updates.InstalledText}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
-                <TextBlock Text="Una vez por día, SPECS OPTIMUS hace una consulta a GitHub para ver si hay una versión nueva. No envía datos del equipo." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                <TextBlock Text="Al abrirse, y cada 6 horas mientras está abierto, SPECS OPTIMUS consulta en GitHub si hay una versión nueva. No envía datos del equipo." Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,10"/>
                 <DockPanel Margin="0,0,0,10">
                     <ComboBox DockPanel.Dock="Right" Width="260" Margin="16,0,0,0" ItemsSource="{Binding UpdateModes}" SelectedIndex="{Binding UpdateModeIndex}"
                               AutomationProperties.Name="Qué hacer cuando hay una versión nueva"/>

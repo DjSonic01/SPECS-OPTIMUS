@@ -50,7 +50,7 @@ public static class CpuService
             using var key = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
             return key?.GetValue("~MHz") is int mhz ? mhz : null;
         }
-        catch { return null; }
+        catch (Exception ex) { Log.Once("CPU base clock", ex); return null; }
     }
 
     private static string GuessGeneration(string name)
@@ -71,7 +71,7 @@ public static class CpuService
             m = System.Text.RegularExpressions.Regex.Match(name, @"Ryzen\s+\d\s+(\d)\d{3}");
             if (m.Success) return L.F("Serie Ryzen {0}000 (AMD)", m.Groups[1].Value);
         }
-        catch { }
+        catch { /* nombre con otro formato: no se muestra la generación */ }
         return "—";
     }
 
@@ -89,7 +89,7 @@ public static class CpuService
             if (System.Runtime.Intrinsics.X86.Popcnt.IsSupported) sets.Add("POPCNT");
             if (System.Runtime.Intrinsics.X86.Bmi2.IsSupported) sets.Add("BMI2");
         }
-        catch { }
+        catch { /* lo que se alcanzó a consultar es lo que se muestra */ }
         return string.Join(", ", sets);
     }
 }

@@ -8,8 +8,9 @@ using Specs.Services;
 
 namespace Specs.ViewModels;
 
-public sealed class NavItem
+public sealed class NavItem : ObservableObject
 {
+    private bool _hidden, _dot, _tabStop;
     public string Name { get; init; } = "";
     public string Glyph { get; init; } = "";
     public string Group { get; init; } = "";
@@ -19,6 +20,14 @@ public sealed class NavItem
     public bool HasIcon => Icon is not null;
     public bool HasGlyph => Icon is null;
     public object ViewModel { get; init; } = null!;
+    public NavSection Section { get; set; } = null!;
+    /// <summary>Está en una sección plegada.</summary>
+    public bool IsHidden { get => _hidden; set => Set(ref _hidden, value); }
+    /// <summary>Donde entra el Tab al menú: la opción de la página abierta.</summary>
+    public bool IsTabStop { get => _tabStop; set => Set(ref _tabStop, value); }
+    /// <summary>Punto de versión nueva.</summary>
+    public bool HasDot { get => _dot; set { if (Set(ref _dot, value)) OnPropertyChanged(nameof(Spoken)); } }
+    public string Spoken => HasDot ? L.T(Name) + ", " + L.T("hay una versión nueva") : L.T(Name);
 }
 
 public sealed class MainViewModel : ObservableObject
@@ -41,7 +50,7 @@ public sealed class MainViewModel : ObservableObject
     public WindowsHubViewModel WindowsHub { get; }
     public NetworkHubViewModel NetworkHub { get; }
     public StorageViewModel Storage { get; }
-    public BenchmarkViewModel Benchmarks { get; } = new();
+    public BenchmarkViewModel Benchmarks { get; }
     public SectionViewModel SensorsSection { get; } = new("Sensores", "", "Temperaturas, ventiladores, voltajes y consumo");
     public LiveMonitorViewModel LiveMonitor { get; } = new();
     public ProgramUsageViewModel Programs { get; } = new();
@@ -64,10 +73,13 @@ public sealed class MainViewModel : ObservableObject
     public OptimizationViewModel Optimization { get; }
     public FpsViewModel Fps { get; }
     public PowerViewModel Power { get; } = new();
+    public SkinScheduleService SkinSchedule { get; }
+    public ProfileService Profiles { get; }
     /// <summary>Franja de modo seguro (null en un arranque normal).</summary>
     public SafeModeViewModel? SafeStrip { get; }
 
     public ObservableCollection<NavItem> NavItems { get; } = new();
+    public List<NavSection> NavSections { get; } = new();
     public ObservableCollection<SearchHit> SearchResults { get; } = new();
 
     public UpdateService Updates => UpdateService.Instance;
@@ -83,6 +95,8 @@ public sealed class MainViewModel : ObservableObject
     public MainViewModel()
     {
         Dashboard = new DashboardViewModel(LiveMonitor);
+        Dashboard.LayoutChanged += SyncActivity;
+        Benchmarks = new BenchmarkViewModel(LiveMonitor, DiskModel);
         Storage = new StorageViewModel(LiveMonitor);
         Settings = new SettingsViewModel();
         WindowsHub = new WindowsHubViewModel(OsSection);
@@ -94,6 +108,12 @@ public sealed class MainViewModel : ObservableObject
         Alerts = new AlertService(LiveMonitor);
         HistoryRecorder = new HistoryService(LiveMonitor);
         History = new HistoryViewModel(HistoryRecorder);
+        HistoryRecorder.MonthReady += month => NoticeService.Instance.Post(L.T("Resumen del mes"),
+            L.F("El resumen de {0} está listo.", MonthlyViewModel.MonthName(month)), quiet: true, action: () =>
+            {
+                History.ShowMonth(month);
+                SelectedNav = NavItems.First(n => n.ViewModel == History);
+            });
         GameMode = new GameModeService();
         CleanupScheduler = new ScheduledCleanupService();
         Hotkeys = new HotkeyService(new HotkeyAction[]
@@ -104,11 +124,14 @@ public sealed class MainViewModel : ObservableObject
             new("clean", "Limpieza rápida (categorías de la limpieza programada)", "", () => _ = CleanupScheduler.RunAsync(scheduled: false)),
             new("gamemode", "Activar o desactivar el modo juego", "", () => Optimization!.GameMode.Enabled = !Optimization.GameMode.Enabled),
             new("open", "Abrir SPECS OPTIMUS", "", () => App.Tray?.ShowWindow()),
-            new("power-cancel", "Cancelar apagados programados", "", () => PowerScheduleService.Instance.CancelAll()),
+            new("power-cancel", "Cancelar apagados programados", "", () => PowerLock.Require(PowerScheduleService.Instance.CancelAll)),
         });
         ConfigExtras = new ConfigExtrasViewModel(Alerts, Hotkeys);
         ConfigExtras.HotkeysChanged += () => Fps.RefreshHotkey();
-        Config = new ConfigViewModel(Settings, Widget, ConfigExtras) { History = History };
+        SkinSchedule = new SkinScheduleService(Settings);
+        Settings.Schedule = SkinSchedule;
+        Profiles = new ProfileService(Settings, Widgets, Fps, ConfigExtras, GameMode, SkinSchedule);
+        Config = new ConfigViewModel(Settings, Widget, ConfigExtras) { History = History, Profiles = new ProfilesViewModel(Profiles) };
         Optimization = new OptimizationViewModel(Dashboard, GameMode);
 
         void Nav(string group, string name, string glyph, object vm, string tip)
@@ -144,11 +167,12 @@ public sealed class MainViewModel : ObservableObject
         _selectedNav = (App.OpenConfigOnStart ? NavItems.FirstOrDefault(n => n.ViewModel == Config) : null)
                        ?? NavItems.FirstOrDefault(n => n.Name == AppSettings.Current.StartPage) ?? NavItems[0];
         _currentViewModel = _selectedNav.ViewModel;
+        BuildSections();
 
         ExportCommand = new RelayCommand(Export);
         RefreshCommand = new RelayCommand(() => _ = LoadAsync());
         ClearSearchCommand = new RelayCommand(() => SearchText = "");
-        RunAsAdminCommand = new RelayCommand(RelaunchAsAdmin);
+        RunAsAdminCommand = new RelayCommand(() => PowerFlow.Leave(RelaunchAsAdmin));
         OpenSettingsCommand = new RelayCommand(() => SelectedNav = NavItems.First(n => n.ViewModel == Settings));
         NavigateCommand = new RelayCommand<NavItem>(n => { if (n is not null) SelectedNav = n; });
         Settings.PageNames = NavItems.Select(n => n.Name).ToArray();
@@ -186,12 +210,62 @@ public sealed class MainViewModel : ObservableObject
             {
                 SearchText = "";
                 CurrentViewModel = value.ViewModel;
+                ShowSections();
                 SyncActivity();
                 OnPropertyChanged(nameof(CurrentTitle));
                 if (value.ViewModel is ScoreViewModel && !Score.IsLoading &&
                     (Benchmarks.CpuResult ?? (object?)Benchmarks.RamResult ?? Benchmarks.DiskResult) is not null)
                     RecomputeScore();
             }
+        }
+    }
+
+    // ---------------- secciones del menú ----------------
+
+    private void BuildSections()
+    {
+        foreach (var name in NavRules.Groups)
+        {
+            var section = new NavSection(name, ToggleSection, FoldAll);
+            NavSections.Add(section);
+            foreach (var item in NavItems.Where(n => n.Group == name)) item.Section = section;
+        }
+        Settings.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(SettingsViewModel.CompactNav) or nameof(SettingsViewModel.NavFolding)) ShowSections();
+        };
+        UpdateService.Instance.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(UpdateService.Progress)) ShowSections();
+        };
+        ShowSections();
+    }
+
+    private void ToggleSection(string name) => SetFolded(NavRules.Toggle(AppSettings.Current.NavFolded, name));
+    private void FoldAll(bool fold) => SetFolded(fold ? NavRules.Groups.ToList() : new());
+
+    private void SetFolded(List<string> folded)
+    {
+        AppSettings.Current.NavFolded = folded;
+        AppSettings.Current.Save();
+        ShowSections();
+    }
+
+    private void ShowSections()
+    {
+        var s = AppSettings.Current;
+        // El punto va en Configuración, que es donde está la actualización.
+        foreach (var item in NavItems.Where(n => ReferenceEquals(n.ViewModel, Config))) item.HasDot = Updates.HasNotice;
+        foreach (var section in NavSections)
+        {
+            bool folded = NavRules.IsFolded(section.Name, s.NavFolded, s.NavFolding, s.CompactNav), dot = false;
+            foreach (var item in NavItems.Where(n => ReferenceEquals(n.Section, section)))
+            {
+                item.IsHidden = folded;
+                item.IsTabStop = !folded && ReferenceEquals(item, SelectedNav);
+                dot |= item.HasDot;
+            }
+            section.Show(s.NavFolding && !s.CompactNav, folded, ReferenceEquals(SelectedNav?.Section, section), dot);
         }
     }
 
@@ -210,7 +284,7 @@ public sealed class MainViewModel : ObservableObject
     private void SyncActivity()
     {
         var view = _windowShown ? SelectedNav?.ViewModel : null;
-        var live = view is DashboardViewModel or LiveMonitorViewModel or StorageViewModel ? view : null;
+        var live = view is LiveMonitorViewModel or StorageViewModel || view is DashboardViewModel { NeedsLive: true } ? view : null;
         if (live != _liveView)
         {
             // primero la suscripción nueva: así el muestreo no se detiene y vuelve a arrancar
@@ -236,7 +310,7 @@ public sealed class MainViewModel : ObservableObject
         _toastCts?.Cancel();
         var cts = _toastCts = new CancellationTokenSource();
         Toast = message;
-        try { await Task.Delay(3500, cts.Token); Toast = ""; } catch (TaskCanceledException) { }
+        try { await Task.Delay(3500, cts.Token); Toast = ""; } catch (TaskCanceledException) { /* otro aviso reemplazó a este */ }
     }
 
     public bool IsAdministrator
@@ -267,7 +341,7 @@ public sealed class MainViewModel : ObservableObject
             // que ya había otra abierta y cerrarse sola.
             App.ReleaseSingleInstance();
             Process.Start(new ProcessStartInfo(exe, App.RelaunchArg) { UseShellExecute = true, Verb = "runas" });
-            Application.Current.Shutdown();
+            if (App.Tray is { } tray) tray.Exit(); else Application.Current.Shutdown();
         }
         catch (System.ComponentModel.Win32Exception)
         {
@@ -381,6 +455,10 @@ public sealed class MainViewModel : ObservableObject
             Dashboard.SetScore(score.Overall);
         }
     }
+
+    /// <summary>Modelo del disco de una unidad ("" si no se sabe).</summary>
+    private string DiskModel(string root) =>
+        _storageDevices.FirstOrDefault(d => d.Volumes.Any(v => v.DriveLetter.Length > 0 && root.StartsWith(v.DriveLetter.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))?.Model ?? "";
 
     public void RecomputeScore()
     {
@@ -544,7 +622,7 @@ public sealed class MainViewModel : ObservableObject
                 return;
             }
             Status = L.F("Informe exportado: {0}", dlg.FileName);
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
+            Links.Open(dlg.FileName);
             ShowToast(L.F("Informe exportado: {0}", System.IO.Path.GetFileName(dlg.FileName)));
         }
         catch (Exception ex)

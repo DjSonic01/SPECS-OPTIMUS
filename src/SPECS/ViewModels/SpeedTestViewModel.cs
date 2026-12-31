@@ -56,11 +56,7 @@ public sealed class SpeedTestViewModel : ObservableObject
     public RelayCommand CancelCommand { get; }
     public RelayCommand ClearHistoryCommand { get; }
     /// <summary>Abre la prueba oficial en el navegador (sirve siempre, aunque Cloudflare rechace la del programa).</summary>
-    public RelayCommand OpenSiteCommand { get; } = new(() =>
-    {
-        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://speed.cloudflare.com/") { UseShellExecute = true }); }
-        catch (Exception ex) { Specs.Core.Log.Warn($"Abrir speed.cloudflare.com: {ex.Message}"); }
-    });
+    public RelayCommand OpenSiteCommand { get; } = new(() => Specs.Services.Links.Open("https://speed.cloudflare.com/"));
     /// <summary>Cloudflare rechazó la prueba: se ofrece hacerla en su sitio.</summary>
     public bool IsBlocked { get => _blocked; private set => Set(ref _blocked, value); }
     /// <summary>Aviso cuando Cloudflare cortó la prueba a mitad de camino.</summary>

@@ -33,7 +33,7 @@ public static class StartupService
         get
         {
             try { using var k = Registry.CurrentUser.OpenSubKey(RunKey); return k?.GetValue(ValueName) is string; }
-            catch { return false; }
+            catch (Exception ex) { Log.Once("Startup: run value", ex); return false; }
         }
     }
 
@@ -137,7 +137,7 @@ public static class StartupService
     {
         bool legacyTask = TaskSchedulerHelper.Run($"/Query /TN \"{LegacyTaskName}\"", out _) == 0;
         bool legacyRun = false;
-        try { using var k = Registry.CurrentUser.OpenSubKey(RunKey); legacyRun = k?.GetValue(LegacyValueName) is string; } catch { }
+        try { using var k = Registry.CurrentUser.OpenSubKey(RunKey); legacyRun = k?.GetValue(LegacyValueName) is string; } catch (Exception ex) { Log.Warn($"Startup: entrada anterior: {Log.Cause(ex)}"); }
         if (!legacyTask && !legacyRun) return;
 
         if (legacyTask && TaskSchedulerHelper.Run($"/Delete /TN \"{LegacyTaskName}\" /F", out var err) != 0)
@@ -146,7 +146,7 @@ public static class StartupService
             return;
         }
         if (legacyRun)
-            try { using var k = Registry.CurrentUser.OpenSubKey(RunKey, writable: true); k?.DeleteValue(LegacyValueName, false); } catch { }
+            try { using var k = Registry.CurrentUser.OpenSubKey(RunKey, writable: true); k?.DeleteValue(LegacyValueName, false); } catch (Exception ex) { Log.Warn($"Startup: no se pudo quitar la entrada anterior: {Log.Cause(ex)}"); }
         if (!TaskExists && !RunValueExists) Log.Info($"Legacy startup migrated: {Set(true)}");
     }
 
@@ -210,7 +210,7 @@ public static class StartupService
             using var k = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
             k?.DeleteValue(ValueName, throwOnMissingValue: false);
         }
-        catch { }
+        catch (Exception ex) { Log.Warn($"Startup: no se pudo quitar la entrada de inicio: {Log.Cause(ex)}"); }
     }
 
     /// <summary>Windows guarda en StartupApproved si el usuario deshabilitó una app de inicio (primer byte 3).</summary>
@@ -221,7 +221,7 @@ public static class StartupService
             using var k = Registry.CurrentUser.OpenSubKey(ApprovedKey);
             return k?.GetValue(ValueName) is byte[] b && b.Length > 0 && (b[0] & 1) == 1;
         }
-        catch { return false; }
+        catch (Exception ex) { Log.Once("Startup: approved state", ex); return false; }
     }
 
     private static void EnableApproved()
@@ -231,6 +231,6 @@ public static class StartupService
             using var k = Registry.CurrentUser.CreateSubKey(ApprovedKey);
             k.SetValue(ValueName, new byte[] { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, RegistryValueKind.Binary);
         }
-        catch { }
+        catch (Exception ex) { Log.Warn($"Startup: no se pudo habilitar la entrada de inicio: {Log.Cause(ex)}"); }
     }
 }

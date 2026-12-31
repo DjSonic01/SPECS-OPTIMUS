@@ -192,5 +192,98 @@ h3.Push(95, 90, D(1, 1));
 Check(!h3.Push(95, 90, D(1, 1).AddHours(1)), "después de una suspensión no avisa de golpe");
 Check(!new HeatTimer().Push(null, 90, D(1, 1)), "sin lectura no hay aviso");
 
+// ---------------- resumen mensual ----------------
+static HistoryPoint U(DateTime t, int minutes, double cpu = 20, double ram = 50, double? temp = 50, double? gpuTemp = null, params HistoryProgram[] programs)
+{
+    var values = new Stat?[HistoryPoint.Metrics];
+    values[(int)HistoryMetric.Cpu] = new Stat(cpu, cpu + 10);
+    values[(int)HistoryMetric.Ram] = new Stat(ram, ram + 5);
+    if (temp is { } c) values[(int)HistoryMetric.CpuTemp] = new Stat(c, c + 8);
+    if (gpuTemp is { } g) values[(int)HistoryMetric.GpuTemp] = new Stat(g, g + 2);
+    return new HistoryPoint { Time = t, Minutes = minutes, Values = values, Programs = programs };
+}
+static DateTime Y(int mo, int d, int h = 10) => new(2026, mo, d, h, 0, 0);
+var noDisks = Array.Empty<DiskDay>();
+var noBattery = Array.Empty<BatteryDay>();
+
+var few = MonthlyRules.Build(Y(11, 20), new[] { U(Y(11, 1), 120), U(Y(11, 2), 60) }, noDisks, noBattery);
+Check(!few.Enough, "dos días y tres horas no alcanzan");
+Eq(MonthlyRules.MissingDays(few), 1, "falta un día");
+Eq(MonthlyRules.MissingHours(few), 2.0, "faltan dos horas");
+Eq(few.Month, new DateTime(2026, 11, 1), "el mes se guarda como su primer día");
+Eq(MonthlyRules.Conclusions(few, null).Count, 0, "sin datos suficientes no hay conclusiones");
+Check(!MonthlyRules.Build(Y(11, 1), new[] { U(Y(11, 1), 600) }, noDisks, noBattery).Enough, "muchas horas en un solo día no alcanzan");
+Check(!MonthlyRules.Build(Y(11, 1), new[] { U(Y(11, 1), 60), U(Y(11, 2), 60), U(Y(11, 3), 179) }, noDisks, noBattery).Enough, "4 h 59 min no alcanzan");
+Check(MonthlyRules.Build(Y(11, 1), new[] { U(Y(11, 1), 60), U(Y(11, 2), 60), U(Y(11, 3), 180) }, noDisks, noBattery).Enough, "3 días y 5 horas justas alcanzan");
+
+var nav = new HistoryProgram("Chrome", 10, 1600, 0);
+var juego = new HistoryProgram("Juego", 60, 3200, 1);
+var november = new[]
+{
+    U(Y(10, 30), 300, 90, 90, 80),
+    U(Y(11, 2), 120, 20, 40, 50, null, nav),
+    U(Y(11, 3), 60, 80, 70, 74, 79, juego, nav),
+    U(Y(11, 4), 120, 20, 40, 50, null, nav, new HistoryProgram("A", 1, 10, 0), new HistoryProgram("B", 2, 10, 0)),
+    U(Y(12, 1), 300),
+};
+var disks = new[]
+{
+    new DiskDay(Y(10, 31, 0), "k1", "SSD", 99, 40, 10, 5.0), new DiskDay(Y(11, 2, 0), "k1", "SSD", 98, 40, 20, 5.2),
+    new DiskDay(Y(11, 25, 0), "k1", "SSD", 96, 41, 90, 5.7), new DiskDay(Y(11, 3, 0), "k2", "HDD", null, 30, 5, null),
+    new DiskDay(Y(11, 3, 0), "k3", "NVMe", 100, 30, 5, 9.0), new DiskDay(Y(11, 20, 0), "k3", "NVMe", 100, 30, 9, 1.0),
+};
+var battery = new[] { new BatteryDay(Y(10, 1, 0), 57000, 56000, 1), new BatteryDay(Y(11, 2, 0), 57000, 52000, 2), new BatteryDay(Y(11, 28, 0), 57000, 50000, 3) };
+var nov = MonthlyRules.Build(Y(11, 1), november, disks, battery);
+Eq(nov.Hours, 5.0, "horas del mes, sin las de octubre ni diciembre");
+Eq(nov.Days, 3, "días usados");
+Eq(nov.Cpu!.Value.Avg, 32.0, "uso medio según los minutos de cada tramo");
+Eq(nov.Cpu!.Value.Max, 90.0, "uso máximo");
+Eq(nov.CpuTemp!.Value.Max, 82.0, "temperatura máxima");
+Eq(nov.GpuTemp!.Value.Avg, 79.0, "placa de video solo donde se midió");
+Eq(nov.HottestDay, new DateTime(2026, 11, 3), "día más caliente");
+Eq(nov.HottestTemp, 82.0, "su temperatura");
+Eq(nov.Programs.Count, 3, "tres programas");
+Eq(nov.Programs[0].Name, "Chrome", "primero el que más pesa en todo el mes");
+Eq(nov.Programs[1].Name, "Juego", "después el juego");
+Eq(nov.Programs[1].Cpu, 60.0, "promedio mientras estuvo entre los primeros");
+Eq(nov.Programs[0].Hours, 5.0, "horas en que apareció");
+var ssd = nov.Disks.First(d => d.Model == "SSD");
+Eq((ssd.HealthStart, ssd.HealthEnd), ((double?)98, (double?)96), "salud al empezar y al terminar el mes");
+Eq(Math.Round(ssd.WrittenTb!.Value, 2), 0.5, "TB escritos en el mes");
+Eq(nov.Disks.Count, 2, "un disco sin salud ni escrituras no aparece");
+Eq(nov.Disks.First(d => d.Model == "NVMe").WrittenTb, (double?)null, "un contador que baja no se inventa");
+Eq(nov.Battery, new MonthBattery(52, 50, 57), "batería al empezar y al terminar");
+
+var bare = MonthlyRules.Build(Y(11, 1), new[] { U(Y(11, 1), 120, temp: null), U(Y(11, 2), 120, temp: null), U(Y(11, 3), 120, temp: null) }, noDisks, noBattery);
+Check(bare.CpuTemp is null && bare.HottestDay is null && bare.Battery is null && bare.Disks.Count == 0 && bare.Programs.Count == 0, "lo que no se midió no aparece");
+Check(!MonthlyRules.Conclusions(bare, null).Any(c => c.Note is MonthNote.Temps or MonthNote.DisksStable or MonthNote.Battery), "ni se concluye sobre ello");
+
+var notes = MonthlyRules.Conclusions(nov, null);
+Check(notes.Count <= 5 && notes.Any(c => c.Note == MonthNote.Temps), "sin mes anterior: temperatura media");
+Check(notes.Any(c => c.Note == MonthNote.DiskHealth && c.Name == "SSD" && c.A == 98 && c.B == 96), "salud que bajó");
+Check(notes.Any(c => c.Note == MonthNote.Battery), "batería que bajó más del 2 %");
+var october = MonthlyRules.Build(Y(10, 1), new[] { U(Y(10, 1), 600, temp: 45), U(Y(10, 2), 600, temp: 45), U(Y(10, 3), 600, temp: 45) }, noDisks, noBattery);
+var versus = MonthlyRules.Conclusions(nov, october);
+Eq(versus[0].Note, MonthNote.LessUse, "menos horas que el mes anterior");
+Check(versus.Any(c => c.Note == MonthNote.Hotter), "más temperatura que el mes anterior");
+Eq(versus.Count, 4, "conclusiones con mes anterior");
+Check(MonthlyRules.Conclusions(nov, few).Any(c => c.Note == MonthNote.Temps), "un mes anterior sin datos suficientes no se compara");
+var loaded = MonthlyRules.Build(Y(11, 1), new[] { U(Y(11, 1), 600, 80, 90, 70), U(Y(11, 2), 600, 80, 90, 70), U(Y(11, 3), 600, 80, 90, 70) },
+    new[] { new DiskDay(Y(11, 1, 0), "a", "D1", 90, null, null, null), new DiskDay(Y(11, 2, 0), "a", "D1", 80, null, null, null),
+            new DiskDay(Y(11, 1, 0), "b", "D2", 90, null, null, null), new DiskDay(Y(11, 2, 0), "b", "D2", 80, null, null, null) }, battery);
+var full5 = MonthlyRules.Conclusions(loaded, october);
+Eq(full5.Count, 5, "como mucho cinco");
+Check(MonthlyRules.Conclusions(october, october).Any(c => c.Note == MonthNote.SameTemps), "temperaturas parecidas");
+
+Eq(string.Join(",", MonthlyRules.Months(november).Select(MonthlyRules.Key)), "2026-12,2026-11,2026-10", "meses con datos, el más nuevo primero");
+Check(MonthlyRules.ShouldNotify(true, "", Y(12, 1), nov), "primer día del mes nuevo: se avisa");
+Check(MonthlyRules.ShouldNotify(true, "2026-10", Y(12, 20), nov), "o el primero en que se use");
+Check(!MonthlyRules.ShouldNotify(true, "2026-11", Y(12, 2), nov), "una sola vez");
+Check(!MonthlyRules.ShouldNotify(false, "", Y(12, 1), nov), "apagado no avisa");
+Check(!MonthlyRules.ShouldNotify(true, "", Y(12, 1), few), "sin datos suficientes no avisa");
+Check(!MonthlyRules.ShouldNotify(true, "", new DateTime(2027, 1, 5), nov), "solo el mes anterior");
+Check(MonthlyRules.ShouldNotify(true, "2026-12", new DateTime(2027, 2, 1), MonthlyRules.Build(new DateTime(2027, 1, 1),
+    new[] { U(new DateTime(2027, 1, 1), 200), U(new DateTime(2027, 1, 2), 200), U(new DateTime(2027, 1, 3), 200) }, noDisks, noBattery)), "cambio de año");
+
 Console.WriteLine($"\n{total - fails}/{total} pruebas OK");
 return fails == 0 ? 0 : 1;

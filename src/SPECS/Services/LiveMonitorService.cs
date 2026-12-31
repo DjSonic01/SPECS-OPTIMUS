@@ -193,7 +193,7 @@ public sealed class LiveMonitorService : IDisposable
             var cur = coll[key].Sample;
             if (_drivePrev.TryGetValue(letter, out var prev))
             {
-                try { into[letter] = Math.Clamp(100 - CounterSample.Calculate(prev, cur), 0, 100); } catch { }
+                try { into[letter] = Math.Clamp(100 - CounterSample.Calculate(prev, cur), 0, 100); } catch (Exception ex) { Log.Once("Monitor: disk activity", ex); }
             }
             _drivePrev[letter] = cur;
         }
@@ -236,7 +236,7 @@ public sealed class LiveMonitorService : IDisposable
                     rx += stats.BytesReceived;
                     tx += stats.BytesSent;
                 }
-                catch { _nicsDirty = true; }
+                catch (Exception ex) { Log.Once("Monitor: network adapter", ex); _nicsDirty = true; }
             }
             var now = DateTime.UtcNow;
             if (_lastNetSample == DateTime.MinValue)
@@ -251,7 +251,7 @@ public sealed class LiveMonitorService : IDisposable
             _lastRx = rx; _lastTx = tx; _lastNetSample = now;
             return (Math.Max(0, down), Math.Max(0, up));
         }
-        catch { return (0, 0); }
+        catch (Exception ex) { Log.Once("Monitor: network", ex); return (0, 0); }
     }
 
     /// <summary>
@@ -295,7 +295,7 @@ public sealed class LiveMonitorService : IDisposable
     private static double SafeNext(PerformanceCounter? c)
     {
         try { return c?.NextValue() ?? 0; }
-        catch { return 0; }
+        catch (Exception ex) { Log.Once("Monitor: performance counter", ex); return 0; }
     }
 
     public void Dispose()

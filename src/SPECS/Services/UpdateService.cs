@@ -55,6 +55,11 @@ public sealed class UpdateService : ObservableObject
     private FileStream? _held;
     private string _heldSha = "";
 
+    /// <summary>Versión cuyo aviso ya salió en esta sesión: la ventana y el globo junto al reloj.</summary>
+    private string _noticeShown = "", _ballooned = "";
+    private DispatcherTimer? _waiting;
+    private bool _started;
+
     private UpdateService()
     {
         if (AppSettings.Current.UpdateLastCheck != default)
@@ -83,6 +88,8 @@ public sealed class UpdateService : ObservableObject
     /// <summary>Hay una versión nueva que no se pidió omitir.</summary>
     public bool HasNotice => Newer is { } v && UpdateRules.Text(v) != AppSettings.Current.UpdateSkipped;
     public string NoticeText => Newer is { } v ? L.F("Hay una versión nueva: {0}", UpdateRules.Text(v)) : "";
+    /// <summary>La versión que se anuncia, aunque solo se la conozca de una consulta anterior; "" si no hay.</summary>
+    public string NoticeVersion => HasNotice ? UpdateRules.Text(Newer!) : "";
 
     public UpdateMode Mode
     {
@@ -418,7 +425,7 @@ public sealed class UpdateService : ObservableObject
         {
             Thread.Sleep(10000);
             Log.Warn("Update: el cierre tardó demasiado; se fuerza.");
-            try { Process.GetCurrentProcess().Kill(); } catch { }
+            try { Process.GetCurrentProcess().Kill(); } catch { /* ya se está cerrando */ }
         }) { IsBackground = true }.Start();
         if (App.Tray is { } tray) tray.Exit(); else Application.Current.Shutdown();
     }
@@ -472,6 +479,15 @@ public sealed class UpdateService : ObservableObject
     {
         AppSettings.Current.UpdateRemindFrom = DateTime.Now.AddDays(1);
         AppSettings.Current.Save();
+        _noticeShown = _ballooned = "";   // pasado el día se vuelve a avisar, aunque el programa siga abierto
+        UpdateNoticeWindow.Dismiss();
+    }
+
+    /// <summary>Ya se está viendo la versión nueva: en esta sesión no hace falta el aviso.</summary>
+    public void Seen()
+    {
+        _noticeShown = _ballooned = NoticeVersion;
+        UpdateNoticeWindow.Dismiss();
     }
 
     public void Skip()
@@ -482,48 +498,54 @@ public sealed class UpdateService : ObservableObject
         OnPropertyChanged(string.Empty);
     }
 
-    public void OpenPage() => Open(_info?.PageUrl ?? UpdateRules.ReleasesUrl);
+    public void OpenPage() => Links.Open(_info?.PageUrl ?? UpdateRules.ReleasesUrl);
 
-    /// <summary>Con permisos de administrador, por el Explorador: así el navegador no los hereda.</summary>
-    public static void Open(string url)
-    {
-        try
-        {
-            if (CleanupService.IsAdmin() && GetShellWindow() != IntPtr.Zero)
-                Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"\"{url}\"").Dispose();
-            else Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
-        }
-        catch (Exception ex) { Log.Warn($"Open {url}: {ex.Message}"); }
-    }
-
-    /// <summary>Primera consulta al minuto de abrir; después se mira cada hora si toca.</summary>
+    /// <summary>Consulta al abrir; después mira cada media hora si toca.</summary>
     public void Start()
     {
         Task.Run(CleanDownloads);
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        var timer = new DispatcherTimer { Interval = UpdateRules.FirstCheck };
+        bool opening = true;
         timer.Tick += async (_, _) =>
         {
-            timer.Interval = TimeSpan.FromHours(1);
-            try { await TickAsync(); }
+            timer.Interval = UpdateRules.LookEvery;
+            bool first = opening;
+            opening = false;
+            try { await TickAsync(first); }
             catch (Exception ex) { Log.Error("Updates", ex); }
         };
         timer.Start();
+        // Con la ventana escondida el aviso espera a que se la vuelva a abrir.
+        if (Application.Current.MainWindow is { } window)
+        {
+            window.IsVisibleChanged += (_, _) => NoticeSoon();
+            window.StateChanged += (_, _) => NoticeSoon();
+        }
     }
 
-    private async Task TickAsync()
+    private void NoticeSoon() => Application.Current?.Dispatcher.BeginInvoke(Notice, DispatcherPriority.Background);
+
+    private async Task TickAsync(bool opening)
     {
         var mode = Mode;
         if (mode == UpdateMode.Off || _reacting) return;
         _reacting = true;
         try
         {
-            bool fresh = UpdateRules.ShouldCheck(mode, AppSettings.Current.UpdateLastCheck, DateTime.Now) && await CheckAsync(manual: false);
-            if (_info is not { } info) return;
-            // El automático que instala reintenta cada hora; lo demás avisa solo cuando consulta.
-            var how = UpdateRules.Effective(mode, Admin, info.Version, AppSettings.Current.UpdateFailed);
-            if (fresh || how == UpdateMode.Auto) await ReactAsync(mode, how);
+            bool fresh = UpdateRules.ShouldCheck(mode, AppSettings.Current.UpdateLastCheck, DateTime.Now, opening) && await CheckAsync(manual: false);
+            if (_info is { } info)
+            {
+                // El automático que instala reintenta en cada vuelta; el que descarga, solo cuando consulta.
+                var how = UpdateRules.Effective(mode, Admin, info.Version, AppSettings.Current.UpdateFailed);
+                if (fresh || how == UpdateMode.Auto) await ReactAsync(mode, how);
+            }
         }
-        finally { _reacting = false; }
+        finally
+        {
+            _reacting = false;
+            _started = true;
+        }
+        Notice();
     }
 
     private async Task ReactAsync(UpdateMode chosen, UpdateMode mode)
@@ -531,22 +553,75 @@ public sealed class UpdateService : ObservableObject
         if (_info is not { } info || _state is not (UpdateState.Available or UpdateState.Ready)) return;
         var s = AppSettings.Current;
         if (!UpdateRules.ShouldOffer(info, s.UpdateSkipped, s.UpdateRemindFrom, DateTime.Now)) return;
-        if (mode == UpdateMode.Notify || !CanInstallHere) { Balloon(); return; }
+        if (mode == UpdateMode.Notify || !CanInstallHere) return;   // alcanza con el aviso
         if (mode == UpdateMode.Auto && s.UpdateAutoWaitUntil > DateTime.Now && s.UpdateAutoWaitUntil - DateTime.Now <= TimeSpan.FromDays(1)) return;
         await DownloadAsync();
-        if (_state != UpdateState.Ready) return;   // si falló, se vuelve a intentar recién con la consulta del día siguiente
+        if (_state != UpdateState.Ready) return;   // si falló, se vuelve a intentar recién con la próxima consulta
         if (Mode != chosen) return;   // se cambió de modo mientras bajaba
         if (mode == UpdateMode.Auto) Install(auto: true);
-        else if (Application.Current.MainWindow is { IsVisible: true, WindowState: not WindowState.Minimized }) UpdateWindow.Open();
-        else Balloon();
     }
 
-    private void Balloon()
+    /// <summary>Muestra, posterga o descarta el aviso de versión nueva según <see cref="UpdateRules.NoticeAction"/>.</summary>
+    private void Notice()
     {
-        var version = UpdateRules.Text(_info!.Version);
-        App.Tray?.Notify("Hay una versión nueva de SPECS OPTIMUS",
-            _state == UpdateState.Ready ? L.F("{0} está descargada y lista para instalar. Hacé clic acá.", version)
-                : L.F("{0} está disponible. Hacé clic acá para ver las novedades.", version), UpdateWindow.Open);
+        if (!_started || _reacting || Closing) return;
+        _waiting?.Stop();
+        if (Newer is not { } version) return;
+        var s = AppSettings.Current;
+        bool hidden = Application.Current.MainWindow is not { IsVisible: true, WindowState: not WindowState.Minimized };
+        var step = UpdateRules.NoticeAction(new NoticeState
+        {
+            Mode = UpdateRules.Effective(Mode, Admin, version, s.UpdateFailed),
+            CanInstall = _info is null || CanInstallHere,
+            Version = version,
+            Skipped = s.UpdateSkipped,
+            RemindFrom = s.UpdateRemindFrom,
+            Now = DateTime.Now,
+            Shown = _noticeShown,
+            WindowHidden = hidden,
+            // La bienvenida también se deja terminar.
+            FullScreen = NoticeWindow.GameInFullScreen() || WelcomeWindow.IsShowing,
+        });
+        var text = UpdateRules.Text(version);
+        switch (step)
+        {
+            case NoticeStep.Wait:
+                _waiting ??= NewWaitTimer();
+                _waiting.Start();
+                break;
+            case NoticeStep.Tray:
+                if (_ballooned == text) return;
+                _ballooned = text;
+                if (!Bell(text, quiet: false)) NoticeService.Instance.Toast(BellTitle, BellText(text), NoticeKind.Update, UpdateWindow.Open);
+                break;
+            case NoticeStep.Window:
+                Bell(text, quiet: true);
+                _noticeShown = _ballooned = text;
+                UpdateNoticeWindow.Present();
+                break;
+        }
+    }
+
+    private DispatcherTimer NewWaitTimer()
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+        timer.Tick += (_, _) => Notice();
+        return timer;
+    }
+
+    private const string BellTitle = "Hay una versión nueva de SPECS OPTIMUS";
+    private string BellText(string version)
+        => _state == UpdateState.Ready ? L.F("{0} está descargada y lista para instalar. Hacé clic acá.", version)
+            : L.F("{0} está disponible. Hacé clic acá para ver las novedades.", version);
+
+    /// <summary>Anota la versión en la campana, una sola vez. false si ya estaba anotada.</summary>
+    private bool Bell(string version, bool quiet)
+    {
+        if (AppSettings.Current.UpdateBellVersion == version) return false;
+        AppSettings.Current.UpdateBellVersion = version;
+        AppSettings.Current.Save();
+        NoticeService.Instance.Post(BellTitle, BellText(version), NoticeKind.Update, UpdateWindow.Open, quiet);
+        return true;
     }
 
     /// <summary>Al arrancar: si se había mandado a instalar una versión, se informa cómo terminó.</summary>
@@ -599,7 +674,6 @@ public sealed class UpdateService : ObservableObject
 
     [StructLayout(LayoutKind.Sequential)] private struct LastInput { public uint Size, Time; }
     [DllImport("user32.dll")] private static extern bool GetLastInputInfo(ref LastInput info);
-    [DllImport("user32.dll")] private static extern IntPtr GetShellWindow();
     [DllImport("kernel32.dll")] private static extern IntPtr OpenProcess(int access, bool inherit, int pid);
     [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr handle);
     [DllImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", CharSet = CharSet.Unicode, SetLastError = true)]

@@ -46,7 +46,7 @@ public static class OsInfoService
             var display = key?.GetValue("DisplayVersion")?.ToString() ?? "";
             return $"{build}.{ubr} ({display})";
         }
-        catch { return "Desconocido"; }
+        catch (Exception ex) { Log.Once("Windows build", ex); return "Desconocido"; }
     }
 
     private static string GetActivationStatus()
@@ -98,6 +98,6 @@ public static class OsInfoService
                 _ => "Desconocido"
             };
         }
-        catch { return "Desconocido"; }
+        catch (Exception ex) { Log.Once("Fast startup", ex); return "Desconocido"; }
     }
 }

@@ -5,7 +5,7 @@ import re, pathlib, sys
 src = (pathlib.Path(__file__).parents[1] / 'src/SPECS/Services/ThemeService.cs').read_text(encoding='utf-8-sig')
 NEW = {'buenosaires', 'glaciar', 'campeones', 'veloz16', 'aventura8',
        'complejo', 'laboratorio', 'tinta', 'libre',
-       'comic', 'steampunk', 'rpg', 'zombis', 'mansion'}
+       'comic', 'steampunk', 'comicclasico', 'comicmoderno', 'equipoverde', 'equiporojo', 'biblioteca', 'rpg', 'zombis', 'mansion'}
 
 def rgba(h):
     h = h.lstrip('#'); a = int(h[:2], 16) / 255 if len(h) == 8 else 1.0

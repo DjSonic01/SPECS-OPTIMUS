@@ -77,7 +77,7 @@ public sealed class AlertService
                             Notify("space" + d.Name, L.F("Poco espacio en {0}", d.Name.TrimEnd('\\')),
                                 L.F("Quedan {0} libres ({1:0} %). Podés liberar espacio en Optimización del sistema.", Format.Bytes((ulong)d.AvailableFreeSpace), freePct));
                     }
-                    catch { }
+                    catch (Exception ex) { Log.Once("Alert: free space", ex); }
                 }
             }
 
@@ -97,9 +97,9 @@ public sealed class AlertService
         {
             var s = AppSettings.Current;
             var devices = StorageService.Collect();
-            try { SmartService.Enrich(devices); } catch { }
-            try { SensorService.Instance.Open(); SensorService.Instance.EnrichStorage(devices); } catch { }
-            foreach (var d in devices) try { HealthAnalyzer.Analyze(d); } catch { }
+            try { SmartService.Enrich(devices); } catch (Exception ex) { Log.Once("Alert: SMART", ex); }
+            try { SensorService.Instance.Open(); SensorService.Instance.EnrichStorage(devices); } catch (Exception ex) { Log.Once("Alert: disk sensors", ex); }
+            foreach (var d in devices) try { HealthAnalyzer.Analyze(d); } catch (Exception ex) { Log.Once("Alert: disk health", ex); }
             // Las preferencias se tocan en el hilo de la interfaz, que es el que las guarda.
             System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
             {

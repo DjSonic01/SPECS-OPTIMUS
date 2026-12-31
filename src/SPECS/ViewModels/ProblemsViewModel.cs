@@ -121,7 +121,7 @@ public sealed class ProblemsViewModel : ObservableObject
                 : read.Failed > 0 && read.Failed < read.Queries ? L.T("Parte del registro de eventos no se pudo leer: la lista puede estar incompleta.")
                 : read.Capped ? L.T("Hay muchísimos eventos: se cuentan solo los más recientes.") : "";
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { /* se pidió otra lectura o se cerró la vista */ }
         catch (Exception ex)
         {
             if (cts != _cts) return;

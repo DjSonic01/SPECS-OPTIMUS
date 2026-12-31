@@ -22,7 +22,7 @@ public sealed class BenchmarkViewModel : ObservableObject
     private CpuBenchmarkResult? _cpu;
     private RamBenchmarkResult? _ram;
 
-    public BenchmarkViewModel()
+    public BenchmarkViewModel(LiveMonitorViewModel live, Func<string, string> diskModel)
     {
         RefreshHistory();
         try
@@ -30,13 +30,17 @@ public sealed class BenchmarkViewModel : ObservableObject
             foreach (var d in DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType is DriveType.Fixed or DriveType.Removable))
                 Drives.Add(d.RootDirectory.FullName);
         }
-        catch { }
+        catch (Exception ex) { Log.Warn($"Benchmark drives: {Log.Cause(ex)}"); }
         if (Drives.Count > 0) _selectedDrive = Drives[0];
 
         RunDiskCommand = new AsyncRelayCommand(RunDiskAsync, () => !_running);
         RunCpuCommand = new AsyncRelayCommand(RunCpuAsync, () => !_running);
         RunRamCommand = new AsyncRelayCommand(RunRamAsync, () => !_running);
+        Compare = new CompareViewModel(this, live, diskModel);
     }
+
+    /// <summary>«Antes y después».</summary>
+    public CompareViewModel Compare { get; }
 
     public ObservableCollection<string> Drives { get; } = new();
 
@@ -79,6 +83,7 @@ public sealed class BenchmarkViewModel : ObservableObject
         RunDiskCommand.RaiseCanExecuteChanged();
         RunCpuCommand.RaiseCanExecuteChanged();
         RunRamCommand.RaiseCanExecuteChanged();
+        Compare.Refresh();
     }
 
     private IProgress<string> Reporter() => new Progress<string>(s => Progress = s);

@@ -178,16 +178,21 @@ public sealed class PowerViewModel : ObservableObject
             Conditions.Remove(c);
             RefreshAddable();
         });
-        AddCommand = new RelayCommand(Add, () => CanAdd);
+        // Con contraseña, todo lo que cambia algo pasa por PowerLock.
+        AddCommand = new RelayCommand(() => PowerLock.Require(Add), () => CanAdd);
         TestCommand = new RelayCommand(() => Schedules.TestWarning(Action.Value, Math.Min(WarningTime.Value, 60)));
-        CancelCommand = new RelayCommand<PlanCard>(c => { if (c is not null) Schedules.Cancel(c.Id); });
-        CancelAllCommand = new RelayCommand(Schedules.CancelAll);
-        NowCommand = new RelayCommand<Choice<PowerAction>>(c => { if (c is not null) Schedules.RunNow(c.Value); });
+        CancelCommand = new RelayCommand<PlanCard>(c => { if (c is not null) PowerLock.Require(() => Schedules.Cancel(c.Id)); });
+        CancelAllCommand = new RelayCommand(() => PowerLock.Require(Schedules.CancelAll));
+        NowCommand = new RelayCommand<Choice<PowerAction>>(c => { if (c is not null) PowerLock.Require(() => Schedules.RunNow(c.Value)); });
         SafeRestartCommand = new RelayCommand(SafeRestart);
         AwakeCommand = new RelayCommand(() =>
         {
-            if (Awake.Active) Awake.Stop();
-            else Awake.Start(AwakeTime.Value == 0 ? null : DateTime.Now.AddHours(AwakeTime.Value), AwakeScreen);
+            bool stop = Awake.Active;
+            PowerLock.Require(() =>
+            {
+                if (stop) Awake.Stop();
+                else Awake.Start(AwakeTime.Value == 0 ? null : DateTime.Now.AddHours(AwakeTime.Value), AwakeScreen);
+            });
         });
         MoreCommand = new RelayCommand(() => { _moreHistory = true; RefreshHistory(); });
         CopyCommand = new RelayCommand(() =>
@@ -488,8 +493,11 @@ public sealed class PowerViewModel : ObservableObject
 
     private void SafeRestart()
     {
-        if (IsSafeMode || !ConfirmSafe(SafeNetwork)) return;
-        Schedules.RunNow(SafeNetwork ? PowerAction.SafeModeNetwork : PowerAction.SafeMode, openSpecs: SafeOpenSpecs);
+        if (IsSafeMode) return;
+        PowerLock.Require(() =>
+        {
+            if (ConfirmSafe(SafeNetwork)) Schedules.RunNow(SafeNetwork ? PowerAction.SafeModeNetwork : PowerAction.SafeMode, openSpecs: SafeOpenSpecs);
+        });
     }
 
     // ---------------- hibernación ----------------

@@ -59,7 +59,7 @@ public static class GpuService
                     return Format.Bytes((ulong)qw);
             }
         }
-        catch { }
+        catch (Exception ex) { Log.Once("GPU memory size", ex); }
         return "Desconocido";
     }
 
@@ -70,7 +70,7 @@ public static class GpuService
             if (o[prop] is ushort[] chars)
                 return new string(chars.TakeWhile(c => c != 0).Select(c => (char)c).ToArray()).Trim();
         }
-        catch { }
+        catch (Exception ex) { Log.Once("GPU monitor name", ex); }
         return "";
     }
 }

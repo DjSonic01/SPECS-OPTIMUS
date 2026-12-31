@@ -22,7 +22,7 @@ public static class BootConfigService
         get
         {
             try { using var k = Registry.LocalMachine.OpenSubKey(Key); return k?.GetValue(ValueName) as string; }
-            catch { return null; }
+            catch (Exception ex) { Log.Once("Modo seguro: entrada pendiente", ex); return null; }
         }
     }
 

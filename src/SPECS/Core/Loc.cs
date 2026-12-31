@@ -31,7 +31,7 @@ public static partial class L
     public static string SystemLanguage()
     {
         string two = CultureInfo.InstalledUICulture.TwoLetterISOLanguageName;
-        try { two = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; } catch { }
+        try { two = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName; } catch { /* queda el idioma de instalación de Windows */ }
         return two is "es" or "pt" or "en" ? two : "en";
     }
 
@@ -60,7 +60,7 @@ public static partial class L
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { Log.Warn($"Installer language: {ex.GetType().Name}"); }
         return IsValid(s.Language) ? s.Language : SystemLanguage();
     }
 
@@ -134,7 +134,7 @@ public static partial class L
                 string dir = Path.GetDirectoryName(Log.LogPath) ?? "";
                 if (dir.Length > 0) File.AppendAllText(Path.Combine(dir, $"traducciones-faltantes-{Lang}.txt"), es.Replace("\n", "\\n") + Environment.NewLine);
             }
-            catch { }
+            catch { /* la lista de textos sin traducir es solo una ayuda para quien desarrolla */ }
         }
     }
 

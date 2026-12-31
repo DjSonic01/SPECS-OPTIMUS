@@ -78,6 +78,38 @@
                             </DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>
+
+        <!-- Estrella de favorita, sobre la miniatura (colores fijos: se tiene que ver sobre cualquier dibujo) -->
+        <Style x:Key="FavoriteStar" TargetType="ToggleButton">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="bd" Width="28" Height="28" CornerRadius="14" Background="#D0101218" BorderBrush="#80FFFFFF" BorderThickness="1">
+                            <Path x:Name="star" Width="16" Height="16" Stretch="Uniform" Stroke="#FFFFFF" StrokeThickness="1.4" StrokeLineJoin="Round"
+                                  Data="M12,2 L14.9,8.6 L22,9.3 L16.6,14 L18.2,21 L12,17.3 L5.8,21 L7.4,14 L2,9.3 L9.1,8.6 Z"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="star" Property="Fill" Value="#FFC83D"/>
+                                <Setter TargetName="star" Property="Stroke" Value="#FFC83D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="SkinCard">
+            <Grid>
+                <ContentControl Content="{Binding Theme}" ContentTemplate="{StaticResource ThemeCard}" Focusable="False"/>
+                <ToggleButton Style="{StaticResource FavoriteStar}" IsChecked="{Binding Favorite}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                              Margin="0,14,14,0" AutomationProperties.Name="{Binding FavoriteName}" ToolTip="Favorita"/>
+            </Grid>
+        </DataTemplate>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,12,16">
@@ -96,14 +128,75 @@
                 <DockPanel>
                     <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding AnimateSkins}"
                               AutomationProperties.LabeledBy="{Binding ElementName=AnimateLabel}" AutomationProperties.HelpText="{Binding AnimateHint}"/>
+                    <Button DockPanel.Dock="Right" Content="Medir el consumo" VerticalAlignment="Center" Margin="16,0,0,0" Click="MeasureSkins"
+                            IsEnabled="{Binding CanMeasure}"/>
                     <StackPanel>
                         <TextBlock x:Name="AnimateLabel" Text="Animar los fondos" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding AnimateHint}" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                        <TextBlock Text="En modo seguro las animaciones están apagadas: el consumo no se puede medir." Style="{StaticResource Dim}" TextWrapping="Wrap"
+                                   Visibility="{Binding InSafeMode, Converter={StaticResource BoolVis}}"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
-            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Skins}" SelectedItem="{Binding SelectedTheme}"
-                     ItemTemplate="{StaticResource ThemeCard}"/>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                <StackPanel>
+                    <DockPanel>
+                        <CheckBox Style="{StaticResource Switch}" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding ScheduleOn}"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=ScheduleLabel}"/>
+                        <StackPanel>
+                            <TextBlock x:Name="ScheduleLabel" Text="Cambiar de skin según la hora" Foreground="{DynamicResource TextBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Una para el día y otra para la noche. Si elegís otra a mano, queda hasta el próximo cambio. Un perfil activo con skin propia tiene prioridad." Style="{StaticResource Dim}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <WrapPanel Margin="0,10,0,0" Visibility="{Binding ScheduleOn, Converter={StaticResource BoolVis}}">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,24,6">
+                            <TextBlock Text="De día" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" MinWidth="64"/>
+                            <ComboBox Width="230" ItemsSource="{Binding ScheduleThemes}" SelectedValuePath="Value" SelectedValue="{Binding DayTheme}" AutomationProperties.Name="Skin de día"/>
+                            <TextBlock Text="desde" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="8,0"/>
+                            <ComboBox Width="90" ItemsSource="{Binding ScheduleTimes}" SelectedValuePath="Value" SelectedValue="{Binding DayAt}" AutomationProperties.Name="Hora en que empieza el día"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="De noche" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" MinWidth="64" Margin="0,0,6,0"/>
+                            <ComboBox Width="230" ItemsSource="{Binding ScheduleThemes}" SelectedValuePath="Value" SelectedValue="{Binding NightTheme}" AutomationProperties.Name="Skin de noche"/>
+                            <TextBlock Text="desde" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="8,0"/>
+                            <ComboBox Width="90" ItemsSource="{Binding ScheduleTimes}" SelectedValuePath="Value" SelectedValue="{Binding NightAt}" AutomationProperties.Name="Hora en que empieza la noche"/>
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid Width="260" HorizontalAlignment="Left" Margin="0,0,0,10">
+                <TextBox x:Name="Search" Text="{Binding SkinSearch, UpdateSourceTrigger=PropertyChanged}" Padding="8,6,30,6" AutomationProperties.Name="Buscar skins"/>
+                <TextBlock Text="Buscar skins…" Style="{StaticResource Dim}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="11,0,0,0">
+                    <TextBlock.Visibility>
+                        <Binding Path="HasSkinSearch" Converter="{StaticResource InvBoolVis}"/>
+                    </TextBlock.Visibility>
+                </TextBlock>
+                <Button Style="{StaticResource IconButton}" Content="×" FontSize="15" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="7,2" Margin="0,0,3,0"
+                        Command="{Binding ClearSkinSearchCommand}" AutomationProperties.Name="Borrar la búsqueda"
+                        Visibility="{Binding HasSkinSearch, Converter={StaticResource BoolVis}}"/>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Filters}" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <RadioButton GroupName="SkinFilter" Style="{StaticResource FilterChip}" Content="{Binding Label}" IsChecked="{Binding Chosen}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Orientation="Horizontal" Margin="2,2,0,8" Visibility="{Binding HasSkinInUse, Converter={StaticResource BoolVis}}">
+                <TextBlock Text="{Binding SkinInUseText}" Style="{StaticResource Dim}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                <Button Content="Ir" Margin="10,0,0,0" Padding="12,3" Click="GoToSkin" AutomationProperties.Name="Ir a la skin en uso"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="2,4,0,12" Visibility="{Binding NoSkins, Converter={StaticResource BoolVis}}">
+                <TextBlock Text="{Binding NoSkinsText}" Style="{StaticResource Dim}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                <Button Content="Ver todas" Command="{Binding ShowAllSkinsCommand}" Margin="12,0,0,0"/>
+            </StackPanel>
+
+            <ListBox x:Name="SkinList" Style="{StaticResource ChipList}" ItemsSource="{Binding ShownSkins}" SelectedItem="{Binding SelectedCard}"
+                     ItemTemplate="{StaticResource SkinCard}" KeyboardNavigation.TabNavigation="Continue" AutomationProperties.Name="SKINS"/>
 
             <TextBlock Text="COLOR DE ACENTO" Style="{StaticResource SectionLabel}" Margin="2,10,0,8"/>
             <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent}">

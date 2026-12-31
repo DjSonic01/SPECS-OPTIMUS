@@ -1,6 +1,7 @@
 <UserControl x:Class="Specs.Views.PowerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Specs.Views">
     <UserControl.Resources>
         <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource AccentButton}">
             <Setter Property="Padding" Value="28,10"/>
@@ -461,6 +462,10 @@
                     </DockPanel>
                 </StackPanel>
             </Border>
+
+            <!-- ============ CONTRASEÑA ============ -->
+            <TextBlock Text="CONTRASEÑA" Style="{StaticResource Section}"/>
+            <local:PowerPasswordCard/>
 
             <!-- ============ HISTORIAL ============ -->
             <TextBlock Text="HISTORIAL" Style="{StaticResource Section}"/>

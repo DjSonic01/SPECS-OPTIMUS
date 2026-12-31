@@ -70,7 +70,7 @@ public static class AutorunsService
                 if (desc.Length == 0) desc = (vi.ProductName ?? "").Trim();
                 pub = (vi.CompanyName ?? "").Trim();
             }
-            catch { }
+            catch { /* sin datos de versión: se muestra el nombre del archivo */ }
         return new AutorunEntry
         {
             Name = name, Command = cmd, ExePath = exe, Description = desc, Publisher = pub, Location = location, Kind = kind,
@@ -148,7 +148,7 @@ public static class AutorunsService
                     list.Add(Make(h, (string)task.Name, (exe + " " + args).Trim(), exe, L.T("Tarea programada") + " " + path, "Tarea programada",
                                   machine: true, task: path, enabled: (bool)task.Enabled));
                 }
-                catch { }
+                catch (Exception ex) { Log.Once("Autoruns: scheduled task", ex); }
             }
             foreach (dynamic sub in folder.GetFolders(0))
             {
@@ -157,7 +157,7 @@ public static class AutorunsService
                 WalkTasks(sub, list, h, depth + 1);
             }
         }
-        catch { }
+        catch (Exception ex) { Log.Once("Autoruns: task folder", ex); }
     }
 
     /// <summary>Sin valor o con el primer byte par = activado (02/06); impar (03/07) = desactivado.</summary>
@@ -169,7 +169,7 @@ public static class AutorunsService
             using var k = root.OpenSubKey(key);
             return k?.GetValue(value) is not byte[] b || b.Length == 0 || (b[0] & 1) == 0;
         }
-        catch { return true; }
+        catch (Exception ex) { Log.Once("Autoruns: approved state", ex); return true; }
     }
 
     /// <summary>Activa o desactiva. Devuelve null si salió bien o el motivo del error.</summary>
@@ -245,7 +245,7 @@ public static class AutorunsService
                 case "Carpeta Inicio":
                 {
                     if (e.SourceFile.Length == 0 || !File.Exists(e.SourceFile)) break;
-                    try { File.Copy(e.SourceFile, Path.Combine(dir, $"{stamp} inicio {Path.GetFileName(e.SourceFile)}"), true); } catch { }
+                    try { File.Copy(e.SourceFile, Path.Combine(dir, $"{stamp} inicio {Path.GetFileName(e.SourceFile)}"), true); } catch (Exception ex) { Log.Warn($"Autorun delete: no se pudo copiar el respaldo: {Log.Cause(ex)}"); }
                     var r = RecycleService.Recycle(new[] { e.SourceFile });
                     if (r.NoFit.Count > 0) return "No entra en la Papelera: no se borró nada.";
                     if (r.Moved.Count != 1 && File.Exists(e.SourceFile))
@@ -276,7 +276,7 @@ public static class AutorunsService
                     using var k = root.OpenSubKey(e.ApprovedKey, writable: true);
                     k?.DeleteValue(e.ApprovedValue, false);
                 }
-                catch { }
+                catch (Exception ex) { Log.Warn($"Autorun delete: quedó el estado en StartupApproved: {Log.Cause(ex)}"); }
             Log.Info($"Autorun '{e.Name}' deleted ({e.Kind})");
             return null;
         }
@@ -315,6 +315,6 @@ public static class AutorunsService
             if (File.Exists(path)) Process.Start(explorer, $"/select,\"{path}\"");
             else if (Directory.Exists(path)) Process.Start(explorer, $"\"{path}\"");
         }
-        catch { }
+        catch (Exception ex) { Log.Warn($"Open folder: {Log.Cause(ex)}"); }
     }
 }

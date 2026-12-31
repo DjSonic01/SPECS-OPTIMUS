@@ -12,7 +12,7 @@
     <RootNamespace>Specs</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\optimus.ico</ApplicationIcon>
-    <Version>3.3.0</Version>
+    <Version>3.4.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>SPECS OPTIMUS - Diagnóstico y Optimización del Sistema</Product>
     <Company>SPECS OPTIMUS</Company>
@@ -45,7 +45,6 @@
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
     <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
     <PackageReference Include="System.Management" Version="10.0.16" />
-    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

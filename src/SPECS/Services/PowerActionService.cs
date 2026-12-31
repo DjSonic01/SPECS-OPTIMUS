@@ -32,7 +32,7 @@ public static class PowerActionService
             if (Capabilities() is not { } c) return true;
             return a == PowerAction.Hibernate ? c[HiberFile] != 0 : c[S3] != 0 || c[AoAc] != 0;
         }
-        catch { return true; }
+        catch (Exception ex) { Log.Once("Energía: capacidades", ex); return true; }   // ante la duda se ofrece; Windows dirá que no
     }
 
     // Posiciones dentro de SYSTEM_POWER_CAPABILITIES

@@ -4,6 +4,31 @@
 
 SPECS OPTIMUS se basa en [SPECS — System Insight](https://github.com/unupunct/SPECS) de unupunct (licencia MIT). Hasta la 2.9 el programa se llamó SPECS, «Edición Dj Sonic».
 
+## 3.4 — 31/12/2026
+
+### Nuevo
+- **Aviso de versión nueva en su propia ventana:** aparece al abrir el programa, con las novedades y las opciones de actualizar, verlas, dejarlo para más tarde u omitir esa versión.
+- **Perfiles** de Juego, Trabajo y Noche, y los que crees vos: cambian skin, acento, widgets, contador de FPS, alertas y energía de una vez, a mano, por horario o al abrir un juego.
+- **Resumen del mes** en palabras simples, dentro del Historial.
+- **Antes y después** (Pruebas de rendimiento): compara cómo estaba y cómo quedó tu PC tras un cambio.
+- **Panel a gusto:** elegí qué se ve y en qué orden.
+- **Menú que se pliega:** un clic en GENERAL, HARDWARE, SISTEMA o HERRAMIENTAS esconde sus opciones. Se puede apagar en Configuración.
+- **Contraseña opcional** para Apagado programado.
+- **Bienvenida** de tres pasos en instalaciones nuevas.
+- **Cinco skins animadas** (42 en total): Equipo Verde, Equipo Rojo, Biblioteca de Juegos, Cómic Clásico y Cómic Moderno.
+- **Skins por categorías**, con buscador, favoritas y cambio automático según la hora.
+- **Medir el consumo** de las skins, para saber cuánto gasta cada una en tu equipo.
+
+### Mejoras
+- El programa busca versiones nuevas al abrirse y cada 6 horas; antes, una vez por día.
+- Más seguridad: las páginas web se abren sin permisos de administrador, la limpieza comprueba la ubicación real de cada archivo antes de borrarlo y la carpeta del programa queda protegida aunque se instale fuera de «Archivos de programa».
+- Los errores internos que antes no dejaban rastro ahora se anotan en el registro.
+
+### Corregido
+- Última Noche y Mansión de Medianoche: los personajes ya no aparecen ni desaparecen en medio de la escena.
+- En equipos lentos, las skins animadas ya no demoran la lectura de datos ni los avisos.
+- En las skins de historieta, el botón de las opciones apagadas ahora se distingue.
+
 ## 3.3 — 30/12/2026
 
 ### Nuevo

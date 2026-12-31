@@ -209,6 +209,11 @@ static class P
 
     static void Preferencias(string root)
     {
+        // el Panel solo acepta sus bloques
+        var dash = PreferencesPortability.Parse(System.Text.Encoding.UTF8.GetBytes("{\"DashboardOrder\":[\"disks\",\"inventado\",\"live\"],\"DashboardHidden\":[\"gpu\",\"otro\"]}"));
+        Check(((List<string>)dash.Values["DashboardOrder"]!).SequenceEqual(new[] { "disks", "live" }) && ((List<string>)dash.Values["DashboardHidden"]!).SequenceEqual(new[] { "gpu" })
+              && dash.Ignored == 2, "del Panel solo entran nombres de bloques conocidos");
+
         var names = typeof(AppSettings).GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
             .Where(p => p.CanWrite).Select(p => p.Name).ToList();
         var loose = names.Where(n => !PreferencesPortability.Allowed.Contains(n) && !PreferencesPortability.Excluded.Contains(n)).ToList();

@@ -48,6 +48,23 @@ public static class CleanRules
         return "no parece una carpeta temporal";
     }
 
+    /// <summary>
+    /// true si una carpeta de caché es en verdad un enlace que lleva a Windows, a los programas o a las carpetas del
+    /// usuario. Una caché mudada a otra unidad es válida, y una que ya está en la red, también.
+    /// </summary>
+    public static bool LeadsElsewhere(string dir, string real, TempKnown known)
+    {
+        if (Same(dir.Replace('/', '\\').TrimEnd('\\'), real.TrimEnd('\\'))) return false;
+        if (Normal(dir) is not { } d || Normal(real) is not { } r) return true;
+        if (Same(d, r)) return false;
+        if (r.Length < 4) return true;   // la raíz de una unidad
+        foreach (var folder in new[] { known.Windows, known.ProgramFiles, known.ProgramFilesX86, known.ProgramData, known.Desktop, known.Documents, known.Downloads })
+            if (Normal(folder) is { } k && (Same(r, k) || Under(k, r) || (Under(r, k) && !Under(d, k)))) return true;
+        if (Normal(known.Profile) is not { } p) return false;
+        // Imágenes, Música, AppData\Roaming…: dentro del perfil, las cachés solo pueden estar en AppData\Local
+        return Same(r, p) || Under(p, r) || (Under(r, p) && !(Normal(known.LocalAppData) is { } local && Under(r, local)));
+    }
+
     /// <summary>Carpetas de primer nivel que son de Windows o de programas en cualquier unidad.</summary>
     private static readonly string[] SystemTop =
         { "Windows", "Program Files", "Program Files (x86)", "ProgramData", "$Recycle.Bin", "System Volume Information", "Recovery", "Windows.old", "$WinREAgent" };

@@ -33,6 +33,36 @@ public sealed class VolumeUsage
     public List<ChartSlice> Slices { get; init; } = new();
 }
 
+/// <summary>Un bloque del Panel en «Personalizar».</summary>
+public sealed class DashboardBlock : ObservableObject
+{
+    private readonly Action<DashboardBlock, bool> _show;
+    private bool _isShown = true, _canHide = true, _canUp, _canDown;
+
+    public DashboardBlock(string key, string title, Action<DashboardBlock, bool> show) { Key = key; Title = title; _show = show; }
+
+    public string Key { get; }
+    public string Title { get; }
+    public bool IsShown { get => _isShown; set { if (value != _isShown) _show(this, value); } }
+    /// <summary>El único que queda a la vista no se puede ocultar.</summary>
+    public bool CanToggle { get => _canHide || !_isShown; }
+    public bool CanUp { get => _canUp; private set => Set(ref _canUp, value); }
+    public bool CanDown { get => _canDown; private set => Set(ref _canDown, value); }
+    public string ShowName => L.F("Mostrar {0}", L.T(Title));
+    public string UpName => L.F("Subir {0}", L.T(Title));
+    public string DownName => L.F("Bajar {0}", L.T(Title));
+
+    public void Update(bool shown, bool canHide, bool canUp, bool canDown)
+    {
+        _isShown = shown;
+        _canHide = canHide;
+        OnPropertyChanged(nameof(IsShown));
+        OnPropertyChanged(nameof(CanToggle));
+        CanUp = canUp;
+        CanDown = canDown;
+    }
+}
+
 public sealed class DashboardViewModel : ObservableObject
 {
     private bool _isLoading = true;
@@ -42,7 +72,88 @@ public sealed class DashboardViewModel : ObservableObject
 
     private ProgramPoller? _programs;
 
-    public DashboardViewModel(LiveMonitorViewModel live) => Live = live;
+    public DashboardViewModel(LiveMonitorViewModel live)
+    {
+        Live = live;
+        var titles = new Dictionary<string, string>
+        {
+            [DashboardRules.Live] = "En tiempo real", [DashboardRules.Cores] = "Núcleos del procesador", [DashboardRules.Gpu] = "Placa de video",
+            [DashboardRules.Status] = "Estado", [DashboardRules.Programs] = "Consumo por programa", [DashboardRules.Disks] = "Espacio en disco",
+            [DashboardRules.Hardware] = "Tu equipo",
+        };
+        _allBlocks = DashboardRules.Blocks.Select(k => new DashboardBlock(k, titles[k], Show)).ToList();
+        ResetLayoutCommand = new RelayCommand(() => SetLayout(DashboardRules.Blocks, new HashSet<string>()), () => CanReset);
+        CustomizeCommand = new RelayCommand(() => IsCustomizing = !IsCustomizing);
+        ReadLayout();
+    }
+
+    // ---------------- «Personalizar» ----------------
+
+    private readonly List<DashboardBlock> _allBlocks;
+    private List<string> _order = new();
+    private HashSet<string> _hidden = new();
+    private bool _isCustomizing;
+    private string _layoutNotice = "";
+
+    /// <summary>Los bloques en el orden elegido.</summary>
+    public ObservableCollection<DashboardBlock> Blocks { get; } = new();
+    public IReadOnlyList<string> Order => _order;
+    public bool IsHidden(string key) => _hidden.Contains(key);
+    public bool NeedsLive => DashboardRules.NeedsLive(_hidden);
+    public bool CanReset => !DashboardRules.IsDefault(_order, _hidden);
+    public bool IsCustomizing { get => _isCustomizing; set => Set(ref _isCustomizing, value); }
+    /// <summary>Lo último que se cambió, para el lector de pantalla.</summary>
+    public string LayoutNotice { get => _layoutNotice; private set => Set(ref _layoutNotice, value); }
+    /// <summary>Cambió el orden o lo que se ve.</summary>
+    public event Action? LayoutChanged;
+    public RelayCommand CustomizeCommand { get; }
+    public RelayCommand ResetLayoutCommand { get; }
+
+    public void Move(DashboardBlock block, int to)
+    {
+        var order = DashboardRules.Move(_order, block.Key, to);
+        if (order.SequenceEqual(_order)) return;
+        SetLayout(order, _hidden);
+        LayoutNotice = L.F("{0}: posición {1} de {2}", L.T(block.Title), _order.IndexOf(block.Key) + 1, _order.Count);
+    }
+
+    private void Show(DashboardBlock block, bool show)
+    {
+        var hidden = _hidden.ToHashSet();
+        if (show) hidden.Remove(block.Key);
+        else if (DashboardRules.CanHide(hidden, block.Key)) hidden.Add(block.Key);
+        SetLayout(_order, hidden);
+    }
+
+    private void SetLayout(IReadOnlyList<string> order, IEnumerable<string> hidden)
+    {
+        var st = AppSettings.Current;
+        var o = DashboardRules.Order(order);
+        var h = DashboardRules.Hidden(hidden, o);
+        // de fábrica no se guarda nada: así un cambio de orden en una versión nueva llega igual
+        st.DashboardOrder = o.SequenceEqual(DashboardRules.Blocks) ? new() : o;
+        st.DashboardHidden = o.Where(h.Contains).ToList();
+        st.Save();
+        ReadLayout();
+        if (_active) SetPrograms(true);
+        LayoutChanged?.Invoke();
+    }
+
+    private void ReadLayout()
+    {
+        _order = DashboardRules.Order(AppSettings.Current.DashboardOrder);
+        _hidden = DashboardRules.Hidden(AppSettings.Current.DashboardHidden, _order);
+        for (int i = 0; i < _order.Count; i++)
+        {
+            var block = _allBlocks.First(b => b.Key == _order[i]);
+            int at = Blocks.IndexOf(block);
+            if (at < 0) Blocks.Insert(i, block);
+            else if (at != i) Blocks.Move(at, i);
+            block.Update(!_hidden.Contains(block.Key), DashboardRules.CanHide(_hidden, block.Key), i > 0, i < _order.Count - 1);
+        }
+        OnPropertyChanged(nameof(CanReset));
+        ResetLayoutCommand.RaiseCanExecuteChanged();
+    }
 
     public ObservableCollection<TopProgram> TopPrograms { get; } = new();
     /// <summary>La sección que se abre al tocar la tarjeta.</summary>
@@ -50,11 +161,20 @@ public sealed class DashboardViewModel : ObservableObject
     private bool _hasPrograms;
     public bool HasPrograms { get => _hasPrograms; private set => Set(ref _hasPrograms, value); }
 
-    /// <summary>Los tres programas se calculan sólo con el Panel a la vista, cada 3 s.</summary>
+    private bool _active;
+
+    /// <summary>Los tres programas se calculan sólo con el Panel a la vista y su bloque sin ocultar, cada 3 s.</summary>
     public void SetActive(bool active)
     {
-        if (!active) { _programs?.Stop(); return; }
+        _active = active;
+        SetPrograms(active);
+    }
+
+    private void SetPrograms(bool active)
+    {
+        if (!active || !DashboardRules.NeedsPrograms(_hidden)) { _programs?.Stop(); return; }
         _programs ??= new ProgramPoller(new Services.ProgramUsageService(), TimeSpan.FromSeconds(3), ShowPrograms);
+        if (_programs.IsRunning) return;
         _samples = 0;
         _programs.Start();
     }

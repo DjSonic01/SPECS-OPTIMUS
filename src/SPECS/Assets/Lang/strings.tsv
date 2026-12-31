@@ -36,6 +36,7 @@
 1 % bajo	1 % low	1 % baixa
 1 año	1 year	1 ano
 1 cosa para mirar en los últimos {0} días	1 thing to look at in the last {0} days	1 coisa para olhar nos últimos {0} dias
+1 día de uso	1 day of use	1 dia de uso
 1 hilo	1 thread	1 thread
 1 hora	1 hour	1 hora
 1 minuto	1 minute	1 minuto
@@ -60,6 +61,7 @@
 \n\nNavegadores abiertos (se saltean; cerralos y volvé a limpiar):\n{0}	\n\nOpen browsers (skipped; close them and clean again):\n{0}	\n\nNavegadores abertos (ignorados; feche-os e limpe novamente):\n{0}
 a	at	a
 A las	At	Às
+A plena carga	At full charge	Com carga completa
 A plena carga guarda {0:0.0} Wh de {1:0.0} Wh de diseño ({2:0} %).	A full charge holds {0:0.0} Wh of the {1:0.0} Wh design capacity ({2:0} %).	Com carga completa armazena {0:0.0} Wh de {1:0.0} Wh de projeto ({2:0} %).
 A plena carga: {0:0.0} Wh	Full charge: {0:0.0} Wh	Carga completa: {0:0.0} Wh
 A una hora	At a time	Num horário
@@ -85,6 +87,8 @@ Abrir speed.cloudflare.com en el navegador	Open speed.cloudflare.com in the brow
 Acceso directo	Shortcut	Atalho
 Acceso directo roto con el nombre del programa	Broken shortcut with the program's name	Atalho quebrado com o nome do programa
 Acento	Accent	Destaque
+acento {0}	accent {0}	destaque {0}
+Aceptar	OK	OK
 Acerca de	About	Sobre
 Activación	Activation	Ativação
 Activado	Enabled	Ativado
@@ -92,6 +96,8 @@ Activado (protegido)	On (protected)	Ativado (protegido)
 Activado: esperando un juego en pantalla completa.	On: waiting for a full-screen game.	Ativado: aguardando um jogo em tela cheia.
 Activar	Turn on	Ativar
 Activar o desactivar el modo juego	Turn game mode on or off	Ativar ou desativar o modo jogo
+Activar solo, al abrir un juego	Turn on by itself, when a game opens	Ativar sozinho, ao abrir um jogo
+Activar solo, por horario	Turn on by itself, on a schedule	Ativar sozinho, por horário
 Actividad de discos	Disk activity	Atividade dos discos
 ACTIVIDAD EN VIVO POR UNIDAD	LIVE ACTIVITY PER DRIVE	ATIVIDADE AO VIVO POR UNIDADE
 ACTIVIDAD POR UNIDAD	ACTIVITY PER DRIVE	ATIVIDADE POR UNIDADE
@@ -132,11 +138,16 @@ Agregá una condición:	Add a condition:	Adicione uma condição:
 ahora	now	agora
 Ahora mismo	Right now	Agora mesmo
 AHORA MISMO	RIGHT NOW	AGORA MESMO
+Ahora sí.	Now we're talking.	Agora sim.
+Ahorro	Power saver	Economia
 Aire que entra al disipador.	Air entering the heatsink.	Ar que entra no dissipador.
 Aire que sale del disipador.	Air leaving the heatsink.	Ar que sai do dissipador.
+Al abrirse, y cada 6 horas mientras está abierto, SPECS OPTIMUS consulta en GitHub si hay una versión nueva. No envía datos del equipo.	When it opens, and every 6 hours while it is open, SPECS OPTIMUS asks GitHub whether there is a new version. It sends no data about your computer.	Ao abrir, e a cada 6 horas enquanto está aberto, o SPECS OPTIMUS consulta no GitHub se há uma versão nova. Não envia dados do computador.
 Al actualizar, el programa se cierra y se vuelve a abrir. Windows puede pedirte permiso.	To update, the program closes and opens again. Windows may ask for your permission.	Ao atualizar, o programa fecha e abre de novo. O Windows pode pedir sua permissão.
 Al arrancar con el sistema, ir directo a la bandeja	When starting with Windows, go straight to the tray	Ao iniciar com o sistema, ir direto para a bandeja
+al arrancar?	at startup?	ao iniciar?
 Al cerrar un juego (después de jugar al menos un minuto) se guardan FPS promedio, 1 % bajo, mínimo, máximo y el gráfico de toda la partida, para comparar con las anteriores.	When you close a game (after playing for at least a minute), the average FPS, 1 % low, minimum, maximum and a chart of the whole session are saved, to compare with previous ones.	Ao fechar um jogo (depois de jogar pelo menos um minuto), são salvos o FPS médio, 1 % baixa, mínimo, máximo e o gráfico da partida inteira, para comparar com as anteriores.
+al día.	up to date.	em dia.
 Al estilo de Windows 98: grises con relieve, barra de título azul marino y protector de pantalla animado sobre el escritorio verde azulado	Windows 98 style: beveled grays, navy blue title bar and an animated screensaver over the teal desktop	No estilo do Windows 98: cinzas com relevo, barra de título azul-marinho e protetor de tela animado sobre a área de trabalho verde-azulada
 Al hacer clic en la X, minimizar a la bandeja	When clicking the X, minimize to the tray	Ao clicar no X, minimizar para a bandeja
 Al minimizar, enviar a la bandeja	When minimizing, send to the tray	Ao minimizar, enviar para a bandeja
@@ -146,6 +157,10 @@ Alcanza para 4K.	Enough for 4K.	Suficiente para 4K.
 Alcanza para 720p.	Enough for 720p.	Suficiente para 720p.
 ALERTAS	ALERTS	ALERTAS
 Alertas	Alerts	Alertas
+Alertas de temperatura	Temperature alerts	Alertas de temperatura
+alertas: {0}	alerts: {0}	alertas: {0}
+Algo arranca	Something starts	Algo inicia
+Alguien no quiso	Someone wouldn't	Alguém não quis
 Alguna vez suelta es normal, sobre todo al salir de la suspensión. Si es seguido, suele deberse al disco o a su cable.	Once in a while is normal, especially after waking from sleep. If it is frequent, it is usually the disk or its cable.	De vez em quando é normal, principalmente ao sair da suspensão. Se for frequente, costuma ser o disco ou o cabo.
 Algunas limpiezas (Windows\\Temp, Windows Update, registros) y casi todas las optimizaciones de RAM necesitan permisos de administrador.	Some cleanups (Windows\\Temp, Windows Update, logs) and almost all RAM optimizations need administrator rights.	Algumas limpezas (Windows\\Temp, Windows Update, logs) e quase todas as otimizações de RAM precisam de permissões de administrador.
 Algunas limpiezas (Windows\Temp, Windows Update, registros) y casi todas las optimizaciones de RAM necesitan permisos de administrador.	Some cleanups (Windows\Temp, Windows Update, logs) and almost all RAM optimizations need administrator rights.	Algumas limpezas (Windows\Temp, Windows Update, logs) e quase todas as otimizações de RAM precisam de permissões de administrador.
@@ -158,6 +173,7 @@ Alta (45 %)	High (45 %)	Alta (45 %)
 Alta — cerrá aplicaciones o agregá RAM	High — close apps or add RAM	Alta — feche aplicativos ou adicione RAM
 Alto	High	Alto
 Alto contraste	High contrast	Alto contraste
+Alto rendimiento	High performance	Alto desempenho
 Amarillo	Yellow	Amarelo
 AMD la llama «Edge»: la temperatura del borde del chip.	AMD calls it "Edge": the temperature at the edge of the chip.	A AMD a chama de "Edge": a temperatura da borda do chip.
 AMD lo llama «Junction»: la zona más caliente del chip. Suele estar entre 10 y 20 °C por encima del borde.	AMD calls it "Junction": the hottest area of the chip. It is usually 10 to 20 °C above the edge.	A AMD o chama de "Junction": a zona mais quente do chip. Costuma ficar entre 10 e 20 °C acima da borda.
@@ -172,9 +188,12 @@ Ancho de banda de lectura…	Read bandwidth…	Largura de banda de leitura…
 Anillos	Rings	Anéis
 Anillos concéntricos	Concentric rings	Anéis concêntricos
 Animar los fondos	Animate backgrounds	Animar os fundos
+Anterior	Back	Anterior
+Antes	Before	Antes
 Antes de compartirlo conviene darle una mirada: un dispositivo puede tener un nombre puesto por vos.	Take a look before sharing it: a device may have a name you gave it.	Vale a pena conferir antes de compartilhar: um dispositivo pode ter um nome dado por você.
 Antes de seguir: vas a necesitar la contraseña de tu cuenta (el PIN suele no funcionar) y, si el disco tiene BitLocker, la clave de recuperación.	Before going on: you will need your account password (the PIN usually doesn't work) and, if the drive uses BitLocker, the recovery key.	Antes de continuar: você vai precisar da senha da conta (o PIN costuma não funcionar) e, se o disco usa BitLocker, da chave de recuperação.
 Antes se guarda una copia de tus preferencias actuales.	A copy of your current preferences is saved first.	Antes é salva uma cópia das suas preferências atuais.
+ANTES Y DESPUÉS	BEFORE AND AFTER	ANTES E DEPOIS
 apaga con aviso previo	shuts down after a warning	desliga com aviso prévio
 Apagado	Shutdown	Desligamento
 Apagado programado	Scheduled shutdown	Desligamento programado
@@ -185,6 +204,7 @@ Apagar en 1 hora	Shut down in 1 hour	Desligar em 1 hora
 Apagar en 2 horas	Shut down in 2 hours	Desligar em 2 horas
 Apagar en 30 minutos	Shut down in 30 minutes	Desligar em 30 minutos
 Apagar la pantalla	Turn off the screen	Desligar a tela
+Apagar perfil	Turn profile off	Desativar perfil
 Apagar por completo	Full shutdown	Desligar completamente
 Apagar, reiniciar o suspender el equipo más tarde, y mantenerlo despierto	Shut down, restart or sleep the computer later, and keep it awake	Desligar, reiniciar ou suspender o computador mais tarde e mantê-lo acordado
 Apagá, reiniciá o suspendé el equipo más tarde, a una hora o cuando termine lo que está haciendo. Siempre te aviso antes y podés cancelar.	Shut down, restart or sleep the computer later, at a set time or when it finishes what it's doing. You always get a warning first and can cancel.	Desligue, reinicie ou suspenda o computador mais tarde, num horário marcado ou quando ele terminar o que está fazendo. Você sempre recebe um aviso antes e pode cancelar.
@@ -198,9 +218,11 @@ Arcade 16 bits	16-bit Arcade	Arcade 16 bits
 Arcade 16 bits · Negro clásico	16-bit Arcade · Classic black	Arcade 16 bits · Preto clássico
 Archivos .dmp que crean los programas y Windows al colgarse. Sirven para saber por qué se colgó.	.dmp files created by programs and Windows when they crash. They help find out why it crashed.	Arquivos .dmp criados por programas e pelo Windows quando travam. Servem para saber por que travou.
 Archivos .log de Windows\\Logs (CBS, DISM, etc.).	.log files in Windows\\Logs (CBS, DISM, etc.).	Arquivos .log de Windows\\Logs (CBS, DISM etc.).
+Archivos dobles.	Duplicate files.	Arquivos duplicados.
 Archivos grandes	Large files	Arquivos grandes
 Archivos temporales de Windows	Windows temporary files	Arquivos temporários do Windows
 Archivos temporales del usuario	User temporary files	Arquivos temporários do usuário
+Argentina	Argentina	Argentina
 Arquitectura	Architecture	Arquitetura
 Arranca para todos los usuarios: para cambiarlo, abrí SPECS OPTIMUS como administrador.	It starts for all users: to change it, open SPECS OPTIMUS as administrator.	Inicia para todos os usuários: para alterar, abra o SPECS OPTIMUS como administrador.
 Arrancar SPECS OPTIMUS con el sistema	Start SPECS OPTIMUS with Windows	Iniciar o SPECS OPTIMUS com o sistema
@@ -223,14 +245,22 @@ Atributo del fabricante 0x{0:X2}	Vendor-specific attribute 0x{0:X2}	Atributo do 
 ATRIBUTOS SMART	SMART ATTRIBUTES	ATRIBUTOS SMART
 Automático	Automatic	Automático
 Avance de la descarga	Download progress	Progresso do download
+Avance de la medición	Measurement progress	Andamento da medição
+Aventura	Adventure	Aventura
 Aventura 8-Bit	8-Bit Adventure	Aventura 8-Bit
+Avisa cuando una unidad se está llenando	Warns you when a drive is filling up	Avisa quando uma unidade está enchendo
+Avisa si el procesador o la placa de video se calientan de más	Warns you if the processor or graphics card runs too hot	Avisa se o processador ou a placa de vídeo esquentarem demais
+Avisa si la salud de un disco baja	Warns you if a disk's health drops	Avisa se a saúde de um disco cair
 Avisar al activar y al terminar	Notify when it turns on and off	Avisar ao ativar e ao terminar
+Avisar cuando haya una versión nueva	Tell me when there's a new version	Avisar quando houver uma versão nova
 Avisarme antes	Warn me before	Avisar antes
+Avisarme en la campana cuando esté el resumen de cada mes	Notify me in the bell when each month's summary is ready	Avisar no sino quando o resumo de cada mês estiver pronto
 Avisarme si algo anda mal	Notify me if something is wrong	Avisar se algo estiver errado
 aviso	warn	aviso
 Aviso	Notice	Aviso
 Avisos	Notifications	Avisos
 Avisos ({0} sin leer)	Notifications ({0} unread)	Avisos ({0} não lidos)
+Avisos y arranque	Alerts and startup	Avisos e inicialização
 Azul	Blue	Azul
 Azules profundos con contraste suave	Deep blues with soft contrast	Azuis profundos com contraste suave
 Baja	Low	Baixa
@@ -239,19 +269,25 @@ Bajada	Download	Download
 BAJADA · Mbps	DOWNLOAD · Mbps	DOWNLOAD · Mbps
 bajando	downloading	baixando
 Bajar	Move down	Descer
+Bajar {0}	Move {0} down	Descer {0}
+Bajo	Low	Baixo
 BANDEJA DEL SISTEMA	SYSTEM TRAY	BANDEJA DO SISTEMA
 Barra de progreso	Progress bar	Barra de progresso
 Barras	Bars	Barras
 Barras LED	LED bars	Barras LED
 Barras verticales	Vertical bars	Barras verticais
+Barro y Corona	Mud and Crown	Barro e Coroa
 Basado en SPECS — System Insight © 2026 unupunct (licencia MIT).	Based on SPECS — System Insight © 2026 unupunct (MIT license).	Baseado no SPECS — System Insight © 2026 unupunct (licença MIT).
 Batería	Battery	Bateria
 Batería baja	Low battery	Bateria fraca
+Biblioteca de Juegos	Game Library	Biblioteca de Jogos
+Bienvenida a SPECS OPTIMUS	Welcome to SPECS OPTIMUS	Boas-vindas ao SPECS OPTIMUS
 BIOS heredado (Legacy)	Legacy BIOS	BIOS legado (Legacy)
 Blanco	White	Branco
 bloquea la sesión	locks the session	bloqueia a sessão
 Bloquear	Lock	Bloquear
 Bloquear / desbloquear posición y tamaño	Lock / unlock position and size	Bloquear / desbloquear posição e tamanho
+Bloquear ahora	Lock now	Bloquear agora
 Bloquear la posición del widget	Lock the widget's position	Bloquear a posição do widget
 Bloquear posición y tamaño	Lock position and size	Bloquear posição e tamanho
 Bloques de reserva usados	Used reserved blocks	Blocos de reserva usados
@@ -262,7 +298,12 @@ Bordes y líneas	Borders and lines	Bordas e linhas
 Borra definitivamente lo que está en la papelera de todas las unidades.	Permanently deletes what's in the recycle bin on all drives.	Apaga definitivamente o que está na lixeira de todas as unidades.
 Borra las entradas que apuntan a un programa que ya no está (con respaldo)	Deletes the entries that point to a program that's no longer there (with a backup)	Apaga as entradas que apontam para um programa que não existe mais (com backup)
 Borrados para siempre: {0}.	Deleted forever: {0}.	Apagados para sempre: {0}.
+Borrar	Delete	Excluir
 Borrar historial	Clear history	Apagar histórico
+Borrar la búsqueda	Clear search	Limpar a busca
+Borrar la comparación del {0}: {1}	Delete the comparison from {0}: {1}	Excluir a comparação de {0}: {1}
+Borrar perfil	Delete profile	Excluir perfil
+Borrar todas	Delete all	Excluir todas
 Borrar todo	Delete all	Excluir tudo
 Bosque	Forest	Floresta
 Buen día, {0}	Good morning, {0}	Bom dia, {0}
@@ -282,6 +323,8 @@ Buscando…	Searching…	Procurando…
 Buscar	Search	Buscar
 Buscar actualizaciones	Search for updates	Procurar atualizações
 Buscar por nombre o publisher	Search by name or publisher	Buscar por nome ou publisher
+Buscar skins	Search skins	Buscar skins
+Buscar skins…	Search skins…	Buscar skins…
 Buscar: SSD, BIOS, RAM, número de serie…  (Ctrl+F)	Search: SSD, BIOS, RAM, serial number…  (Ctrl+F)	Buscar: SSD, BIOS, RAM, número de série…  (Ctrl+F)
 Buscá las actualizaciones de nuevo antes de instalar.	Search for updates again before installing.	Busque as atualizações novamente antes de instalar.
 Búsqueda cancelada.	Search canceled.	Busca cancelada.
@@ -306,6 +349,10 @@ Calificación 0–100 y recomendaciones	0–100 rating and recommendations	Nota 
 Calle de ciudad nocturna en pixel art de 16 bits, al estilo de los beat 'em up clásicos	Night city street in 16-bit pixel art, in the style of classic beat 'em ups	Rua de cidade à noite em pixel art de 16 bits, no estilo dos beat 'em ups clássicos
 Cambia el plan de energía a «Alto rendimiento» (o el modo «Mejor rendimiento» en equipos que no lo tienen) y lo restaura al terminar.	Switches the power plan to "High performance" (or the "Best performance" mode on PCs that don't have it) and restores it when finished.	Muda o plano de energia para "Alto desempenho" (ou o modo "Melhor desempenho" em computadores que não o têm) e o restaura ao terminar.
 Cambian fondo, tipografía, bordes y efectos. Traen su propio color; podés cambiarlo eligiendo otro acento.	They change the background, typography, borders and effects. They come with their own color; you can change it by picking another accent.	Mudam o fundo, a tipografia, as bordas e os efeitos. Trazem sua própria cor; você pode mudá-la escolhendo outro destaque.
+Cambian varios ajustes de una vez. Al apagar un perfil vuelve lo que había, salvo lo que hayas cambiado mientras tanto. Si activás uno a mano, queda hasta que lo apagues.	They change several settings at once. Turning a profile off brings back what you had, except what you changed in the meantime. A profile you turn on by hand stays until you turn it off.	Mudam vários ajustes de uma vez. Ao desativar um perfil volta o que havia, menos o que você mudou nesse meio-tempo. Um perfil ativado manualmente fica até você desativá-lo.
+Cambiar contraseña…	Change password…	Alterar senha…
+Cambiar de skin según la hora	Change skin by time of day	Mudar de skin conforme a hora
+Cambio	Change	Mudança
 cancela lo programado	cancels what is scheduled	cancela o que está agendado
 cancelado	cancelled	cancelado
 Cancelado.	Canceled.	Cancelado.
@@ -340,6 +387,7 @@ Carpeta Inicio	Startup folder	Pasta Inicializar
 Carpeta Inicio de todos los usuarios	All users Startup folder	Pasta Inicializar de todos os usuários
 Carpeta Inicio del usuario	User Startup folder	Pasta Inicializar do usuário
 Carpeta Windows\\Temp.	Windows\\Temp folder.	Pasta Windows\\Temp.
+Carreras	Racing	Corrida
 Casi invisible (20 %)	Almost invisible (20 %)	Quase invisível (20 %)
 Categorías ({0}): {1}.	Categories ({0}): {1}.	Categorias ({0}): {1}.
 Categorías: las seguras (sin advertencias). Marcá otras arriba y tocá «Usar la selección actual».	Categories: the safe ones (no warnings). Check others above and click "Use the current selection".	Categorias: as seguras (sem avisos). Marque outras acima e clique em "Usar a seleção atual".
@@ -364,6 +412,7 @@ City Pop Atardecer	City Pop Sunset	City Pop Pôr do Sol
 Ciudad Abisal	Abyssal City	Cidade Abissal
 Ciudad Pixel Nocturna	Pixel City Night	Cidade Pixel Noturna
 Ciudad submarina con cúpulas de vidrio y túneles, rayos de luz, un submarino de exploración, cardúmenes y burbujas	Underwater city with glass domes and tunnels, light rays, an exploration submarine, schools of fish and bubbles	Cidade submarina com cúpulas de vidro e túneis, raios de luz, um submarino de exploração, cardumes e bolhas
+Ciudades y neón	Cities and neon	Cidades e neon
 Claro	Light	Claro
 clave de producto	product key	chave de produto
 Clave de registro con el nombre del programa	Registry key with the program's name	Chave do registro com o nome do programa
@@ -371,9 +420,11 @@ Clave del programa dentro de la del fabricante ({0})	Program key inside the publ
 Clic derecho o ⚙ para elegir qué mostrar	Right-click or ⚙ to choose what to show	Clique direito ou ⚙ para escolher o que mostrar
 Cloudflare no aceptó la prueba desde este programa (error {0}). Cloudflare está restringiendo el uso de sus servidores de prueba fuera de su sitio web: mientras tanto, podés hacerla en speed.cloudflare.com desde el navegador.	Cloudflare did not accept the test from this program (error {0}). Cloudflare is restricting the use of its test servers outside its website: meanwhile, you can run it at speed.cloudflare.com in the browser.	A Cloudflare não aceitou o teste deste programa (erro {0}). A Cloudflare está restringindo o uso dos seus servidores de teste fora do site dela: enquanto isso, você pode fazê-lo em speed.cloudflare.com pelo navegador.
 Cloudflare pidió esperar antes de hacer otra prueba (error 429). Probá de nuevo en unos minutos.	Cloudflare asked to wait before running another test (error 429). Try again in a few minutes.	A Cloudflare pediu para esperar antes de fazer outro teste (erro 429). Tente de novo em alguns minutos.
+Clásicos	Classics	Clássicos
 Codificación de video	Video encode	Codificação de vídeo
 coincidencias · Esc para cerrar	matches · Esc to close	resultados · Esc para fechar
 Color	Color	Cor
+Color de acento	Accent color	Cor de destaque
 COLOR DE ACENTO	ACCENT COLOR	COR DE DESTAQUE
 Color de cada gráfico	Color of each chart	Cor de cada gráfico
 Color del texto	Text color	Cor do texto
@@ -386,7 +437,9 @@ Combinación de páginas: no disponible (requiere administrador y Windows 10+)	P
 Combinar páginas idénticas	Combine identical pages	Combinar páginas idênticas
 Como administrador se encuentran y se pueden borrar también los restos del registro del equipo y las tareas programadas.	As administrator, leftovers in the machine registry and scheduled tasks are also found and can be deleted.	Como administrador também são encontrados e podem ser apagados os restos do registro da máquina e as tarefas agendadas.
 Compactar / expandir el menú	Collapse / expand the menu	Compactar / expandir o menu
+Comparación del {0}	Comparison from {0}	Comparação de {0}
 Comparado con la partida anterior ({0}): promedio {1}, 1 % bajo {2}.	Compared with the previous session ({0}): average {1}, 1 % low {2}.	Comparado com a partida anterior ({0}): média {1}, 1 % baixa {2}.
+Comparado con {0}	Compared with {0}	Comparado com {0}
 Comparando contenido… {0:N0} de {1:N0} grupos	Comparing contents… {0:N0} of {1:N0} groups	Comparando conteúdo… {0:N0} de {1:N0} grupos
 Compilación	Build	Compilação
 Compilación {0}	Build {0}	Compilação {0}
@@ -396,6 +449,7 @@ Con la línea cargada la latencia sube {0:0} ms: estabilidad {1}.	With the line 
 Con las flechas se recorren los puntos	Use the arrow keys to move through the points	Use as setas para percorrer os pontos
 Con placa dedicada, los gráficos integrados al procesador se ocultan porque su temperatura repite la del procesador.	With a dedicated card, the graphics integrated into the processor are hidden because their temperature repeats the processor's.	Com placa dedicada, os gráficos integrados ao processador ficam ocultos porque sua temperatura repete a do processador.
 Con un aviso de 10 segundos para arrepentirte.	With a 10-second warning in case you change your mind.	Com um aviso de 10 segundos caso você mude de ideia.
+con Windows y	with Windows and	com o Windows e
 Conclusión	Conclusion	Conclusão
 Condición	Condition	Condição
 Conectada a la corriente	Plugged in	Conectada à tomada
@@ -410,8 +464,10 @@ Conexión: Wi-Fi	Connection: Wi-Fi	Conexão: Wi-Fi
 Configuración	Settings	Configurações
 Configuración de Windows	Windows configuration	Configuração do Windows
 Conjuntos de instrucciones	Instruction sets	Conjuntos de instruções
+Conocé tu PC, seguí su estado y mantenela al día. Son tres pasos cortos y podés saltarlos.	Get to know your PC, follow its health and keep it up to date. Three short steps, and you can skip them.	Conheça seu PC, acompanhe o estado dele e mantenha-o em dia. São três passos curtos e você pode pular.
 Consejo: para que la imagen se vea detrás de las tarjetas, usá colores con transparencia (por ejemplo #CC1C232D: los dos primeros dígitos son la opacidad) o bajá la opacidad de la interfaz más abajo.	Tip: to see the image behind the cards, use colors with transparency (for example #CC1C232D: the first two digits are the opacity) or lower the interface opacity further down.	Dica: para a imagem aparecer atrás dos cartões, use cores com transparência (por exemplo #CC1C232D: os dois primeiros dígitos são a opacidade) ou diminua a opacidade da interface mais abaixo.
 Consola retro: letras pixeladas, esquinas rectas y cuadrícula	Retro console: pixel letters, square corners and a grid	Console retrô: letras pixeladas, cantos retos e grade
+Consulta en GitHub al abrirse. No envía datos del equipo.	Checks GitHub when it opens. It sends no data about your computer.	Consulta o GitHub ao abrir. Não envia dados do computador.
 Consumo	Power	Consumo
 Consumo por programa	Usage by program	Consumo por programa
 CONSUMO POR PROGRAMA	USAGE BY PROGRAM	CONSUMO POR PROGRAMA
@@ -419,15 +475,28 @@ consumo {0:0} W	power {0:0} W	consumo {0:0} W
 consumo {0:0} W ({1:0} % del límite)	power {0:0} W ({1:0} % of the limit)	consumo {0:0} W ({1:0} % do limite)
 Contador de cuadros por segundo superpuesto sobre juegos y programas	Frames-per-second counter overlaid on games and programs	Contador de quadros por segundo sobreposto a jogos e programas
 Contador de FPS	FPS counter	Contador de FPS
+contador de FPS: {0}	FPS counter: {0}	contador de FPS: {0}
 CONTENIDO Y ASPECTO	CONTENT AND LOOK	CONTEÚDO E APARÊNCIA
 Contenido, gráficos, fuentes y aspecto del widget de escritorio	Content, charts, fonts and look of the desktop widget	Conteúdo, gráficos, fontes e aparência do widget da área de trabalho
 Conteo de inicio/parada	Start/stop count	Contagem de início/parada
 Conteo de nivelación de desgaste	Wear leveling count	Contagem de nivelamento de desgaste
+CONTRASEÑA	PASSWORD	SENHA
+Contraseña	Password	Senha
+Contraseña actual	Current password	Senha atual
+Contraseña cambiada.	Password changed.	Senha alterada.
+Contraseña de Apagado programado	Scheduled shutdown password	Senha do Desligamento programado
+Contraseña incorrecta.	Wrong password.	Senha incorreta.
+Contraseña nueva (mínimo 4 caracteres)	New password (at least 4 characters)	Nova senha (mínimo de 4 caracteres)
+Contraseña puesta.	Password set.	Senha definida.
+Contraseña puesta. Bloqueada: se pide antes de cada cambio.	Password set. Locked: it is asked before every change.	Senha definida. Bloqueada: é pedida antes de cada alteração.
+Contraseña puesta. Desbloqueada por unos minutos.	Password set. Unlocked for a few minutes.	Senha definida. Desbloqueada por alguns minutos.
+Contraseña quitada.	Password removed.	Senha removida.
 Contraste	Contrast	Contraste
 Control	Control	Controle
 Controlador de memoria	Memory controller	Controlador de memória
 Controlador genérico de Windows: el del fabricante suele rendir mejor.	Generic Windows driver: the manufacturer's driver usually performs better.	Driver genérico do Windows: o do fabricante costuma ter melhor desempenho.
 Controlador {0}	Driver {0}	Driver {0}
+controladores	drivers	drivers
 Controladores	Drivers	Drivers
 Contá qué pasó para poder mandarlo.	Tell what happened so you can send it.	Conte o que aconteceu para poder enviar.
 Conviene la versión portable de 64 bits: el instalador de la página ofrece sumar otros programas (si lo usás, destildalos). Descomprimí el ZIP, abrí «Core Temp.exe» y, para que quede siempre disponible, activá en sus opciones que se inicie con Windows y minimizado.	The 64-bit portable version is best: the installer on the page offers to add other programs (if you use it, uncheck them). Unzip the ZIP, open "Core Temp.exe" and, to keep it always available, turn on its options to start with Windows and minimized.	A versão portátil de 64 bits é a melhor: o instalador da página oferece adicionar outros programas (se usá-lo, desmarque-os). Descompacte o ZIP, abra "Core Temp.exe" e, para que fique sempre disponível, ative nas opções dele que inicie com o Windows e minimizado.
@@ -453,7 +522,9 @@ Cortes	Outages	Quedas
 CORTES	OUTAGES	QUEDAS
 Cortes de energía inesperados	Unexpected power losses	Quedas de energia inesperadas
 CPU {0:0} % · {1}	CPU {0:0} % · {1}	CPU {0:0} % · {1}
+CPU, multinúcleo	CPU, multi-core	CPU, multinúcleo
 CPU, RAM, GPU, Disco…	CPU, RAM, GPU, Disk…	CPU, RAM, GPU, Disco…
+CPU, un núcleo	CPU, single core	CPU, um núcleo
 CPU: uso y temperatura	CPU: usage and temperature	CPU: uso e temperatura
 Crea otro widget con su propio contenido, estilo y posición	Creates another widget with its own content, style and position	Cria outro widget com seu próprio conteúdo, estilo e posição
 Creando un punto de restauración…	Creating a restore point…	Criando um ponto de restauração…
@@ -470,10 +541,14 @@ cuando se cumplan las condiciones	when the conditions are met	quando as condiç�
 Cuando se cumplan todas:	When all of these are met:	Quando todas forem cumpridas:
 Cuando un programa ocupa toda la pantalla durante unos segundos (un juego en pantalla completa o sin bordes), SPECS OPTIMUS prepara el equipo. Al cerrar el juego todo vuelve como estaba. Los navegadores y reproductores de video no lo activan.	When a program fills the whole screen for a few seconds (a full-screen or borderless game), SPECS OPTIMUS gets the PC ready. When you close the game everything goes back to how it was. Browsers and video players don't trigger it.	Quando um programa ocupa a tela inteira por alguns segundos (um jogo em tela cheia ou sem bordas), o SPECS OPTIMUS prepara o computador. Ao fechar o jogo tudo volta a ser como era. Navegadores e players de vídeo não o ativam.
 Cuando {0}	When {0}	Quando {0}
+Cuervos de Papel	Paper Crows	Corvos de Papel
 Cuidado: lo que no esté guardado en esos programas se pierde.	Careful: anything not saved in those programs is lost.	Cuidado: o que não estiver salvo nesses programas será perdido.
 Cuándo	When	Quando
 Cuánto tarda cada cuadro; cuanto más bajo, más fluido.	How long each frame takes; the lower, the smoother.	Quanto tempo leva cada quadro; quanto menor, mais fluido.
 Cálculo	Compute	Cálculo
+Cómic	Comic	Quadrinhos
+Cómic Clásico	Golden Age Comic	HQ Clássica
+Cómic Moderno	Modern Comic	HQ Moderna
 Cómic Pop	Pop Comic	HQ Pop
 Cómo instalarlo	How to install it	Como instalar
 CÓMO MIDE	HOW IT MEASURES	COMO MEDE
@@ -487,9 +562,13 @@ Datos escritos	Data written	Dados gravados
 Datos escritos en el disco	Data written to the disk	Dados gravados no disco
 Datos que guardan los sitios (sesiones, preferencias).	Data that websites store (sessions, preferences).	Dados que os sites guardam (sessões, preferências).
 de 100	out of 100	de 100
+De día	Daytime	De dia
 De lunes a viernes a las {0}	Monday to Friday at {0}	De segunda a sexta às {0}
+De noche	Night	De noite
 de opacidad	opacity	de opacidade
 de opacidad (0 % = sólo texto)	opacity (0 % = text only)	de opacidade (0 % = só texto)
+de seguridad	no takeoff.	de segurança
+de seguridad,	no case.	de segurança,
 De Windows	Windows	Do Windows
 Decodificación de video	Video decode	Decodificação de vídeo
 dedicada	dedicated	dedicada
@@ -500,6 +579,7 @@ Dejá libres varios GB en la unidad de Windows.	Keep several GB free on the Wind
 DEL SISTEMA	AND OPTIMIZATION	DO SISTEMA
 Del tema	Theme default	Do tema
 Delta de rango de desgaste	Wear range delta	Delta da faixa de desgaste
+Demasiados intentos. Probá de nuevo en {0}.	Too many attempts. Try again in {0}.	Muitas tentativas. Tente de novo em {0}.
 Dentellada Veloz	Swift Bite	Mordida Veloz
 Derrumbe	Collapse	Desabamento
 Desactivada / no informada	Disabled / not reported	Desativada / não informada
@@ -523,6 +603,8 @@ Desconocido	Unknown	Desconhecido
 Desconocido (requiere administrador)	Unknown (requires administrator)	Desconhecido (requer administrador)
 Descripción	Description	Descrição
 DESCRIPCIÓN	DESCRIPTION	DESCRIÇÃO
+Desde	From	De
+desde	from	a partir de
 Desde {0} hasta {1}	From {0} to {1}	De {0} até {1}
 Desgaste / porcentaje usado	Wear / percentage used	Desgaste / porcentagem usada
 Desgaste del SSD: se usó el {0:0}% de la resistencia nominal.	SSD wear: {0:0}% of the rated endurance has been used.	Desgaste do SSD: foi usado {0:0}% da resistência nominal.
@@ -530,6 +612,11 @@ Desinstalador	Uninstaller	Desinstalador
 Desinstalar programas	Uninstall programs	Desinstalar programas
 Desinstalar y buscar restos	Uninstall and search for leftovers	Desinstalar e procurar restos
 Despertar el equipo si está suspendido	Wake the computer if it's asleep	Acordar o computador se estiver suspenso
+Desplegar todas	Expand all	Expandir todas
+Después	After	Depois
+Después medido el {0}	After measured on {0}	Depois medido em {0}
+Después salió mejor: {0} de {1} medidas mejoraron y ninguna empeoró.	After came out better: {0} of {1} measurements improved and none got worse.	O depois saiu melhor: {0} de {1} medidas melhoraram e nenhuma piorou.
+Después salió peor: {0} de {1} medidas empeoraron y ninguna mejoró.	After came out worse: {0} of {1} measurements got worse and none improved.	O depois saiu pior: {0} de {1} medidas pioraram e nenhuma melhorou.
 Detalle técnico	Technical details	Detalhes técnicos
 Detalles	Details	Detalhes
 Detectado (caída del {0:0}%)	Detected ({0:0}% drop)	Detectado (queda de {0:0}%)
@@ -557,6 +644,7 @@ DISM terminó con código {0}.	DISM finished with code {0}.	O DISM terminou com 
 Dispositivos de audio	Audio devices	Dispositivos de áudio
 Dispositivos USB	USB devices	Dispositivos USB
 Dispositivos USB, audio y batería	USB devices, audio and battery	Dispositivos USB, áudio e bateria
+DJ	DJ	DJ
 DJ Neón	DJ Neon	DJ Neon
 DJ Neón Láser	DJ Neon Laser	DJ Neon Laser
 DJ Neón Negro	DJ Neon Black	DJ Neon Preto
@@ -578,12 +666,14 @@ Duración	Duration	Duração
 durante	for	por
 Durante cuánto tiempo	For how long	Por quanto tempo
 Día	Day	Dia
+Día más caliente	Hottest day	Dia mais quente
 Días fijos	On set days	Em dias fixos
 ECC de un bit	Single-bit ECC	ECC de um bit
 ECC multibit	Multi-bit ECC	ECC multibit
 Ecualizador animado, ondas de sonido y brillo neón violeta/celeste	Animated equalizer, sound waves and purple/cyan neon glow	Equalizador animado, ondas sonoras e brilho neon roxo/ciano
 Edición	Edition	Edição
 EDICIÓN FIRMADA POR	EDITION SIGNED BY	EDIÇÃO ASSINADA POR
+Editar	Edit	Editar
 EDITOR	PUBLISHER	EDITOR
 Editor	Publisher	Editor
 Ejecutando prueba de CPU (≈7 s)…	Running the CPU test (≈7 s)…	Executando o teste de CPU (≈7 s)…
@@ -591,6 +681,8 @@ Ejecutando prueba de RAM…	Running the RAM test…	Executando o teste de RAM…
 Ejecutar ahora	Run now	Executar agora
 Ejecutar como administrador	Run as administrator	Executar como administrador
 El análisis falló: {0}	The scan failed: {0}	A análise falhou: {0}
+El archivo de la contraseña está dañado. Se puede quitar con «Olvidé la contraseña», en Apagado programado.	The password file is damaged. You can remove it with “I forgot the password”, in Scheduled shutdown.	O arquivo da senha está danificado. É possível removê-la com “Esqueci a senha”, em Desligamento programado.
+El archivo de la contraseña está dañado: los cambios quedan bloqueados. Quitala con «Olvidé la contraseña».	The password file is damaged: changes are blocked. Remove it with “I forgot the password”.	O arquivo da senha está danificado: as alterações ficam bloqueadas. Remova-a com “Esqueci a senha”.
 El archivo descargado no coincide con el publicado. Se borró.	The downloaded file doesn't match the published one. It was deleted.	O arquivo baixado não corresponde ao publicado. Ele foi apagado.
 El archivo ya no existe	The file no longer exists	O arquivo não existe mais
 El aviso tiene que ser de entre 10 segundos y 60 minutos.	The warning must be between 10 seconds and 60 minutes.	O aviso deve ser de 10 segundos a 60 minutos.
@@ -605,6 +697,7 @@ El desglose por núcleo se lee con el motor de sensores (LibreHardwareMonitor).	
 El desinstalador sigue trabajando…	The uninstaller is still working…	O desinstalador ainda está trabalhando…
 El desinstalador terminó pero el programa sigue figurando como instalado (quizás cancelaste o pide reiniciar).	The uninstaller finished but the program is still listed as installed (maybe you canceled or it needs a restart).	O desinstalador terminou, mas o programa continua listado como instalado (talvez você tenha cancelado ou seja necessário reiniciar).
 El disco está muy ocupado, sobre todo por «{0}».	The disk is very busy, mostly because of “{0}”.	O disco está muito ocupado, principalmente por causa de “{0}”.
+El disco guarda	The drive keeps	O disco guarda
 El disco informó que prevé una falla. No siempre ocurre pronto, pero hay que tomarlo en serio.	The disk reported that it predicts a failure. It does not always happen soon, but take it seriously.	O disco informou que prevê uma falha. Nem sempre acontece logo, mas é preciso levar a sério.
 El disco {0} avisa que puede fallar	Disk {0} warns that it may fail	O disco {0} avisa que pode falhar
 El disco {0} perdió salud	Disk {0} lost health	O disco {0} perdeu saúde
@@ -613,6 +706,7 @@ El disco {0} tiene zonas que no se pueden leer	Disk {0} has areas that cannot be
 El driver de esta placa no está informando temperaturas. Actualizá el driver de video y volvé a abrir SPECS OPTIMUS.	This card's driver is not reporting temperatures. Update the graphics driver and reopen SPECS OPTIMUS.	O driver desta placa não está informando temperaturas. Atualize o driver de vídeo e abra o SPECS OPTIMUS de novo.
 El equipo corrigió errores de hardware	The machine corrected hardware errors	O equipamento corrigiu erros de hardware
 El equipo está en uso.	The computer is in use.	O computador está em uso.
+El equipo no estaba en reposo: había más de 15 % de uso antes de las pruebas.	The computer was not idle: usage was above 15 % before the tests.	O computador não estava em repouso: o uso passava de 15 % antes dos testes.
 El equipo se suspende como siempre.	The computer sleeps as usual.	O computador suspende normalmente.
 El equipo se va a apagar.	The computer will shut down.	O computador vai desligar.
 El equipo se va a bloquear.	The computer will be locked.	O computador vai ser bloqueado.
@@ -625,12 +719,17 @@ El equipo se va a suspender.	The computer will go to sleep.	O computador vai ser
 El equipo va a hibernar.	The computer will hibernate.	O computador vai hibernar.
 El firmware de la unidad predice una falla inminente. Reemplazá esta unidad.	The drive's firmware predicts an imminent failure. Replace this drive.	O firmware da unidade prevê uma falha iminente. Substitua esta unidade.
 El informe no se guardó.	The report was not saved.	O relatório não foi salvo.
+El interior de una PC con una placa de video de tres ventiladores que giran según el uso real, memorias que se llenan y luces verdes	The inside of a PC with a three-fan graphics card spinning with real usage, memory sticks that fill up and green lights	O interior de um PC com uma placa de vídeo de três ventiladores que giram conforme o uso real, memórias que se enchem e luzes verdes
 El monitoreo sólo lee datos del equipo: no se conecta a internet ni cambia la configuración de red (la prueba de velocidad de Red se conecta sólo cuando la iniciás). Si notás que algo anda lento mientras está abierto, apagá estas fuentes de a una para ver cuál lo provoca (los tiempos lentos quedan anotados en el registro).	Monitoring only reads data from the computer: it doesn't connect to the internet or change the network settings (the speed test in Network connects only when you start it). If something feels slow while it's open, turn these sources off one at a time to see which one causes it (slow timings are written to the log).	O monitoramento apenas lê dados do computador: não se conecta à internet nem altera a configuração de rede (o teste de velocidade em Rede só se conecta quando você o inicia). Se notar algo lento enquanto ele estiver aberto, desligue estas fontes uma de cada vez para ver qual causa o problema (os tempos lentos ficam anotados no registro).
 El problema parece estar entre tu PC y el router.	The problem seems to be between your PC and the router.	O problema parece estar entre o seu PC e o roteador.
+El procesador estuvo bastante exigido: {0:0} % en promedio.	The processor was worked fairly hard: {0:0} % on average.	O processador foi bastante exigido: {0:0} % em média.
 El procesador está al límite, sobre todo por «{0}».	The processor is at its limit, mostly because of “{0}”.	O processador está no limite, principalmente por causa de “{0}”.
 el procesador esté a {0} °C o más durante {1} min	the processor is at {0} °C or more for {1} min	o processador estiver a {0} °C ou mais por {1} min
 el procesador esté por debajo del {0} % durante {1} min	CPU use stays below {0}% for {1} min	o processador ficar abaixo de {0}% por {1} min
+El procesador llega a {0} °C	The processor reaches {0} °C	O processador chega a {0} °C
 El procesador no informó su temperatura. Reiniciá SPECS OPTIMUS; si sigue igual, revisá en Sensores qué lecturas aparecen.	The processor didn't report its temperature. Restart SPECS OPTIMUS; if nothing changes, check which readings appear in Sensors.	O processador não informou sua temperatura. Reinicie o SPECS OPTIMUS; se continuar igual, veja em Sensores quais leituras aparecem.
+El procesador trabaja al {0} %	The processor is running at {0}%	O processador trabalha a {0}%
+El procesador trabajó con holgura: {0:0} % en promedio.	The processor had plenty of headroom: {0:0} % on average.	O processador trabalhou com folga: {0:0} % em média.
 El programa falló dentro de «{0}». Suele deberse al propio programa, a un complemento o a archivos dañados.	The program failed inside “{0}”. It is usually the program itself, an add-on or damaged files.	O programa falhou dentro de «{0}». Costuma ser o próprio programa, um complemento ou arquivos danificados.
 El programa se desinstaló.	The program was uninstalled.	O programa foi desinstalado.
 El programa se quedó colgado. Suele deberse al propio programa, a un disco lento o a poca memoria libre.	The program froze. It is usually the program itself, a slow disk or little free memory.	O programa travou. Costuma ser o próprio programa, um disco lento ou pouca memória livre.
@@ -641,6 +740,8 @@ El punto caliente está muy por encima del chip: una diferencia de más de 25–
 El registro del programa no se adjunta. Si querés sumarlo, abrí la carpeta, revisalo y arrastralo vos a GitHub.	The program log is not attached. If you want to add it, open the folder, check it and drag it to GitHub yourself.	O registro do programa não é anexado. Se quiser incluí-lo, abra a pasta, confira e arraste você mesmo para o GitHub.
 El reinicio en modo seguro no se hizo y no se pudo deshacer del todo. Abrí SPECS OPTIMUS como administrador.	The restart into safe mode did not happen and the changes could not be fully undone. Open SPECS OPTIMUS as administrator.	O reinício no modo de segurança não aconteceu e não foi possível desfazer tudo. Abra o SPECS OPTIMUS como administrador.
 El reinicio en modo seguro no se hizo. El arranque quedó como estaba.	The restart into safe mode did not happen. The boot configuration was left as it was.	O reinício no modo de segurança não aconteceu. A inicialização ficou como estava.
+El resumen de {0} está listo.	The summary for {0} is ready.	O resumo de {0} está pronto.
+El resumen incluye los nombres de los programas que más usaste y de tus discos, que pueden decir cosas de vos. Revisalo antes de compartirlo. ¿Guardar?	The summary includes the names of the programs you used most and of your drives, which can reveal things about you. Check it before sharing. Save?	O resumo inclui os nomes dos programas que você mais usou e dos seus discos, que podem revelar coisas sobre você. Revise antes de compartilhar. Salvar?
 El router contesta, pero internet falla: apunta al proveedor o a la línea.	The router replies, but the internet fails: it points to the provider or the line.	O roteador responde, mas a internet falha: aponta para o provedor ou a linha.
 El servicio «{0}» se cerró solo	The “{0}” service closed by itself	O serviço «{0}» fechou sozinho
 El texto es muy largo: se recortó. Con «Copiar» podés pegarlo en GitHub.	The text is too long and was cut. Use “Copy” to paste it on GitHub.	O texto é muito longo e foi cortado. Com «Copiar» você pode colá-lo no GitHub.
@@ -654,12 +755,17 @@ Elegir carpeta…	Choose folder…	Escolher pasta…
 Elegir color	Pick color	Escolher cor
 Elegir el programa que se abre antes	Choose the program to open first	Escolher o programa a abrir antes
 Elegir imagen…	Choose image…	Escolher imagem…
+Elegir qué bloques se ven y en qué orden	Choose which blocks are shown and in what order	Escolha quais blocos aparecem e em que ordem
 Elegir qué mostrar y opciones (también con clic derecho)	Choose what to show and options (also with right-click)	Escolher o que mostrar e opções (também com o clique direito)
+elegir.	choose.	escolher.
 Elegir…	Browse…	Escolher…
 Elegí al menos un día.	Choose at least one day.	Escolha pelo menos um dia.
 Elegí al menos una condición.	Choose at least one condition.	Escolha pelo menos uma condição.
+Elegí cómo se ve. Se aplica en el momento.	Choose how it looks. It applies right away.	Escolha a aparência. É aplicada na hora.
+Elegí el idioma del programa.	Choose the program's language.	Escolha o idioma do programa.
 Elegí el programa o archivo que se abre antes	Choose the program or file to open first	Escolha o programa ou arquivo a abrir antes
 Elegí el programa que hay que esperar.	Choose the program to wait for.	Escolha o programa a ser aguardado.
+Elegí qué se ve. Para cambiar el orden, arrastrá una fila o usá las flechas.	Choose what is shown. To change the order, drag a row or use the arrows.	Escolha o que aparece. Para mudar a ordem, arraste uma linha ou use as setas.
 Elegí tus colores, las esquinas y una imagen de fondo propia. El tema aparece como «Personalizado» en la lista de temas.	Pick your colors, the corners and your own background image. The theme appears as "Custom" in the theme list.	Escolha suas cores, os cantos e uma imagem de fundo própria. O tema aparece como "Personalizado" na lista de temas.
 Elegí un programa de la lista.	Choose a program from the list.	Escolha um programa da lista.
 Eliminados: {0}	Deleted: {0}	Apagados: {0}
@@ -667,19 +773,24 @@ Eliminando restos…	Deleting leftovers…	Apagando restos…
 Eliminar entradas rotas ({0})	Delete broken entries ({0})	Apagar entradas quebradas ({0})
 Eliminar esta entrada del inicio automático (se guarda un respaldo)	Delete this autostart entry (a backup is saved)	Apagar esta entrada da inicialização automática (um backup é salvo)
 Eliminar los restos marcados	Delete checked leftovers	Apagar os restos marcados
+Empeoró	Got worse	Piorou
 Empezar	Start	Começar
 En automático hay que abrir el programa como administrador; si no, descarga y te avisa.	Automatic mode needs the program opened as administrator; otherwise it downloads and tells you.	O modo automático exige abrir o programa como administrador; senão, ele baixa e avisa.
 En el grupo {0} marcaste todas las copias: dejá al menos una sin marcar.	In group {0} you checked all the copies: leave at least one unchecked.	No grupo {0} você marcou todas as cópias: deixe pelo menos uma desmarcada.
 en espera	waiting	aguardando
 En la serie RTX 50, NVIDIA bloqueó la lectura del punto caliente para los programas externos: se muestran el chip y la memoria.	On the RTX 50 series, NVIDIA blocked hot spot readings for third-party programs: the chip and memory are shown.	Na série RTX 50, a NVIDIA bloqueou a leitura do ponto quente para programas externos: são mostrados o chip e a memória.
+En modo seguro estas opciones no se pueden cambiar.	These options can't be changed in safe mode.	No modo de segurança estas opções não podem ser alteradas.
+En modo seguro las animaciones están apagadas: el consumo no se puede medir.	Animations are off in safe mode, so usage can't be measured.	No modo de segurança as animações ficam desligadas: não dá para medir o consumo.
 En modo seguro lo programado y el historial son de solo lectura: se retoman en el modo normal.	In safe mode, scheduled items and history are read-only: they resume in normal mode.	No modo seguro, o que está agendado e o histórico são somente leitura: voltam a funcionar no modo normal.
 En modo seguro no se abren los widgets de escritorio. Tu configuración se conserva.	Desktop widgets don't open in safe mode. Your settings are kept.	Os widgets da área de trabalho não abrem no modo de segurança. Sua configuração é mantida.
 En modo seguro no se guarda el historial: se muestra lo anterior.	History is not saved in safe mode: earlier data is shown.	No modo de segurança o histórico não é salvo: mostra-se o anterior.
 En modo seguro no se miden la red ni la placa de video por programa.	In safe mode, network and graphics card use by program are not measured.	No modo de segurança, a rede e a placa de vídeo por programa não são medidas.
+En modo seguro no se miden las temperaturas.	Temperatures are not measured in safe mode.	No modo de segurança as temperaturas não são medidas.
 En modo seguro no se puede actualizar.	Updating isn't possible in safe mode.	Não é possível atualizar no modo de segurança.
 En modo seguro no se puede programar: el Programador de tareas y las condiciones no funcionan.	You can't schedule in safe mode: Task Scheduler and conditions don't work.	No modo seguro não dá para agendar: o Agendador de Tarefas e as condições não funcionam.
 En pausa	Paused	Em pausa
 EN TIEMPO REAL	REAL TIME	EM TEMPO REAL
+En tiempo real	Real time	Tempo real
 En un rato	In a while	Daqui a pouco
 En un símbolo del sistema abierto como administrador, ejecutá: sfc /scannow	In a Command Prompt opened as administrator, run: sfc /scannow	Em um Prompt de Comando aberto como administrador, execute: sfc /scannow
 En uso {0} de {1}  ·  Disponible {2}\n	In use {0} of {1}  ·  Available {2}\n	Em uso {0} de {1}  ·  Disponível {2}\n
@@ -691,13 +802,17 @@ Encendé elementos en «Qué mostrar» para ajustar su tamaño.	Turn on items in
 Encendé «Núcleos CPU» en «Qué mostrar» para ver cada núcleo desglosado. Muestran la temperatura de cada uno (Intel, con el driver PawnIO y como administrador) o su uso; los AMD Ryzen y los equipos sin el driver muestran el uso.	Turn on "CPU cores" in "What to show" to see each core separately. They show each one's temperature (Intel, with the PawnIO driver and as administrator) or its usage; AMD Ryzen and PCs without the driver show usage.	Ative "Núcleos CPU" em "O que mostrar" para ver cada núcleo separadamente. Eles mostram a temperatura de cada um (Intel, com o driver PawnIO e como administrador) ou o uso; os AMD Ryzen e os computadores sem o driver mostram o uso.
 Encendé «Zonas GPU» en «Qué mostrar» para ver la temperatura de cada zona de la placa (chip, punto caliente, memoria y reguladores, según el modelo) o el uso de cada motor de la GPU. En los gráficos integrados se muestra sólo la temperatura general.	Turn on "GPU zones" in "What to show" to see the temperature of each zone of the card (chip, hot spot, memory and regulators, depending on the model) or the usage of each GPU engine. For integrated graphics only the overall temperature is shown.	Ative "Zonas da GPU" em "O que mostrar" para ver a temperatura de cada zona da placa (chip, ponto quente, memória e reguladores, conforme o modelo) ou o uso de cada motor da GPU. Nos gráficos integrados é mostrada só a temperatura geral.
 Energía	Energy	Energia
+energía: {0}	power: {0}	energia: {0}
 enlace de {0:N0} Mbps	{0:N0} Mbps link	link de {0:N0} Mbps
 Enorme (200 %)	Huge (200 %)	Enorme (200 %)
 Entrada	Inlet	Entrada
 Entrada de aire	Air inlet	Entrada de ar
 Entrada de «Programas instalados» que quedó huérfana	Orphaned "Installed programs" entry	Entrada órfã de "Programas instalados"
 Enviar marcados a la Papelera	Send checked items to the Recycle Bin	Enviar marcados para a Lixeira
+Equilibrado	Balanced	Equilibrado
 Equipo	Computer	Computador
+Equipo Rojo	Red Rig	PC Vermelho
+Equipo Verde	Green Rig	PC Verde
 Era una prueba: no se hizo nada.	It was a test: nothing was done.	Era um teste: nada foi feito.
 Error	Error	Erro
 Error al buscar restos: {0}	Error searching for leftovers: {0}	Erro ao procurar restos: {0}
@@ -712,9 +827,11 @@ Errores en los archivos de la unidad {0}	File errors on drive {0}	Erros nos arqu
 Errores no corregibles informados	Reported uncorrectable errors	Erros não corrigíveis informados
 Errores PHY SATA	SATA PHY errors	Erros PHY SATA
 Es el driver firmado que usa SPECS OPTIMUS para leer los sensores del procesador. Después de instalarlo, cerrá SPECS OPTIMUS y volvé a abrirlo como administrador.	It is the signed driver SPECS OPTIMUS uses to read the processor sensors. After installing it, close SPECS OPTIMUS and open it again as administrator.	É o driver assinado que o SPECS OPTIMUS usa para ler os sensores do processador. Depois de instalá-lo, feche o SPECS OPTIMUS e abra-o de novo como administrador.
+Es el límite.	That's the limit.	É o limite.
 Escala automática en Mbps	Automatic scale in Mbps	Escala automática em Mbps
 Escalado multinúcleo	Multi-core scaling	Escalonamento multinúcleo
 Escribe a disco la memoria pendiente; puede causar una breve pausa. Requiere administrador.	Writes pending memory to disk; it may cause a brief pause. Requires administrator.	Grava no disco a memória pendente; pode causar uma breve pausa. Requer administrador.
+Escribila para seguir.	Type it to continue.	Digite-a para continuar.
 Escribí cuántos minutos: por ejemplo 45, o 1:30.	Enter how many minutes: 45, for example, or 1:30.	Digite quantos minutos: por exemplo 45, ou 1:30.
 Escritorio Clásico 98	Classic Desktop 98	Área de Trabalho Clássica 98
 Escritorio Clásico XP	Classic Desktop XP	Área de Trabalho Clássica XP
@@ -754,6 +871,7 @@ Estado: 	Status: 	Estado:
 Estas combinaciones ya las usa otro programa: {0}. Elegí otras.	These combinations are already used by another program: {0}. Pick others.	Estas combinações já são usadas por outro programa: {0}. Escolha outras.
 Este equipo no admite esa acción.	This computer does not support that action.	Este computador não permite essa ação.
 Este equipo no informa la temperatura de los gráficos integrados. Con el driver PawnIO y SPECS OPTIMUS abierto como administrador se muestra la del procesador, con el que comparten el chip.	This computer does not report the temperature of the integrated graphics. With the PawnIO driver and SPECS OPTIMUS run as administrator, the processor's temperature is shown, since they share the chip.	Este computador não informa a temperatura dos gráficos integrados. Com o driver PawnIO e o SPECS OPTIMUS aberto como administrador, é mostrada a do processador, com o qual compartilham o chip.
+Este equipo no permite el modo de energía «{0}»: no se cambió.	This PC doesn't allow the “{0}” power mode: it wasn't changed.	Este computador não permite o modo de energia “{0}”: não foi alterado.
 Este equipo no tiene batería.	This computer has no battery.	Este computador não tem bateria.
 Este informe se generó en modo seguro: pueden faltar datos y lecturas de sensores.	This report was generated in safe mode: some data and sensor readings may be missing.	Este relatório foi gerado no modo de segurança: podem faltar dados e leituras de sensores.
 Este modelo informa una sola zona: {0}.	This model reports a single zone: {0}.	Este modelo informa uma só zona: {0}.
@@ -766,6 +884,8 @@ Estilo Frutiger Aero: vidrio brillante, agua, rayos de sol y burbujas que suben	
 Estilo synthwave de los 80: violetas y neón	80s synthwave style: purples and neon	Estilo synthwave dos anos 80: roxos e neon
 Estimado	Estimated	Estimado
 Esto es exactamente lo que se va a mandar:	This is exactly what will be sent:	É exatamente isto que será enviado:
+Esto quema.	This burns.	Isto queima.
+Estrategia	Strategy	Estratégia
 Está en la bandeja, junto al reloj. Hacé clic en el ícono para abrirlo.	It's in the system tray, next to the clock. Click the icon to open it.	Ele está na bandeja do sistema, ao lado do relógio. Clique no ícone para abri-lo.
 Estás en modo seguro sin red: no hay conexión que probar.	You are in safe mode without networking: there is no connection to test.	Você está no modo de segurança sem rede: não há conexão para testar.
 Estás en modo seguro.	You are in safe mode.	Você está no modo de segurança.
@@ -774,10 +894,12 @@ Etapa de alimentación	Power stage	Estágio de alimentação
 Etapa de alimentación de la placa.	Power stage of the card.	Estágio de alimentação da placa.
 Etiquetas (CPU, RAM, Hora…)	Labels (CPU, RAM, Time…)	Rótulos (CPU, RAM, Hora…)
 Eventos de reasignación	Reallocation events	Eventos de realocação
+Evita cambios desde SPECS OPTIMUS. No reemplaza a la contraseña de Windows: un administrador, o alguien con experiencia que use tu misma cuenta, puede quitarla.	Prevents changes from SPECS OPTIMUS. It is no substitute for your Windows password: an administrator, or an experienced person using your same account, can remove it.	Evita mudanças pelo SPECS OPTIMUS. Não substitui a senha do Windows: um administrador, ou alguém experiente que use a sua mesma conta, pode removê-la.
 Evita moverlo sin querer al hacer clic	Prevents moving it by accident when clicking	Evita movê-lo sem querer ao clicar
 Evita que el equipo se suspenda solo, por ejemplo durante una descarga o una presentación.	Stops the computer from sleeping on its own, for example during a download or a presentation.	Impede que o computador suspenda sozinho, por exemplo durante um download ou uma apresentação.
 Excelente	Excellent	Excelente
 excelente	excellent	excelente
+Exploración	Exploration	Exploração
 Exportar	Export	Exportar
 Exportar a HTML, PDF, JSON, CSV o TXT (Ctrl+E)	Export to HTML, PDF, JSON, CSV or TXT (Ctrl+E)	Exportar para HTML, PDF, JSON, CSV ou TXT (Ctrl+E)
 Exportar informe	Export report	Exportar relatório
@@ -792,9 +914,14 @@ FALLA PREVISTA	PREDICTED FAILURE	FALHA PREVISTA
 Fallas de borrado	Erase failures	Falhas de apagamento
 Fallas de programación	Program failures	Falhas de programação
 Falló la exportación: {0}	Export failed: {0}	Falha ao exportar: {0}
+Falta medir el después	The after is still to be measured	Falta medir o depois
 Falta menos que el tiempo de aviso: elegí una hora más tarde.	There is less time left than the warning needs: choose a later time.	Falta menos que o tempo de aviso: escolha um horário mais tarde.
 Faltan las lecturas que dependen de un controlador (temperaturas, ventiladores, zonas de la placa de video): en modo seguro no se cargan.	Readings that depend on a driver are missing (temperatures, fans, graphics card zones): drivers are not loaded in safe mode.	Faltam as leituras que dependem de um driver (temperaturas, ventoinhas, zonas da placa de vídeo): no modo de segurança eles não são carregados.
 faltan {0}	{0} left	faltam {0}
+Faro del Sur	Southern Light	Farol do Sul
+Favorita	Favorite	Favorita
+Favorita: {0}	Favorite: {0}	Favorita: {0}
+Favoritas	Favorites	Favoritas
 Fecha	Date	Data
 Fecha de instalación	Install date	Data de instalação
 Fecha del BIOS	BIOS date	Data do BIOS
@@ -805,6 +932,7 @@ Filtrar por nombre, descripción, publisher o ruta	Filter by name, description, 
 Flujo	Flow	Fluxo
 Fondo	Background	Fundo
 Fondo blanco, ideal para ambientes con mucha luz	White background, ideal for bright rooms	Fundo branco, ideal para ambientes bem iluminados
+fondos animados: {0}	animated backgrounds: {0}	fundos animados: {0}
 Fondos en movimiento de las skins que los traen. Apagalo para dejarlos quietos y gastar menos.	Moving backgrounds for the skins that have them. Turn it off to keep them still and use fewer resources.	Fundos em movimento das skins que os têm. Desative para deixá-los parados e gastar menos.
 Formato	Form factor	Formato
 Formato del informe	Report format	Formato do relatório
@@ -827,7 +955,7 @@ Fuente de los valores	Values font	Fonte dos valores
 Fuente de textos y menús	Text and menu font	Fonte de textos e menus
 Fuente de títulos	Title font	Fonte dos títulos
 Fuente del nombre de PC / usuario	PC / user name font	Fonte do nome do PC / usuário
-Fuentes incluidas (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots, Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC, Bangers y Rye.	Included fonts (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots, Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC, Bangers and Rye.	Fontes incluídas (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots, Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC, Bangers e Rye.
+Fuentes incluidas (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots, Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC, Bangers, Rye, Bowlby One, Comic Neue, Knewave, Poppins y Ranchers.	Included fonts (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots, Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC, Bangers, Rye, Bowlby One, Comic Neue, Knewave, Poppins and Ranchers.	Fontes incluídas (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots, Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC, Bangers, Rye, Bowlby One, Comic Neue, Knewave, Poppins e Ranchers.
 Full HD sin cortes.	Full HD without interruptions.	Full HD sem cortes.
 Funcionan en cualquier momento, incluso dentro de un juego. Hacé clic en el recuadro y apretá la combinación (por ejemplo Ctrl + Shift + una letra). Retroceso o Supr lo dejan sin atajo.	They work at any time, even inside a game. Click the box and press the combination (for example Ctrl + Shift + a letter). Backspace or Delete removes the shortcut.	Funcionam a qualquer momento, até dentro de um jogo. Clique na caixa e pressione a combinação (por exemplo Ctrl + Shift + uma letra). Backspace ou Delete removem o atalho.
 GB/s de lectura	GB/s read	GB/s de leitura
@@ -853,8 +981,11 @@ Gráficos en tiempo real de uso, red y temperaturas	Real-time charts of usage, n
 Gráficos integrados al procesador: comparten el chip con la CPU, así que se muestra sólo la temperatura general.	Graphics integrated into the processor: they share the chip with the CPU, so only the overall temperature is shown.	Gráficos integrados ao processador: compartilham o chip com a CPU, então só é mostrada a temperatura geral.
 Gráficos integrados al procesador: no tienen sensor propio y comparten el chip con la CPU, así que la temperatura general es la del procesador.	Graphics integrated into the processor: they have no sensor of their own and share the chip with the CPU, so the overall temperature is the processor's.	Gráficos integrados ao processador: não têm sensor próprio e compartilham o chip com a CPU, então a temperatura geral é a do processador.
 Gráficos integrados con placa dedicada	Integrated graphics with a dedicated card	Gráficos integrados com placa dedicada
+Guardar	Save	Salvar
+Guardar contraseña	Save password	Salvar senha
 Guardar historial	Save history	Salvar histórico
 Guardar informe	Save report	Salvar relatório
+Guardar resumen	Save summary	Salvar resumo
 Guardá lo que tengas abierto.	Save anything you have open.	Salve o que estiver aberto.
 Guardá lo que tengas abierto. ¿Seguir?	Save your open work. Continue?	Salve o que estiver aberto. Continuar?
 Guardá tu apariencia, widgets, contador de FPS, alertas, atajos, idioma, página de inicio y limpieza elegida en un archivo, para pasarlos a otra PC o recuperarlos.	Save your appearance, widgets, FPS counter, alerts, shortcuts, language, start page and chosen cleanup to a file, to move them to another PC or get them back.	Salve sua aparência, widgets, contador de FPS, alertas, atalhos, idioma, página inicial e limpeza escolhida em um arquivo, para levá-los a outro PC ou recuperá-los.
@@ -870,10 +1001,15 @@ Hacé clic en este ícono para abrirlo.	Click this icon to open it.	Clique neste
 Hacé clic en «Analizar» para ver cuánto espacio se puede liberar.	Click "Analyze" to see how much space can be freed.	Clique em "Analisar" para ver quanto espaço pode ser liberado.
 Hacé clic para ver las novedades.	Click to see what's new.	Clique para ver as novidades.
 Hacé clic y apretá la combinación	Click and press the combination	Clique e pressione a combinação
+Hasta	To	Até
 Hasta que lo desactive	Until I turn it off	Até eu desativar
 Hay archivos extraños junto a la descarga. No se instaló.	There are unexpected files next to the download. It wasn't installed.	Há arquivos estranhos junto ao download. Não foi instalado.
+Hay de todo: {0} medidas mejoraron y {1} empeoraron, de {2}.	A mixed result: {0} measurements improved and {1} got worse, out of {2}.	Resultado misto: {0} medidas melhoraram e {1} pioraram, de {2}.
 Hay muchísimos eventos: se cuentan solo los más recientes.	There are a great many events: only the most recent are counted.	Há muitíssimos eventos: só os mais recentes são contados.
+Hay más en Apariencia.	There are more in Appearance.	Há mais em Aparência.
 Hay otra copia de SPECS OPTIMUS abierta.	Another copy of SPECS OPTIMUS is running.	Há outra cópia do SPECS OPTIMUS aberta.
+Hay que limpiar	Time to clean up	É preciso limpar
+Hay que mirarlo.	Worth a look.	Vale olhar.
 Hay un apagado por condiciones activo.	A condition-based shutdown is active.	Há um desligamento por condições ativo.
 Hay un apagado programado en menos de 10 minutos.	A shutdown is scheduled in less than 10 minutes.	Há um desligamento programado em menos de 10 minutos.
 Hay un aviso de apagado abierto.	A shutdown warning is open.	Há um aviso de desligamento aberto.
@@ -883,6 +1019,7 @@ Hay una desinstalación en curso.	An uninstall is running.	Há uma desinstalaç�
 Hay una limpieza en curso.	A cleanup is running.	Há uma limpeza em andamento.
 Hay una partida en curso.	A game session is in progress.	Há uma partida em andamento.
 Hay una prueba de rendimiento en curso.	A benchmark is running.	Há um teste de desempenho em andamento.
+hay una versión nueva	there is a new version	há uma versão nova
 Hay una versión nueva de SPECS OPTIMUS	A new version of SPECS OPTIMUS is available	Há uma nova versão do SPECS OPTIMUS
 Hay una versión nueva de «{0}» en Windows Update:\n\n{1}\nFecha: {2}\n\n¿Descargarla e instalarla ahora? Antes se crea un punto de restauración (si la Protección del sistema está activada). Durante la instalación la pantalla o la red pueden cortarse unos segundos, y puede hacer falta reiniciar.	There's a new version of "{0}" on Windows Update:\n\n{1}\nDate: {2}\n\nDownload and install it now? A restore point is created first (if System Protection is on). During installation the screen or the network may drop for a few seconds, and a restart may be needed.	Há uma versão nova de "{0}" no Windows Update:\n\n{1}\nData: {2}\n\nBaixar e instalar agora? Antes é criado um ponto de restauração (se a Proteção do sistema estiver ativada). Durante a instalação a tela ou a rede podem cair por alguns segundos, e pode ser necessário reiniciar.
 Hay una versión nueva disponible (no se instaló).	A new version is available (it wasn't installed).	Há uma versão nova disponível (não foi instalada).
@@ -890,7 +1027,7 @@ Hay una versión nueva. Para instalarla automáticamente, abrí SPECS OPTIMUS co
 Hay una versión nueva: {0}	A new version is available: {0}	Há uma nova versão: {0}
 HD; el 4K se va a cortar.	HD; 4K will stutter.	HD; o 4K vai travar.
 hecho	done	feito
-Herramienta todo-en-uno para analizar y optimizar tu PC: procesador, placa madre, memoria, gráficos con temperatura por zona, almacenamiento con salud SMART, sensores, red, monitor en vivo con gráficos, núcleos del procesador, contador de FPS, historial de partidas, varios widgets de escritorio, alertas, modo juego, gestor de inicio automático, desinstalador con búsqueda de restos, limpieza programada, buscador de archivos grandes y duplicados, consumo por programa, historial de uso y temperaturas, problemas de Windows explicados, diagnóstico de red, controladores con actualización automática, apagado programado y reinicio en modo seguro, pruebas de rendimiento con historial y un puntaje general con recomendaciones.	All-in-one tool to analyze and optimize your PC: processor, motherboard, memory, graphics with temperature by zone, storage with SMART health, sensors, network, live monitor with charts, processor cores, FPS counter, game session history, multiple desktop widgets, alerts, game mode, autostart manager, uninstaller with leftover search, scheduled cleanup, large and duplicate file finder, usage by program, history of usage and temperatures, Windows problems explained, network diagnosis, drivers with automatic updates, scheduled shutdown and restart into safe mode, benchmarks with history and an overall score with recommendations.	Ferramenta tudo-em-um para analisar e otimizar seu PC: processador, placa-mãe, memória, gráficos com temperatura por zona, armazenamento com saúde SMART, sensores, rede, monitor ao vivo com gráficos, núcleos do processador, contador de FPS, histórico de partidas, vários widgets de área de trabalho, alertas, modo jogo, gerenciador de inicialização automática, desinstalador com busca de restos, limpeza agendada, localizador de arquivos grandes e duplicados, consumo por programa, histórico de uso e temperaturas, problemas do Windows explicados, diagnóstico de rede, drivers com atualização automática, desligamento programado e reinício no modo de segurança, testes de desempenho com histórico e uma pontuação geral com recomendações.
+Herramienta todo-en-uno para analizar y optimizar tu PC: procesador, placa madre, memoria, gráficos con temperatura por zona, almacenamiento con salud SMART, sensores, red, monitor en vivo con gráficos, núcleos del procesador, contador de FPS, historial de partidas, varios widgets de escritorio, alertas, modo juego, perfiles, gestor de inicio automático, desinstalador con búsqueda de restos, limpieza programada, buscador de archivos grandes y duplicados, consumo por programa, historial de uso y temperaturas, problemas de Windows explicados, diagnóstico de red, controladores con actualización automática, apagado programado y reinicio en modo seguro, pruebas de rendimiento con historial y un puntaje general con recomendaciones.	All-in-one tool to analyze and optimize your PC: processor, motherboard, memory, graphics with temperature by zone, storage with SMART health, sensors, network, live monitor with charts, processor cores, FPS counter, game session history, multiple desktop widgets, alerts, game mode, profiles, autostart manager, uninstaller with leftover search, scheduled cleanup, large and duplicate file finder, usage by program, history of usage and temperatures, Windows problems explained, network diagnosis, drivers with automatic updates, scheduled shutdown and restart into safe mode, benchmarks with history and an overall score with recommendations.	Ferramenta tudo-em-um para analisar e otimizar seu PC: processador, placa-mãe, memória, gráficos com temperatura por zona, armazenamento com saúde SMART, sensores, rede, monitor ao vivo com gráficos, núcleos do processador, contador de FPS, histórico de partidas, vários widgets de área de trabalho, alertas, modo jogo, perfis, gerenciador de inicialização automática, desinstalador com busca de restos, limpeza agendada, localizador de arquivos grandes e duplicados, consumo por programa, histórico de uso e temperaturas, problemas do Windows explicados, diagnóstico de rede, drivers com atualização automática, desligamento programado e reinício no modo de segurança, testes de desempenho com histórico e uma pontuação geral com recomendações.
 HERRAMIENTAS	TOOLS	FERRAMENTAS
 HERRAMIENTAS PARA LIBERAR ESPACIO	TOOLS TO FREE UP SPACE	FERRAMENTAS PARA LIBERAR ESPAÇO
 Hibernar	Hibernate	Hibernar
@@ -901,10 +1038,16 @@ HISTORIAL DE PARTIDAS	GAME SESSION HISTORY	HISTÓRICO DE PARTIDAS
 HISTORIAL Y COMPARACIÓN	HISTORY AND COMPARISON	HISTÓRICO E COMPARAÇÃO
 Hola	Hello	Olá
 Homenaje a la consola negra de 16 bits: negro, carbón, rojo y azul, franja «16-BIT» y surcos	A tribute to the black 16-bit console: black, charcoal, red and blue, a "16-BIT" stripe and grooves	Homenagem ao console preto de 16 bits: preto, carvão, vermelho e azul, faixa "16-BIT" e sulcos
+Hondo	The Deep	Profundo
 Hora	Time	Hora
+Hora en que empieza el día	Time the day starts	Hora em que o dia começa
+Hora en que empieza la noche	Time the night starts	Hora em que a noite começa
 Horas de encendido	Power-on hours	Horas ligado
+Horas registradas	Recorded hours	Horas registradas
 Hoy	Today	Hoje
 Hoy a las {0}	Today at {0}	Hoje às {0}
+Hubo menos horas de uso registradas que en {0}: {1} contra {2}.	Fewer hours of use were recorded than in {0}: {1} against {2}.	Houve menos horas de uso registradas que em {0}: {1} contra {2}.
+Hubo más horas de uso registradas que en {0}: {1} contra {2}.	More hours of use were recorded than in {0}: {1} against {2}.	Houve mais horas de uso registradas que em {0}: {1} contra {2}.
 Hyper-V presente	Hyper-V present	Hyper-V presente
 ID del procesador	Processor ID	ID do processador
 identificador de usuario	user identifier	identificador de usuário
@@ -930,8 +1073,10 @@ Informe HTML	HTML report	Relatório HTML
 Informe PDF	PDF report	Relatório PDF
 Informe SPECS OPTIMUS — {0}	SPECS OPTIMUS report — {0}	Relatório do SPECS OPTIMUS — {0}
 Informes de errores de Windows	Windows error reports	Relatórios de erros do Windows
+Ingenio	Puzzle	Quebra-cabeça
 iniciando…	starting…	iniciando…
 Iniciando…	Starting…	Iniciando…
+Iniciar con Windows	Start with Windows	Iniciar com o Windows
 Iniciar prueba	Start test	Iniciar teste
 Inicio automático	Autostart	Inicialização automática
 Inicio automático desactivado.	Start with Windows turned off.	Inicialização automática desativada.
@@ -947,6 +1092,7 @@ Instalado el {0}	Installed on {0}	Instalado em {0}
 Instaladores de actualizaciones ya aplicadas (SoftwareDistribution\\Download).	Installers of updates already applied (SoftwareDistribution\\Download).	Instaladores de atualizações já aplicadas (SoftwareDistribution\\Download).
 Instalando {0} controlador(es)… (la pantalla puede parpadear)	Installing {0} driver(s)… (the screen may flicker)	Instalando {0} driver(s)… (a tela pode piscar)
 Instalando…	Installing…	Instalando…
+Instalar ahora	Install now	Instalar agora
 Instalar todas ({0})	Install all ({0})	Instalar todas ({0})
 Instalá las actualizaciones pendientes de Windows Update.	Install the pending Windows Update updates.	Instale as atualizações pendentes do Windows Update.
 integrada	integrated	integrada
@@ -958,25 +1104,38 @@ Intervalo	Interval	Intervalo
 Ion de litio	Lithium-ion	Íon de lítio
 IOPS de escritura aleatoria	Random write IOPS	IOPS de gravação aleatória
 IOPS de lectura aleatoria	Random read IOPS	IOPS de leitura aleatória
+Ir	Go	Ir
+Ir a la skin en uso	Go to the skin in use	Ir para a skin em uso
+Jardín de Cobre	Copper Garden	Jardim de Cobre
 JITTER	JITTER	JITTER
 Jitter	Jitter	Jitter
+Juego	Gaming	Jogo
+Juegos	Games	Jogos
 Juegos online	Online gaming	Jogos online
 Jugable sin problemas en la mayoría de los juegos.	Playable without problems in most games.	Jogável sem problemas na maioria dos jogos.
+Jugar	Play	Jogar
 Junto al reloj: clic para abrir u ocultar, clic derecho para el menú	Next to the clock: click to open or hide, right-click for the menu	Ao lado do relógio: clique para abrir ou ocultar, clique direito para o menu
 La 9 de Julio mojada, el Obelisco iluminado, marquesinas de Corrientes, taxis, un colectivo fileteado y una pareja de tango	A rain-wet 9 de Julio Avenue, the Obelisk lit up, Corrientes theatre signs, taxis, a hand-painted city bus and a couple dancing tango	A avenida 9 de Julio molhada, o Obelisco iluminado, letreiros da Corrientes, táxis, um ônibus pintado à mão e um casal dançando tango
+La batería a plena carga pasó de {0:0.0} a {1:0.0} Wh.	The fully charged battery went from {0:0.0} to {1:0.0} Wh.	A bateria com carga completa passou de {0:0.0} para {1:0.0} Wh.
 la batería esté en {0} % o menos durante {1} min	the battery is at {0}% or less for {1} min	a bateria estiver em {0}% ou menos por {1} min
+La carpeta es un enlace a otro lado: no se toca.	The folder is a link to somewhere else: it is left alone.	A pasta é um link para outro lugar: não é alterada.
 La carpeta no existe.	The folder doesn't exist.	A pasta não existe.
 La carpeta temporal apunta a {0}. No se limpia por seguridad.	The temporary folder points to {0}. It isn't cleaned for safety.	A pasta temporária aponta para {0}. Ela não é limpa por segurança.
 La compilación de Windows está desactualizada — instalá las actualizaciones.	The Windows build is outdated — install the updates.	A compilação do Windows está desatualizada — instale as atualizações.
 La conexión a internet falla, pero sin respuesta del router no se puede saber en qué tramo.	The internet connection fails, but without a reply from the router there is no telling in which segment.	A conexão com a internet falha, mas sem resposta do roteador não dá para saber em qual trecho.
 La conexión responde, pero falla el servidor DNS (el que convierte los nombres de las páginas en direcciones).	The connection replies, but the DNS server fails (the one that turns site names into addresses).	A conexão responde, mas o servidor DNS falha (o que converte os nomes dos sites em endereços).
+La contraseña actual no es correcta.	The current password is not correct.	A senha atual não está correta.
+La contraseña es demasiado larga.	The password is too long.	A senha é longa demais.
+La contraseña tiene que tener al menos 4 caracteres.	The password must have at least 4 characters.	A senha precisa ter pelo menos 4 caracteres.
 La copia que se conservaba del grupo {0} ya no está o cambió: volvé a buscar.	The copy being kept in group {0} is gone or has changed: search again.	A cópia que seria mantida do grupo {0} não está mais lá ou mudou: busque novamente.
 La CPU está a {0:0} °C (límite {1:0} °C). Revisá la ventilación y qué programas están usando el procesador.	The CPU is at {0:0} °C (limit {1:0} °C). Check the cooling and which programs are using the processor.	A CPU está a {0:0} °C (limite {1:0} °C). Verifique a ventilação e quais programas estão usando o processador.
 La descarga terminó y se comprobó: lista para instalar.	Download finished and verified: ready to install.	Download concluído e verificado: pronto para instalar.
 La fecha y hora elegidas ya pasaron.	The chosen date and time have already passed.	A data e hora escolhidas já passaram.
+La Gaceta de tu PC	The PC Gazette	A Gazeta do seu PC
 La GPU está a {0:0} °C (límite {1:0} °C).	The GPU is at {0:0} °C (limit {1:0} °C).	A GPU está a {0:0} °C (limite {1:0} °C).
 La hora no es válida.	The time is not valid.	O horário não é válido.
 La limpieza de componentes de Windows requiere ejecutar SPECS OPTIMUS como administrador.	Windows component cleanup requires running SPECS OPTIMUS as administrator.	A limpeza de componentes do Windows requer executar o SPECS OPTIMUS como administrador.
+La memoria estuvo bastante ocupada: {0:0} % en promedio.	Memory was fairly full: {0:0} % on average.	A memória ficou bastante ocupada: {0:0} % em média.
 La memoria está casi llena y «{0}» es lo que más usa.	Memory is almost full and “{0}” is using the most.	A memória está quase cheia e “{0}” é o que mais usa.
 La memoria ya estaba optimizada (no hubo cambios significativos).	Memory was already optimized (no significant changes).	A memória já estava otimizada (não houve mudanças significativas).
 La optimización del sistema toma como modelo a BleachBit (limpieza) y Mem Reduct (memoria), proyectos de código abierto.	System optimization is modeled on BleachBit (cleanup) and Mem Reduct (memory), open source projects.	A otimização do sistema toma como modelo o BleachBit (limpeza) e o Mem Reduct (memória), projetos de código aberto.
@@ -987,6 +1146,7 @@ La pared de hielo sobre el lago turquesa, la cordillera, las lengas de otoño y 
 La PC se apagó sin avisar	The PC shut down unexpectedly	O PC desligou sem aviso
 La placa de red está conectada a {0:N0} Mbps, menos que los {1:N0} contratados: revisá el cable (tiene que ser categoría 5e o superior) o el puerto del router.	The network card is connected at {0:N0} Mbps, less than the {1:N0} you pay for: check the cable (it must be category 5e or higher) or the router port.	A placa de rede está conectada a {0:N0} Mbps, menos que os {1:N0} contratados: verifique o cabo (precisa ser categoria 5e ou superior) ou a porta do roteador.
 La programación está dañada.	The schedule is damaged.	A programação está danificada.
+La prueba de almacenamiento no se hizo en el mismo disco.	The storage test was not run on the same drive.	O teste de armazenamento não foi feito no mesmo disco.
 La prueba de velocidad necesita internet, y este modo seguro no tiene red.	The speed test needs the internet, and this safe mode has no network.	O teste de velocidade precisa de internet, e este modo de segurança não tem rede.
 La prueba falló: {0}	The test failed: {0}	O teste falhou: {0}
 La prueba hacia internet no recibe respuesta, pero el DNS sí contesta. Puede que tu red, una VPN o un firewall bloqueen este tipo de prueba.	The internet test gets no reply, but DNS does. Your network, a VPN or a firewall may be blocking this kind of test.	O teste de internet não recebe resposta, mas o DNS responde. Sua rede, uma VPN ou um firewall podem bloquear esse tipo de teste.
@@ -997,6 +1157,8 @@ La RAM funciona a {0} MT/s pero admite {1} MT/s — activá XMP/EXPO en el BIOS.
 la red esté por debajo de {0} KB/s durante {1} min	network traffic stays below {0} KB/s for {1} min	a rede ficar abaixo de {0} KB/s por {1} min
 La ruta del programa tiene caracteres que no se permiten.	The program path has characters that are not allowed.	O caminho do programa tem caracteres não permitidos.
 La salud del disco es {0:0} % ({1}).	The disk's health is {0:0} % ({1}).	A saúde do disco é {0:0} % ({1}).
+La salud informada por los discos no cambió.	The health reported by the drives did not change.	A saúde informada pelos discos não mudou.
+La salud que informa «{0}» pasó de {1:0} % a {2:0} %.	The health reported by “{0}” went from {1:0} % to {2:0} %.	A saúde informada por “{0}” passou de {1:0} % para {2:0} %.
 La sección que se muestra al abrir SPECS OPTIMUS	The section shown when SPECS OPTIMUS opens	A seção exibida ao abrir o SPECS OPTIMUS
 La señal Wi-Fi es débil: acercate al router o usá la banda de 5 GHz.	The Wi-Fi signal is weak: move closer to the router or use the 5 GHz band.	O sinal Wi-Fi está fraco: aproxime-se do roteador ou use a banda de 5 GHz.
 La subida no alcanza para enviar video.	The upload is not enough to send video.	O upload não é suficiente para enviar vídeo.
@@ -1004,6 +1166,11 @@ La subida no alcanza para transmitir.	The upload is not enough to stream.	O uplo
 La tarea de Windows queda creada porque no se dio el permiso de administrador, pero no va a hacer nada. SPECS OPTIMUS la borra cuando lo abras como administrador.	The Windows task stays because administrator permission wasn't granted, but it won't do anything. SPECS OPTIMUS will delete it when you open it as administrator.	A tarefa do Windows permanece porque a permissão de administrador não foi concedida, mas não vai fazer nada. O SPECS OPTIMUS a apaga quando for aberto como administrador.
 La temperatura alta ({0:0}°C) puede provocar limitación de rendimiento.	The high temperature ({0:0}°C) may cause performance throttling.	A temperatura alta ({0:0}°C) pode causar limitação de desempenho.
 La temperatura de cada núcleo se lee con el driver PawnIO y SPECS OPTIMUS abierto como administrador. Si ya los tenés, este procesador no la informa por núcleo.	Each core's temperature is read with the PawnIO driver and SPECS OPTIMUS opened as administrator. If you already have both, this processor doesn't report it per core.	A temperatura de cada núcleo é lida com o driver PawnIO e o SPECS OPTIMUS aberto como administrador. Se você já tem os dois, este processador não a informa por núcleo.
+La temperatura de partida fue muy distinta.	The starting temperature was very different.	A temperatura inicial foi muito diferente.
+La temperatura del procesador se mantuvo parecida a la de {0}.	The processor temperature stayed close to that of {0}.	A temperatura do processador ficou parecida com a de {0}.
+La temperatura media del procesador bajó {0:0} °C respecto de {1}.	The average processor temperature dropped {0:0} °C compared with {1}.	A temperatura média do processador caiu {0:0} °C em relação a {1}.
+La temperatura media del procesador fue de {0:0} °C.	The average processor temperature was {0:0} °C.	A temperatura média do processador foi de {0:0} °C.
+La temperatura media del procesador subió {0:0} °C respecto de {1}.	The average processor temperature rose {0:0} °C compared with {1}.	A temperatura média do processador subiu {0:0} °C em relação a {1}.
 La unidad del sistema es un disco rígido — pasar a un SSD es la mayor mejora de velocidad posible.	The system drive is a hard disk — moving to an SSD is the biggest possible speed upgrade.	A unidade do sistema é um disco rígido — passar para um SSD é a maior melhoria de velocidade possível.
 La ventana desaparece de la barra de tareas y queda el ícono junto al reloj	The window disappears from the taskbar and the icon stays next to the clock	A janela some da barra de tarefas e o ícone fica ao lado do relógio
 La ventana se oculta y SPECS OPTIMUS sigue funcionando; para salir usá «Salir» en el menú del ícono	The window is hidden and SPECS OPTIMUS keeps running; to quit, use "Exit" in the icon's menu	A janela é ocultada e o SPECS OPTIMUS continua funcionando; para sair use "Sair" no menu do ícone
@@ -1013,9 +1180,11 @@ Las acciones que necesitan administrador (modo seguro y BIOS/UEFI) solo se puede
 Las categorías marcadas arriba serán las de la limpieza programada y la limpieza rápida	The categories checked above will be used for the scheduled cleanup and the quick cleanup	As categorias marcadas acima serão as da limpeza agendada e da limpeza rápida
 Las condiciones se miran solo con SPECS OPTIMUS abierto (alcanza con que esté en la bandeja).	Conditions are only checked while SPECS OPTIMUS is running (the tray is enough).	As condições só são verificadas com o SPECS OPTIMUS aberto (basta estar na bandeja).
 Las descargas y los streams de otros equipos pueden darte lag en los juegos; activar SQM o QoS en el router suele mejorarlo.	Downloads and streams on other devices can cause lag in games; enabling SQM or QoS on the router usually helps.	Downloads e streams de outros aparelhos podem causar lag nos jogos; ativar SQM ou QoS no roteador costuma melhorar.
+Las dos contraseñas no coinciden.	The two passwords do not match.	As duas senhas não coincidem.
 Las Intel Arc informan la temperatura del chip y de la memoria.	Intel Arc cards report the chip and memory temperature.	As Intel Arc informam a temperatura do chip e da memória.
 Las opciones visuales del widget (qué mostrar, gráficos, fuentes, tamaño, transparencia y bordes) están en la sección Widget.	The widget's visual options (what to show, charts, fonts, size, transparency and borders) are in the Widget section.	As opções visuais do widget (o que mostrar, gráficos, fontes, tamanho, transparência e bordas) estão na seção Widget.
 Las placas NVIDIA informan la temperatura de la memoria sólo si usan memoria GDDR6X o GDDR7; con GDDR6 o anteriores no está disponible.	NVIDIA cards report memory temperature only if they use GDDR6X or GDDR7 memory; with GDDR6 or older it is not available.	As placas NVIDIA informam a temperatura da memória só se usam memória GDDR6X ou GDDR7; com GDDR6 ou anteriores não está disponível.
+Las que uso	The ones I use	As que eu uso
 Las Radeon informan el borde del chip (Edge), el punto caliente (Junction), la memoria y, según el modelo y el driver, los reguladores de voltaje.	Radeon cards report the chip edge (Edge), the hot spot (Junction), the memory and, depending on the model and driver, the voltage regulators.	As Radeon informam a borda do chip (Edge), o ponto quente (Junction), a memória e, conforme o modelo e o driver, os reguladores de tensão.
 Latencia	Latency	Latência
 LATENCIA	LATENCY	LATÊNCIA
@@ -1079,13 +1248,17 @@ Lista en espera de baja prioridad	Low-priority standby list	Lista em espera de b
 Lista en espera: requiere administrador	Standby list: requires administrator	Lista em espera: requer administrador
 Listo	Done	Pronto
 listo	done	pronto
+Listo el antes. Hacé el cambio y después elegí «Medir el después».	The before is done. Make your change and then choose “Measure the after”.	O antes está pronto. Faça a mudança e depois escolha “Medir o depois”.
+Listo el después.	The after is done.	O depois está pronto.
 Listo — análisis completado en {0:0.0} s	Done — scan completed in {0:0.0} s	Pronto — análise concluída em {0:0.0} s
 Listo.	Done.	Pronto.
+Listo. Volvió la apariencia que tenías.	Done. Your previous appearance is back.	Pronto. Sua aparência anterior voltou.
 Listo: quedó en «Programado ahora», arriba.	Done: it's listed under “Scheduled now”, above.	Pronto: está em “Programado agora”, acima.
 Listo: se liberaron {0}.	Done: {0} freed.	Pronto: foram liberados {0}.
 Listo: SPECS OPTIMUS arrancará con Windows (clave Run del registro).	Done: SPECS OPTIMUS will start with Windows (registry Run key).	Pronto: o SPECS OPTIMUS vai iniciar com o Windows (chave Run do registro).
 Listo: SPECS OPTIMUS arrancará con Windows con permisos de administrador.	Done: SPECS OPTIMUS will start with Windows with administrator rights.	Pronto: o SPECS OPTIMUS vai iniciar com o Windows com permissões de administrador.
 Listo: SPECS OPTIMUS arrancará con Windows.	Done: SPECS OPTIMUS will start with Windows.	Pronto: o SPECS OPTIMUS vai iniciar com o Windows.
+Lo más destacado	Highlights	Destaques
 Lo más profundo del mar: medusas que brillan y laten, plancton que titila, algas y una manta raya	The deepest sea: glowing, pulsing jellyfish, twinkling plankton, seaweed and a manta ray	O fundo do mar: águas-vivas que brilham e pulsam, plâncton que cintila, algas e uma raia-manta
 Lo que mandes es público: cualquiera puede leerlo en GitHub. Para enviarlo hace falta una cuenta de GitHub.	What you send is public: anyone can read it on GitHub. You need a GitHub account to send it.	O que você enviar é público: qualquer pessoa pode ler no GitHub. É preciso ter uma conta do GitHub para enviar.
 Lo que más usaba:	Using the most:	O que mais usava:
@@ -1095,6 +1268,7 @@ Los cuatro a la vez: Impulso Total	All four at once: Full Surge	Os quatro de uma
 Los minutos tienen que estar entre 1 y 1440.	Minutes must be between 1 and 1440.	Os minutos devem estar entre 1 e 1440.
 Los procesadores AMD Ryzen informan la temperatura por grupo de núcleos (CCD), no núcleo por núcleo. «máx.» es lo más alto desde que se abrió SPECS OPTIMUS.	AMD Ryzen processors report temperature per core group (CCD), not core by core. "max." is the highest since SPECS OPTIMUS was opened.	Os processadores AMD Ryzen informam a temperatura por grupo de núcleos (CCD), não núcleo por núcleo. "máx." é o valor mais alto desde que o SPECS OPTIMUS foi aberto.
 Los programas instalados con MSI necesitan el servicio Windows Installer, que no se inicia en modo seguro: desinstalalos en el modo normal.	Programs installed with MSI need the Windows Installer service, which does not start in safe mode: uninstall them in normal mode.	Os programas instalados com MSI precisam do serviço Windows Installer, que não inicia no modo de segurança: desinstale-os no modo normal.
+los temporales.	those temp files.	os temporários.
 los temporales?	the temp files?	os temporários?
 Los {0} archivos más grandes suman {1}.	The {0} largest files add up to {1}.	Os {0} maiores arquivos somam {1}.
 Lunes a viernes	Monday to Friday	Segunda a sexta
@@ -1108,6 +1282,8 @@ mala	poor	ruim
 Mala	Poor	Ruim
 Mansión de Medianoche	Midnight Mansion	Mansão da Meia-Noite
 MANTENER DESPIERTO	KEEP AWAKE	MANTER ACORDADO
+Mar	Sea	Mar
+Marcar el antes	Record the before	Marcar o antes
 Marcar todo como leído	Mark all as read	Marcar tudo como lido
 Marcá primero los archivos que querés enviar a la papelera.	First check the files you want to send to the recycle bin.	Marque primeiro os arquivos que você quer enviar para a lixeira.
 Marcá primero los restos que querés eliminar.	First check the leftovers you want to delete.	Marque primeiro os restos que você quer apagar.
@@ -1118,10 +1294,19 @@ MB/s de lectura	MB/s read	MB/s de leitura
 Mbps	Mbps	Mbps
 Media	Medium	Média
 Media (65 %)	Medium (65 %)	Média (65 %)
+media {0:0} % · máximo {1:0} %	average {0:0} % · peak {1:0} %	média {0:0} % · máximo {1:0} %
+media {0:0} °C · máxima {1:0} °C	average {0:0} °C · highest {1:0} °C	média {0:0} °C · máxima {1:0} °C
 Medianoche	Midnight	Meia-noite
+Medición cancelada. Volvió la apariencia que tenías.	Measurement canceled. Your previous appearance is back.	Medição cancelada. Sua aparência anterior voltou.
+Medida	Measurement	Medida
 Medidores	Gauges	Medidores
 Medidores circulares	Circular gauges	Medidores circulares
+Medio	Medium	Médio
+Medir el consumo	Measure usage	Medir o consumo
+Medir el después	Measure the after	Medir o depois
+Medí antes de un cambio y volvé a medir después. Corre las pruebas de CPU, RAM y almacenamiento (en la unidad elegida arriba) y mira el uso y la temperatura en reposo durante 30 segundos. Tarda cerca de un minuto: cerrá lo que no uses.	Measure before a change and measure again afterwards. It runs the CPU, RAM and storage tests (on the drive chosen above) and watches idle usage and temperature for 30 seconds. It takes about a minute: close what you are not using.	Meça antes de uma mudança e meça de novo depois. Ele executa os testes de CPU, RAM e armazenamento (na unidade escolhida acima) e observa o uso e a temperatura em repouso por 30 segundos. Leva cerca de um minuto: feche o que não estiver usando.
 Mejorable	Could be better	Pode melhorar
+Mejoró	Improved	Melhorou
 Memoria	Memory	Memória
 MEMORIA	MEMORY	MEMÓRIA
 memoria	memory	memória
@@ -1133,15 +1318,19 @@ Memoria RAM	RAM	Memória RAM
 Memoria RAM en uso	RAM in use	Memória RAM em uso
 memoria usada {0:0.0} GB	memory used {0:0.0} GB	memória usada {0:0.0} GB
 memoria {0:0} MHz	memory {0:0} MHz	memória {0:0} MHz
+Memoria, uso medio	Memory, average use	Memória, uso médio
 menos de	below	menos de
 Mensual	Monthly	Mensal
 Menú lateral compacto	Compact side menu	Menu lateral compacto
 Menú y barras	Menu and bars	Menu e barras
+MENÚ Y BIENVENIDA	MENU AND WELCOME	MENU E BOAS-VINDAS
+Mes del resumen	Summary month	Mês do resumo
 Mide en segundo plano aunque no se vea el contador (necesita permisos de administrador).	Measures in the background even if the counter isn't visible (needs administrator rights).	Mede em segundo plano mesmo que o contador não esteja visível (precisa de permissões de administrador).
 Midiendo	Measuring	Medindo
 Midiendo la bajada…	Measuring download…	Medindo o download…
 Midiendo la latencia…	Measuring latency…	Medindo a latência…
 Midiendo la subida…	Measuring upload…	Medindo o upload…
+Midiendo {0} ({1} de {2})…	Measuring {0} ({1} of {2})…	Medindo {0} ({1} de {2})…
 Midiendo «{0}» ({1}): {2:0.0} FPS	Measuring "{0}" ({1}): {2:0.0} FPS	Medindo "{0}" ({1}): {2:0.0} FPS
 Midiendo…	Measuring…	Medindo…
 Mientras SPECS OPTIMUS esté abierto (también en la bandeja)	While SPECS OPTIMUS is open (also in the tray)	Enquanto o SPECS OPTIMUS estiver aberto (também na bandeja)
@@ -1153,11 +1342,13 @@ Minutos entre liberaciones periódicas (0 = sólo por umbral)	Minutes between pe
 Minutos que faltan	Minutes from now	Minutos a partir de agora
 Mirá la salud del disco en Almacenamiento.	Check the disk health in Storage.	Veja a saúde do disco em Armazenamento.
 Mirá las temperaturas en SPECS y limpiá el polvo si están altas.	Check the temperatures in SPECS and clean out the dust if they are high.	Veja as temperaturas no SPECS e limpe a poeira se estiverem altas.
+Misterio	Mystery	Mistério
 Mmm… ¿quién usa	Hmm… who's using	Hum… quem usa
 Modelo	Model	Modelo
 Modelo del equipo	System model	Modelo do computador
 Modelo, frecuencias, caché e instrucciones	Model, clocks, cache and instructions	Modelo, frequências, cache e instruções
 Moderada	Moderate	Moderada
+Modo de energía	Power mode	Modo de energia
 Modo de firmware	Firmware mode	Modo de firmware
 Modo de protección SSD	SSD protect mode	Modo de proteção do SSD
 Modo juego	Game mode	Modo jogo
@@ -1183,6 +1374,7 @@ Mostrar u ocultar los widgets	Show or hide the widgets	Mostrar ou ocultar os wid
 Mostrar widget	Show widget	Mostrar widget
 Mostrar widget flotante	Show floating widget	Mostrar widget flutuante
 Mostrar widgets	Show widgets	Mostrar widgets
+Mostrar {0}	Show {0}	Mostrar {0}
 Motor de sensores no disponible. Para ver temperaturas de CPU/placa, ventiladores y voltajes ejecutá SPECS OPTIMUS como administrador y verificá que el driver PawnIO esté instalado.	Sensor engine not available. To see CPU/board temperatures, fans and voltages, run SPECS OPTIMUS as administrator and make sure the PawnIO driver is installed.	Mecanismo de sensores indisponível. Para ver temperaturas da CPU/placa, ventoinhas e tensões, execute o SPECS OPTIMUS como administrador e verifique se o driver PawnIO está instalado.
 Motor de video	Video engine	Motor de vídeo
 Muestra los cuadros por segundo del juego o programa en primer plano, encima de todo, como overlay.	Shows the frames per second of the foreground game or program, on top of everything, as an overlay.	Mostra os quadros por segundo do jogo ou programa em primeiro plano, acima de tudo, como overlay.
@@ -1190,6 +1382,7 @@ Muestra qué programa se está midiendo (DXGI = DirectX 10/11/12, Direct3D 9, Dx
 Muestra sólo los íconos para ganar espacio	Shows only the icons to save space	Mostra só os ícones para ganhar espaço
 Muestra u oculta el widget flotante en el escritorio (se configura en Apariencia)	Shows or hides the floating desktop widget (configured in Appearance)	Mostra ou oculta o widget flutuante na área de trabalho (configurado em Aparência)
 Multimedia	Media	Multimídia
+Muy bajo	Very low	Muito baixo
 Muy grande (150 %)	Very large (150 %)	Muito grande (150 %)
 muy mala	very poor	muito ruim
 Muy redondeadas	Very rounded	Muito arredondados
@@ -1221,15 +1414,23 @@ Negro 16-BIT	16-BIT Black	Preto 16-BIT
 Negro puro con vúmetro de barras LED animadas en verde, amarillo y rojo	Pure black with an animated LED bar VU meter in green, yellow and red	Preto puro com VU meter de barras LED animadas em verde, amarelo e vermelho
 Negro y verde fósforo con efecto de monitor CRT	Black and phosphor green with a CRT monitor effect	Preto e verde fósforo com efeito de monitor CRT
 Network	Network	Rede
+Ni transpiro.	Not even sweating.	Nem suei.
+Nieve Negra	Black Snow	Neve Negra
 Ninguna (sin ECC)	None (no ECC)	Nenhuma (sem ECC)
+Ninguna de las que usás tiene animación: marcá favoritas con la estrella.	None of the skins you use is animated: mark favorites with the star.	Nenhuma das que você usa é animada: marque favoritas com a estrela.
+Ninguna skin coincide.	No skin matches.	Nenhuma skin corresponde.
 Ninguno	None	Nenhum
 Ninguno tiene más de 3 años. 	None is over 3 years old. 	Nenhum tem mais de 3 anos. 
+Ningún perfil activo.	No active profile.	Nenhum perfil ativo.
 Nivel	Level	Nível
 Nivel de carga	Charge level	Nível de carga
 Nivel de desgaste	Wear level	Nível de desgaste
 Nivelación de desgaste	Wear leveling	Nivelamento de desgaste
+No	No	Não
 No / no informado	No / not reported	Não / não informado
 No buscar	Don't check	Não verificar
+No cambia nada todavía.	It doesn't change anything yet.	Ainda não muda nada.
+No cambiar	Don't change	Não mudar
 No compatible / desconocido	Not supported / unknown	Não compatível / desconhecido
 No corregibles / bloques defectuosos	Uncorrectable / bad blocks	Não corrigíveis / blocos defeituosos
 No detectado	Not detected	Não detectado
@@ -1241,6 +1442,9 @@ No entra en la Papelera: no se borró nada.	It doesn't fit in the Recycle Bin: n
 No entran en la Papelera y quedaron donde estaban: {0}.	Didn't fit in the Recycle Bin and were left in place: {0}.	Não cabem na Lixeira e ficaram onde estavam: {0}.
 No hay archivos de más de {0:0} MB.	No files larger than {0:0} MB.	Não há arquivos com mais de {0:0} MB.
 No hay avisos.	There are no notifications.	Não há avisos.
+no hay caso.	Simple.	não há caso.
+No hay datos suficientes de {0}: faltó {1}.	Not enough data for {0}: it was short of {1}.	Não há dados suficientes de {0}: faltou {1}.
+No hay medidas para comparar.	There are no measurements to compare.	Não há medidas para comparar.
 No hay nada para instalar.	There's nothing to install.	Não há nada para instalar.
 No hay nada programado.	Nothing is scheduled.	Não há nada programado.
 No hay nada tildado.	Nothing is checked.	Nada está marcado.
@@ -1248,6 +1452,7 @@ No hay permiso para leer parte del registro de eventos: la lista puede estar inc
 No hay sensores legibles con los permisos actuales. Ejecutá SPECS OPTIMUS como administrador y verificá que el driver PawnIO esté instalado.	No sensors can be read with the current permissions. Run SPECS OPTIMUS as administrator and make sure the PawnIO driver is installed.	Não há sensores legíveis com as permissões atuais. Execute o SPECS OPTIMUS como administrador e verifique se o driver PawnIO está instalado.
 No hubo respuesta de ningún lado. Revisá que la PC esté conectada a la red (cable o Wi-Fi) y que el router esté encendido.	Nothing replied at all. Check that the PC is connected to the network (cable or Wi-Fi) and that the router is on.	Não houve resposta de lugar nenhum. Verifique se o PC está conectado à rede (cabo ou Wi-Fi) e se o roteador está ligado.
 No instalado — sin él no se leen temperatura de CPU, ventiladores ni voltajes	Not installed — without it, CPU temperature, fans and voltages can't be read	Não instalado — sem ele não é possível ler a temperatura da CPU, ventoinhas nem tensões
+no lo invité.	I didn't invite it.	eu não convidei.
 No muestra la ventana: queda el ícono junto al reloj (y el widget, si está activado)	The window isn't shown: only the icon next to the clock remains (and the widget, if it's on)	A janela não é exibida: fica o ícone ao lado do relógio (e o widget, se estiver ativado)
 No presente / requiere administrador	Not present / requires administrator	Não presente / requer administrador
 No quedaron restos.	No leftovers remain.	Não sobraram restos.
@@ -1276,6 +1481,7 @@ No se pudo activar el inicio automático: {0}	Could not enable automatic startup
 No se pudo cerrar «{0}» (protegido o requiere administrador).	Couldn't close "{0}" (protected or requires administrator).	Não foi possível fechar "{0}" (protegido ou requer administrador).
 No se pudo completar la prueba con el servidor de Cloudflare. Revisá que haya conexión a internet y que ningún firewall o antivirus bloquee a SPECS OPTIMUS.	The test with the Cloudflare server could not be completed. Check that there is an internet connection and that no firewall or antivirus is blocking SPECS OPTIMUS.	Não foi possível concluir o teste com o servidor da Cloudflare. Verifique se há conexão com a internet e se nenhum firewall ou antivírus bloqueia o SPECS OPTIMUS.
 No se pudo comprobar dónde quedó la descarga. No se instaló.	Couldn't verify where the download ended up. It wasn't installed.	Não foi possível verificar onde o download ficou. Não foi instalado.
+No se pudo comprobar la contraseña. Probá de nuevo.	The password could not be checked. Try again.	Não foi possível verificar a senha. Tente de novo.
 No se pudo comprobar la marca de modo seguro, así que no se reinició.\n\nPresioná Windows + R, escribí msconfig, abrí la pestaña «Arranque», destildá «Arranque a prueba de errores», aceptá y reiniciá.	The safe mode setting could not be checked, so the computer was not restarted.\n\nPress Windows + R, type msconfig, open the “Boot” tab, clear “Safe boot”, click OK and restart.	Não foi possível verificar a marca do modo de segurança, por isso o computador não foi reiniciado.\n\nPressione Windows + R, digite msconfig, abra a guia “Inicialização do Sistema”, desmarque “Inicialização segura”, clique em OK e reinicie.
 No se pudo comprobar: GitHub respondió con el error {0}.	Couldn't check: GitHub returned error {0}.	Não foi possível verificar: o GitHub respondeu com o erro {0}.
 No se pudo comprobar: la respuesta de GitHub no se entendió.	Couldn't check: GitHub's answer couldn't be understood.	Não foi possível verificar: a resposta do GitHub não foi entendida.
@@ -1295,7 +1501,10 @@ No se pudo eliminar.	Couldn't delete it.	Não foi possível apagar.
 No se pudo guardar el informe de un pantallazo	A blue screen report could not be saved	Não foi possível salvar o relatório de uma tela azul
 No se pudo guardar el informe: {0}	Could not save the report: {0}	Não foi possível salvar o relatório: {0}
 No se pudo guardar el respaldo: no se borró nada.	The backup couldn't be saved: nothing was deleted.	Não foi possível salvar o backup: nada foi apagado.
+No se pudo guardar la comparación.	The comparison could not be saved.	Não foi possível salvar a comparação.
+No se pudo guardar la contraseña.	The password could not be saved.	Não foi possível salvar a senha.
 No se pudo guardar la programación.	The schedule could not be saved.	Não foi possível salvar a programação.
+No se pudo guardar: {0}	Could not save: {0}	Não foi possível salvar: {0}
 No se pudo hacer la copia de respaldo del arranque.	The boot configuration backup could not be made.	Não foi possível fazer o backup da inicialização.
 No se pudo importar: el archivo no es una copia de preferencias válida.	Couldn't import: the file is not a valid preferences backup.	Não foi possível importar: o arquivo não é uma cópia de preferências válida.
 No se pudo importar: {0}	Couldn't import: {0}	Não foi possível importar: {0}
@@ -1306,17 +1515,24 @@ No se pudo leer el registro de eventos de Windows.	Could not read the Windows ev
 No se pudo leer esta información (ver registro)	This information couldn't be read (see the log)	Não foi possível ler estas informações (veja o registro)
 No se pudo leer la configuración de arranque.	The boot configuration could not be read.	Não foi possível ler a configuração de inicialização.
 No se pudo leer la lista: {0}	Couldn't read the list: {0}	Não foi possível ler a lista: {0}
+No se pudo leer la placa de video (Windows no dio sus contadores): se compara solo el procesador.	The graphics card couldn't be read (Windows didn't provide its counters): only the processor is compared.	Não foi possível ler a placa de vídeo (o Windows não forneceu os contadores): só o processador é comparado.
+No se pudo leer la temperatura del procesador: se compara sin ella.	The processor temperature could not be read: comparing without it.	Não foi possível ler a temperatura do processador: a comparação é feita sem ela.
 No se pudo medir la red por programa.	Could not measure network use by program.	Não foi possível medir a rede por programa.
+No se pudo medir: {0}	Could not measure: {0}	Não foi possível medir: {0}
 No se pudo posponer: la cuenta sigue.	Couldn't postpone: the countdown continues.	Não foi possível adiar: a contagem continua.
 No se pudo preparar el modo seguro ni deshacer del todo los cambios.	Safe mode could not be prepared and the changes could not be fully undone.	Não foi possível preparar o modo de segurança nem desfazer totalmente as alterações.
 No se pudo preparar el modo seguro.	Safe mode could not be prepared.	Não foi possível preparar o modo de segurança.
 No se pudo preparar el modo seguro. El arranque quedó como estaba.	Safe mode could not be prepared. The boot configuration was left as it was.	Não foi possível preparar o modo de segurança. A inicialização ficou como estava.
 No se pudo quitar la tarea de inicio (fue creada como administrador). Abrí SPECS OPTIMUS como administrador y volvé a desactivarlo.	Couldn't remove the startup task (it was created as administrator). Open SPECS OPTIMUS as administrator and turn it off again.	Não foi possível remover a tarefa de inicialização (ela foi criada como administrador). Abra o SPECS OPTIMUS como administrador e desative novamente.
 No se pudo reiniciar como administrador: {0}	Couldn't restart as administrator: {0}	Não foi possível reiniciar como administrador: {0}
+No se pudo terminar la medición. Volvió la apariencia que tenías.	The measurement couldn't be finished. Your previous appearance is back.	Não foi possível terminar a medição. Sua aparência anterior voltou.
 No se pudo usar la Papelera: no se borró nada.	The Recycle Bin couldn't be used: nothing was deleted.	Não foi possível usar a Lixeira: nada foi apagado.
 No se pudo vaciar la papelera	Couldn't empty the recycle bin	Não foi possível esvaziar a lixeira
 No se puede abrir un programa de una ruta de red o de dispositivo.	A program from a network or device path can't be opened.	Não é possível abrir um programa de um caminho de rede ou de dispositivo.
+No se quitó la contraseña: hace falta permiso de administrador.	The password was not removed: administrator permission is required.	A senha não foi removida: é necessária permissão de administrador.
+No se ve un cambio apreciable.	There is no noticeable change.	Não há mudança perceptível.
 No tiene sensor propio: es la temperatura del procesador, con el que comparte el chip.	It has no sensor of its own: this is the temperature of the processor, with which it shares the chip.	Não tem sensor próprio: é a temperatura do processador, com o qual compartilha o chip.
+Noche	Night	Noite
 Noche de Campeones	Champions' Night	Noite de Campeões
 Nombre	Name	Nome
 Nombre de este widget	Name of this widget	Nome deste widget
@@ -1328,14 +1544,18 @@ nombre de usuario	user name	nome de usuário
 Nombre del equipo	Computer name	Nome do computador
 nombre del equipo	computer name	nome do computador
 Nombre del juego y API	Game name and API	Nome do jogo e API
+Nombre del perfil	Profile name	Nome do perfil
 Nombre «SPECS OPTIMUS»	"SPECS OPTIMUS" name	Nome "SPECS OPTIMUS"
 Normal (100 %)	Normal (100 %)	Normal (100 %)
 Nota	Note	Nota
+Nota (por ejemplo: cambié el controlador de video)	Note (for example: I changed the video driver)	Nota (por exemplo: troquei o driver de vídeo)
+Nota de la comparación	Comparison note	Nota da comparação
 Notas	Notes	Notas
 Notificaciones junto al reloj o, si el ícono no está en la bandeja, en una ventana propia; quedan guardadas en la campana de arriba (cada alerta se repite como mucho cada 15 minutos). Las temperaturas necesitan los sensores, que dan más datos con SPECS OPTIMUS abierto como administrador.	Notifications next to the clock or, if the icon is not in the tray, in their own window; they are kept in the bell above (each alert repeats at most every 15 minutes). Temperatures need the sensors, which give more data with SPECS OPTIMUS opened as administrator.	Notificações ao lado do relógio ou, se o ícone não estiver na bandeja, em uma janela própria; ficam guardadas no sino acima (cada alerta se repete no máximo a cada 15 minutos). As temperaturas precisam dos sensores, que fornecem mais dados com o SPECS OPTIMUS aberto como administrador.
 Notificación (no activado)	Notification (not activated)	Notificação (não ativado)
 Notificación junto al reloj.	Notification next to the clock.	Notificação ao lado do relógio.
 Novedades	What's new	Novidades
+Nuevo perfil	New profile	Novo perfil
 NVIDIA informa el chip, el punto caliente y la memoria.	NVIDIA reports the chip, the hot spot and the memory.	A NVIDIA informa o chip, o ponto quente e a memória.
 Núcleo {0}	Core {0}	Núcleo {0}
 Núcleo {0}{1}	Core {0}{1}	Núcleo {0}{1}
@@ -1343,6 +1563,7 @@ Núcleos / Hilos	Cores / Threads	Núcleos / Threads
 Núcleos CPU	CPU cores	Núcleos CPU
 Núcleos de la CPU	CPU cores	Núcleos da CPU
 NÚCLEOS DEL PROCESADOR	PROCESSOR CORES	NÚCLEOS DO PROCESSADOR
+Núcleos del procesador	Processor cores	Núcleos do processador
 Número de pieza	Part number	Número da peça
 Número de serie	Serial number	Número de série
 número de serie	serial number	número de série
@@ -1356,7 +1577,9 @@ Ocultar widgets	Hide widgets	Ocultar widgets
 oculto	hidden	oculto
 Ocurrió un error inesperado:\n{0}\n\nSPECS OPTIMUS sigue funcionando. Los detalles se guardaron en el registro.	An unexpected error occurred:\n{0}\n\nSPECS OPTIMUS is still running. The details were saved to the log.	Ocorreu um erro inesperado:\n{0}\n\nO SPECS OPTIMUS continua funcionando. Os detalhes foram salvos no registro.
 Océano	Ocean	Oceano
+Ojo: la comparación no es pareja.	Careful: this is not a like-for-like comparison.	Atenção: a comparação não é equivalente.
 ok	ok	ok
+Olvidé la contraseña	I forgot the password	Esqueci a senha
 Omitir esta versión	Skip this version	Ignorar esta versão
 Opcional: un programa o archivo que se abre cuando empieza el aviso	Optional: a program or file opened when the warning starts	Opcional: um programa ou arquivo aberto quando o aviso começa
 Opciones para la temperatura	Temperature options	Opções de temperatura
@@ -1402,34 +1625,56 @@ Parte del registro de eventos no se pudo leer: la lista puede estar incompleta.	
 Partes de actualizaciones compartidas con otras PC.	Update pieces shared with other PCs.	Partes de atualizações compartilhadas com outros PCs.
 Partir del tema actual	Start from the current theme	Partir do tema atual
 pasen {0} min sin usar el teclado ni el mouse	the keyboard and mouse are idle for {0} min	passarem {0} min sem usar o teclado nem o mouse
+Paso 1 de 4: midiendo en reposo, quedan {0} s. No toques el equipo.	Step 1 of 4: measuring at idle, {0} s left. Do not touch the computer.	Passo 1 de 4: medindo em repouso, faltam {0} s. Não mexa no computador.
+Paso 2 de 4: prueba de CPU…	Step 2 of 4: CPU test…	Passo 2 de 4: teste de CPU…
+Paso 3 de 4: prueba de RAM…	Step 3 of 4: RAM test…	Passo 3 de 4: teste de RAM…
+Paso 4 de 4: prueba de almacenamiento en {0}…	Step 4 of 4: storage test on {0}…	Passo 4 de 4: teste de armazenamento em {0}…
+Paso {0} de {1}	Step {0} of {1}	Passo {0} de {1}
 Pasó de {0:0} % a {1:0} % ({2}). Conviene hacer una copia de seguridad.	It went from {0:0} % to {1:0} % ({2}). Making a backup is recommended.	Passou de {0:0} % para {1:0} % ({2}). É recomendável fazer um backup.
 Pausá descargas, videos y copias en la nube y repetí la prueba.	Pause downloads, videos and cloud backups and repeat the test.	Pause downloads, vídeos e cópias na nuvem e repita o teste.
+PC y técnica	PC and tech	PC e técnica
+Pedirla también para cancelar o posponer la cuenta regresiva	Also ask for it to cancel or postpone the countdown	Pedir também para cancelar ou adiar a contagem regressiva
 Peor	Worst	Pior
+Perfil	Profile	Perfil
+Perfil activo: {0}	Active profile: {0}	Perfil ativo: {0}
 Perfil del equipo	PC profile	Perfil do computador
+Perfil {0}	Profile {0}	Perfil {0}
+PERFILES	PROFILES	PERFIS
+Perfiles	Profiles	Perfis
 Permisos	Permissions	Permissões
 Personalizado	Custom	Personalizado
 Personalizado (tu orden)	Custom (your order)	Personalizado (sua ordem)
+Personalizar	Customize	Personalizar
+Personalizar el Panel	Customize the Dashboard	Personalizar o Painel
 Período	Period	Período
 Período de gracia (OOB)	Grace period (OOB)	Período de carência (OOB)
 Período de gracia (OOT)	Grace period (OOT)	Período de carência (OOT)
 Pico	Peak	Pico
+Pide una contraseña para programar, cancelar o hacer acciones de energía y para cambiar «Mantener despierto». Lo ya programado se cumple igual.	Asks for a password to schedule, cancel or run power actions and to change “Keep awake”. What is already scheduled still happens.	Pede uma senha para programar, cancelar ou executar ações de energia e para alterar “Manter acordado”. O que já está programado acontece mesmo assim.
 Placa	Board	Placa
 Placa base, BIOS/UEFI, arranque seguro y TPM	Mainboard, BIOS/UEFI, secure boot and TPM	Placa-mãe, BIOS/UEFI, inicialização segura e TPM
 PLACA DE VIDEO	GRAPHICS CARD	PLACA DE VÍDEO
 Placa de video	Graphics card	Placa de vídeo
 PLACA DE VIDEO · TEMPERATURA POR ZONA	GRAPHICS CARD · TEMPERATURE BY ZONE	PLACA DE VÍDEO · TEMPERATURA POR ZONA
 Placa de video, controladores y monitores	Graphics card, drivers and monitors	Placa de vídeo, drivers e monitores
+Placa de video, temperatura media	Graphics card, average temperature	Placa de vídeo, temperatura média
 Placa madre	Motherboard	Placa-mãe
 Placa madre y firmware	Motherboard and firmware	Placa-mãe e firmware
 Plan de ahorro de energía activo — cambiá a Equilibrado/Alto rendimiento para máxima velocidad.	Power saver plan active — switch to Balanced/High performance for maximum speed.	Plano de economia de energia ativo — mude para Equilibrado/Alto desempenho para velocidade máxima.
 Plan de energía	Power plan	Plano de energia
+Plegar las secciones del menú	Collapse menu sections	Recolher as seções do menu
+Plegar todas	Collapse all	Recolher todas
 Plomo-ácido	Lead-acid	Chumbo-ácido
 PLX	PLX	PLX
 Poco espacio en {0}	Low disk space on {0}	Pouco espaço em {0}
+Poco espacio libre	Low free space	Pouco espaço livre
 Pocos bloques de reserva disponibles ({0:0}%).	Few spare blocks available ({0:0}%).	Poucos blocos de reserva disponíveis ({0:0}%).
 Podés tener varios widgets en el escritorio (por ejemplo, uno en cada monitor), cada uno con su contenido, estilo y posición. Elegí cuál querés configurar.	You can have several widgets on the desktop (for example, one on each monitor), each with its own content, style and position. Choose which one you want to configure.	Você pode ter vários widgets na área de trabalho (por exemplo, um em cada monitor), cada um com seu conteúdo, estilo e posição. Escolha qual você quer configurar.
 Polímero de litio	Lithium polymer	Polímero de lítio
+Pone cada skin animada unos segundos y mide lo que usa SPECS OPTIMUS, incluido lo que gasta por sí solo. Dejá la ventana del programa a la vista y no abras nada pesado mientras mide.	Shows each animated skin for a few seconds and measures what SPECS OPTIMUS uses, including what the program itself needs. Keep the program window in view and don't open anything heavy while it measures.	Mostra cada skin animada por alguns segundos e mede o que o SPECS OPTIMUS usa, incluindo o que o próprio programa gasta. Deixe a janela do programa à vista e não abra nada pesado durante a medição.
+Poner contraseña	Set password	Criar senha
 Pop japonés de los 80: Tokio al atardecer, cielo pastel, el monte Fuji y la torre de Tokio	80s Japanese pop: Tokyo at sunset, pastel sky, Mount Fuji and Tokyo Tower	Pop japonês dos anos 80: Tóquio ao pôr do sol, céu pastel, o monte Fuji e a Torre de Tóquio
+Por horario: de {0} a {1}	Scheduled: from {0} to {1}	Por horário: das {0} às {1}
 Por Wi-Fi es normal recibir menos de lo contratado: para medir la línea, repetí la prueba con un cable de red.	Over Wi-Fi it is normal to get less than you pay for: to measure the line, repeat the test with a network cable.	Pelo Wi-Fi é normal receber menos que o contratado: para medir a linha, repita o teste com um cabo de rede.
 Porcentaje de uso de cada unidad (contadores de rendimiento de Windows).	Usage percentage of each drive (Windows performance counters).	Porcentagem de uso de cada unidade (contadores de desempenho do Windows).
 POSICIÓN Y TAMAÑO	POSITION AND SIZE	POSIÇÃO E TAMANHO
@@ -1464,6 +1709,9 @@ Procesador (CPU)	Processor (CPU)	Processador (CPU)
 Procesador de video	Video processor	Processador de vídeo
 Procesador tranquilo	Low CPU use	Processador ocioso
 Procesador {0:0} % · memoria {1} de {2} · {3} programas	Processor {0:0} % · memory {1} of {2} · {3} programs	Processador {0:0} % · memória {1} de {2} · {3} programas
+Procesador, temperatura media	Processor, average temperature	Processador, temperatura média
+Procesador, temperatura máxima	Processor, highest temperature	Processador, temperatura máxima
+Procesador, uso medio	Processor, average use	Processador, uso médio
 Procesamiento de video	Video processing	Processamento de vídeo
 PROCESOS	PROCESSES	PROCESSOS
 Programa	Program	Programa
@@ -1477,6 +1725,7 @@ PROGRAMADO AHORA	SCHEDULED NOW	PROGRAMADO AGORA
 PROGRAMAR	SCHEDULE	PROGRAMAR
 Programar	Schedule	Programar
 Programas abiertos ahora	Programs open now	Programas abertos agora
+Programas que más consumieron	Programs that used the most	Programas que mais consumiram
 PROGRAMAS QUE MÁS MEMORIA USAN	PROGRAMS USING THE MOST MEMORY	PROGRAMAS QUE MAIS USAM MEMÓRIA
 Programas que se abren solos al iniciar Windows. Destildá los que no querés que arranquen: no se desinstala ni se borra nada, y podés volver a tildarlos cuando quieras.	Programs that open by themselves when Windows starts. Uncheck the ones you don't want to start: nothing is uninstalled or deleted, and you can check them again whenever you want.	Programas que abrem sozinhos ao iniciar o Windows. Desmarque os que você não quer que iniciem: nada é desinstalado nem apagado, e você pode marcá-los de novo quando quiser.
 prom. {0:0} {2} · máx. {1:0} {2}	avg. {0:0} {2} · max. {1:0} {2}	méd. {0:0} {2} · máx. {1:0} {2}
@@ -1538,6 +1787,8 @@ Quedan {0} segundos.	{0} seconds left.	Restam {0} segundos.
 Quedó una entrada anterior de modo seguro sin borrar.	An earlier safe mode entry has not been removed.	Uma entrada anterior do modo de segurança não foi removida.
 Quita versiones viejas de componentes reemplazadas por actualizaciones (WinSxS). Requiere administrador.	Removes old versions of components replaced by updates (WinSxS). Requires administrator.	Remove versões antigas de componentes substituídas por atualizações (WinSxS). Requer administrador.
 Quitar	Remove	Remover
+Quitar contraseña	Remove password	Remover senha
+Quitar contraseña…	Remove password…	Remover senha…
 Quitar este widget	Remove this widget	Remover este widget
 Quitar la condición «{0}»	Remove the “{0}” condition	Remover a condição “{0}”
 Qué esperaba	What I expected	O que eu esperava
@@ -1547,6 +1798,7 @@ QUÉ HACER AL EMPEZAR UN JUEGO	WHAT TO DO WHEN A GAME STARTS	O QUE FAZER AO INIC
 Qué hacer cuando hay una versión nueva	What to do when there's a new version	O que fazer quando há uma nova versão
 Qué historial ver	Which history to show	Qual histórico ver
 QUÉ LIBERAR	WHAT TO FREE	O QUE LIBERAR
+Qué medir	What to measure	O que medir
 Qué mostrar	What to show	O que mostrar
 Qué muestra este widget y cómo se ve. Los cambios se aplican al instante.	What this widget shows and how it looks. Changes are applied instantly.	O que este widget mostra e como ele aparece. As mudanças são aplicadas na hora.
 Qué pasó	What happened	O que aconteceu
@@ -1560,12 +1812,17 @@ RAM EN USO	RAM IN USE	RAM EM USO
 RAM instalada	Installed RAM	RAM instalada
 RAM liberada	RAM freed	RAM liberada
 RAM utilizable	Usable RAM	RAM utilizável
+RAM, copia	RAM, copy	RAM, cópia
+RAM, escritura	RAM, write	RAM, gravação
+RAM, latencia	RAM, latency	RAM, latência
+RAM, lectura	RAM, read	RAM, leitura
 RAM: uso	RAM: usage	RAM: uso
 Ranuras ocupadas	Slots in use	Slots ocupados
 RAW/Desconocido	RAW/Unknown	RAW/Desconhecido
 Rayo Prisma	Prism Ray	Raio Prisma
 Recibís el {0} contratada.	You get {0} you pay for.	Você recebe {0} contratado.
 reciente	recent	recente
+Recién empiezo.	Just warming up.	Só estou começando.
 RECOMENDACIONES	RECOMMENDATIONS	RECOMENDAÇÕES
 Recomendación	Recommendation	Recomendação
 Recopilando información del sistema…	Gathering system information…	Coletando informações do sistema…
@@ -1582,6 +1839,7 @@ Redondeados	Rounded	Arredondadas
 Redondeo de las esquinas	Corner rounding	Arredondamento dos cantos
 Referencias para la versión 3.0 (ideas y documentación; no se copió su código):	References for version 3.0 (ideas and documentation; their code was not copied):	Referências para a versão 3.0 (ideias e documentação; o código deles não foi copiado):
 Referencias para la versión 3.1 (ideas; no se copió código de ninguno):	References for version 3.1 (ideas only; no code was copied from any of them):	Referências para a versão 3.1 (apenas ideias; nenhum código foi copiado):
+Refrigeración líquida a la vista: un depósito de líquido rojo, caños rígidos y ventiladores con aros de luz que siguen el uso real	Liquid cooling on display: a red coolant reservoir, rigid tubes and fans with light rings that follow real usage	Refrigeração líquida à vista: um reservatório de líquido vermelho, tubos rígidos e ventiladores com anéis de luz que seguem o uso real
 Registrar cada partida	Record every session	Registrar cada partida
 Registrar también con el contador oculto	Record even with the counter hidden	Registrar também com o contador oculto
 registro	log	registro
@@ -1625,6 +1883,7 @@ Rendimiento de discos	Disk performance	Desempenho dos discos
 Rendimiento de transferencia	Throughput performance	Desempenho de transferência
 Rendimiento del tiempo de búsqueda	Seek time performance	Desempenho do tempo de busca
 Rendimiento estimado	Estimated performance	Desempenho estimado
+Repetí la contraseña nueva	Repeat the new password	Repita a nova senha
 Reportar un problema	Report a problem	Relatar um problema
 Reportes de fallas ya enviados o en cola.	Crash reports already sent or queued.	Relatórios de falhas já enviados ou na fila.
 Repositorio de SPECS OPTIMUS	SPECS OPTIMUS repository	Repositório do SPECS OPTIMUS
@@ -1640,10 +1899,14 @@ Restablecer tamaños	Reset sizes	Restaurar tamanhos
 Restaurar	Restore	Restaurar
 Resultado parcial: Cloudflare cortó la prueba antes de terminar y se calculó con lo que alcanzó a medir.	Partial result: Cloudflare stopped the test before it finished, so it was calculated with what was measured.	Resultado parcial: a Cloudflare interrompeu o teste antes do fim e ele foi calculado com o que deu para medir.
 Resultados para 	Results for 	Resultados para 
+resumen	summary	resumo
+Resumen copiado. Incluye nombres de programas: revisalo antes de compartirlo.	Summary copied. It includes program names: check it before sharing.	Resumo copiado. Inclui nomes de programas: revise antes de compartilhar.
 Resumen de memoria	Memory summary	Resumo da memória
 Resumen de red	Network summary	Resumo da rede
+Resumen del mes	Monthly summary	Resumo do mês
 Resumen del sistema	System summary	Resumo do sistema
 Resumen gráfico	Charts summary	Resumo gráfico
+Resumen guardado.	Summary saved.	Resumo salvo.
 Resumen visual del equipo y su estado	Visual summary of the PC and its status	Resumo visual do computador e do seu estado
 Retracciones por apagado	Power-off retracts	Recolhimentos por desligamento
 Retro Neón	Retro Neon	Retrô Neon
@@ -1656,9 +1919,11 @@ Revisá el cable de red y reiniciá el router.	Check the network cable and resta
 Revisá el disco: clic derecho sobre la unidad → Propiedades → Herramientas → Comprobar.	Check the disk: right-click the drive → Properties → Tools → Check.	Verifique o disco: clique direito na unidade → Propriedades → Ferramentas → Verificar.
 Revisá el resultado arriba	Check the result above	Veja o resultado acima
 Rojo	Red	Vermelho
+Rol	Role-playing	RPG
 Rosa	Pink	Rosa
 Router	Router	Roteador
 Ruido	Noise	Ruído
+Rumbo fijo:	Steady course:	Rumo certo:
 Ruta	Path	Caminho
 Ruta de instalación	Install path	Caminho de instalação
 RUTA DE INSTALACIÓN	INSTALL PATH	CAMINHO DE INSTALAÇÃO
@@ -1669,6 +1934,7 @@ Salida de aire	Air outlet	Saída de ar
 Salir	Exit	Sair
 Saltado: el navegador está abierto	Skipped: the browser is open	Ignorado: o navegador está aberto
 Saltado: requiere administrador	Skipped: requires administrator	Ignorado: requer administrador
+Saltar	Skip	Pular
 Salud	Health	Saúde
 SALUD	HEALTH	SAÚDE
 Salud (mejor a peor)	Health (best first)	Saúde (melhor para pior)
@@ -1681,12 +1947,17 @@ Salud del almacenamiento	Storage health	Saúde do armazenamento
 Salud del disco en el tiempo	Disk health over time	Saúde do disco ao longo do tempo
 Salud reducida en {0}: {1}	Reduced health on {0}: {1}	Saúde reduzida em {0}: {1}
 Salud {0:0} %	Health {0:0} %	Saúde {0:0} %
+Salud {0:0} % → {1:0} %	Health {0:0} % → {1:0} %	Saúde {0:0} % → {1:0} %
 Saludable	Healthy	Saudável
 Se abre automáticamente al iniciar sesión. Si lo activás con SPECS OPTIMUS abierto como administrador, arranca con todos los permisos y sin pedir confirmación.	It opens automatically when you sign in. If you turn it on with SPECS OPTIMUS opened as administrator, it starts with full permissions and without asking for confirmation.	Abre automaticamente ao fazer login. Se você ativar com o SPECS OPTIMUS aberto como administrador, ele inicia com todas as permissões e sem pedir confirmação.
+Se abre solo al iniciar sesión	Opens by itself when you sign in	Abre sozinho ao iniciar a sessão
 Se abrió el navegador. Revisá el texto y tocá el botón de GitHub para enviarlo.	The browser was opened. Check the text and click GitHub's button to send it.	O navegador foi aberto. Confira o texto e clique no botão do GitHub para enviar.
+Se activa al abrir un juego	Turns on when a game opens	Ativa ao abrir um jogo
 Se borra todo el historial guardado de uso, temperaturas, discos y batería. No se puede deshacer. ¿Borrar?	All saved usage, temperature, disk and battery history will be deleted. This cannot be undone. Delete?	Todo o histórico salvo de uso, temperaturas, discos e bateria será apagado. Não é possível desfazer. Apagar?
 Se canceló la descarga.	The download was canceled.	O download foi cancelado.
 Se canceló la elevación a administrador.	Elevation to administrator was canceled.	A elevação para administrador foi cancelada.
+Se canceló porque la ventana del programa dejó de verse. Volvió la apariencia que tenías.	Canceled because the program window was no longer in view. Your previous appearance is back.	Cancelado porque a janela do programa deixou de aparecer. Sua aparência anterior voltou.
+Se canceló. No se guardó nada.	Cancelled. Nothing was saved.	Cancelado. Nada foi salvo.
 Se canceló. Seguís con la versión {0}.	Canceled. You're still on version {0}.	Cancelado. Você continua na versão {0}.
 Se cerraron {0} proceso(s) de «{1}».	Closed {0} process(es) of "{1}".	Foram fechados {0} processo(s) de "{1}".
 Se cierra un programa	A program closes	Um programa é fechado
@@ -1708,6 +1979,7 @@ Se liberaron {0} de RAM.	{0} of RAM freed.	Foram liberados {0} de RAM.
 Se pierde lo que no esté guardado. Sin esto, un programa con cambios sin guardar puede frenar el apagado.	Unsaved work is lost. Without this, a program with unsaved changes can block the shutdown.	O que não estiver salvo será perdido. Sem isso, um programa com alterações não salvas pode impedir o desligamento.
 Se puede prender y apagar también desde la barra superior o la bandeja	It can also be turned on and off from the top bar or the tray	Também pode ser ligado e desligado pela barra superior ou pela bandeja
 Se pueden liberar {0} con lo seleccionado ({1} en total).	{0} can be freed with the current selection ({1} in total).	É possível liberar {0} com a seleção ({1} no total).
+Se puso tibio.	Getting warm.	Está esquentando.
 Se reemplaza por «oculto»:	Replaced with “hidden”:	Substituído por «oculto»:
 Se regenera al abrir juegos; el primer arranque puede tardar un poco más.	Rebuilt when you open games; the first launch may take a little longer.	É recriado ao abrir jogos; a primeira abertura pode demorar um pouco mais.
 Se revisa cada 6 horas; avisa si la salud baja 5 puntos o más, o si está por debajo del 50 %.	Checked every 6 hours; alerts if the health drops 5 points or more, or if it's below 50 %.	É verificado a cada 6 horas; avisa se a saúde cair 5 pontos ou mais, ou se estiver abaixo de 50 %.
@@ -1716,6 +1988,7 @@ Se va a ejecutar la limpieza de componentes de Windows (DISM /StartComponentClea
 Se van a borrar {0} elementos:\n\n	{0} items will be deleted:\n\n	Serão apagados {0} itens:\n\n
 Se vuelve a las preferencias que tenías antes de la última importación.	This goes back to the preferences you had before the last import.	Volta às preferências que você tinha antes da última importação.
 Sección	Section	Seção
+secretos.	secrets.	segredos.
 Sectores no corregibles	Uncorrectable sectors	Setores não corrigíveis
 Sectores pendientes	Pending sectors	Setores pendentes
 Sectores reasignados	Reallocated sectors	Setores realocados
@@ -1750,15 +2023,20 @@ Si pasó una sola vez, no hace falta hacer nada.	If it happened only once, there
 Si se repite, llevá la PC a un técnico con este detalle copiado.	If it happens again, take the PC to a technician with a copy of these details.	Se voltar a acontecer, leve o PC a um técnico com esses detalhes copiados.
 Si tenés overclock o el perfil XMP activado, probá unos días sin eso.	If you have an overclock or the XMP profile enabled, try a few days without it.	Se você usa overclock ou o perfil XMP, experimente ficar alguns dias sem isso.
 Siempre encima de las ventanas	Always on top of windows	Sempre acima das janelas
+Siguiente	Next	Próximo
 Sin atajo	No shortcut	Sem atalho
 sin atajo (se configura en Configuración)	no shortcut (set it in Settings)	sem atalho (configure em Configurações)
+Sin cambio apreciable	No noticeable change	Sem mudança perceptível
 sin cambios	no changes	sem alterações
+Sin contraseña.	No password.	Sem senha.
+Sin copia	No backup,	Sem cópia
 Sin cortes.	No outages.	Sem quedas.
 Sin GPU dedicada	No dedicated GPU	Sem GPU dedicada
 Sin imagen	No image	Sem imagem
 Sin leer	Unread	Não lido
 Sin licencia	Unlicensed	Sem licença
 Sin medir	Not measured	Não medido
+Sin nota	No note	Sem nota
 Sin problemas graves en los últimos {0} días	No serious problems in the last {0} days	Sem problemas graves nos últimos {0} dias
 Sin puerta de enlace / desconectado	No gateway / disconnected	Sem gateway / desconectado
 SIN RESPUESTA	NO REPLY	SEM RESPOSTA
@@ -1771,8 +2049,12 @@ SISTEMA	SYSTEM	SISTEMA
 Sistema operativo	Operating system	Sistema operacional
 Sitio de descarga	Download site	Site de download
 SKIN	SKIN	SKIN
+Skin	Skin	Skin
+Skin de día	Day skin	Skin do dia
+Skin de noche	Night skin	Skin da noite
 Sol poniente, palmeras y neón turquesa sobre rosa y naranja	Setting sun, palm trees and turquoise neon over pink and orange	Sol poente, palmeiras e neon turquesa sobre rosa e laranja
 Solo avisar	Only notify	Apenas avisar
+Solo cuenta el tiempo en que SPECS OPTIMUS estuvo abierto.	Only the time SPECS OPTIMUS was open counts.	Só conta o tempo em que o SPECS OPTIMUS esteve aberto.
 Solo gráficos integrados — alcanza para ofimática, limitado para juegos o cómputo con GPU.	Integrated graphics only — fine for office work, limited for gaming or GPU computing.	Somente gráficos integrados — suficiente para tarefas de escritório, limitado para jogos ou computação com GPU.
 Solo {0:0} GB de RAM — ampliá a 16 GB o más para mejorar la multitarea.	Only {0:0} GB of RAM — upgrade to 16 GB or more for better multitasking.	Apenas {0:0} GB de RAM — amplie para 16 GB ou mais para melhorar a multitarefa.
 SPECS OPTIMUS  -  Diagnóstico y Optimización del Sistema	SPECS OPTIMUS  -  System Diagnostics and Optimization	SPECS OPTIMUS  -  Diagnóstico e Otimização do Sistema
@@ -1785,6 +2067,9 @@ SPECS OPTIMUS se está ejecutando como administrador.	SPECS OPTIMUS is running a
 SPECS OPTIMUS se inició con Windows	SPECS OPTIMUS started with Windows	O SPECS OPTIMUS foi iniciado com o Windows
 SPECS OPTIMUS se va a reiniciar. ¿Continuar?	SPECS OPTIMUS will restart. Continue?	O SPECS OPTIMUS vai reiniciar. Continuar?
 SPECS OPTIMUS sigue funcionando	SPECS OPTIMUS is still running	O SPECS OPTIMUS continua funcionando
+SPECS OPTIMUS {0} está disponible	SPECS OPTIMUS {0} is available	O SPECS OPTIMUS {0} está disponível
+SPECS OPTIMUS {0} está lista para instalar	SPECS OPTIMUS {0} is ready to install	O SPECS OPTIMUS {0} está pronto para instalar
+SPECS OPTIMUS · Resumen de {0}	SPECS OPTIMUS · Summary for {0}	SPECS OPTIMUS · Resumo de {0}
 SPECS OPTIMUS — antes de actualizar controladores	SPECS OPTIMUS — before updating drivers	SPECS OPTIMUS — antes de atualizar drivers
 SPECS OPTIMUS — Confirmar limpieza	SPECS OPTIMUS — Confirm cleanup	SPECS OPTIMUS — Confirmar limpeza
 SPECS OPTIMUS — Diagnóstico y Optimización del Sistema	SPECS OPTIMUS — System Diagnostics and Optimization	SPECS OPTIMUS — Diagnóstico e Otimização do Sistema
@@ -1798,6 +2083,7 @@ Subida	Upload	Upload
 SUBIDA	UPLOAD	UPLOAD
 SUBIDA · Mbps	UPLOAD · Mbps	UPLOAD · Mbps
 Subir	Move up	Subir
+Subir {0}	Move {0} up	Subir {0}
 Suele deberse a archivos de Windows dañados, o a una falla del disco o de la memoria.	It is usually damaged Windows files, or a disk or memory fault.	Costuma ser arquivos do Windows danificados ou uma falha do disco ou da memória.
 Suele deberse a memoria RAM con fallas, a un overclock inestable o a un controlador que escribe donde no debe.	It is usually caused by faulty RAM, an unstable overclock or a driver writing where it should not.	Costuma ser causado por memória RAM com defeito, um overclock instável ou um driver que grava onde não deve.
 Suele deberse a temperatura alta, un overclock, la fuente de alimentación o una pieza con fallas.	It is usually high temperature, an overclock, the power supply or a faulty part.	Costuma ser temperatura alta, overclock, a fonte de alimentação ou uma peça com defeito.
@@ -1806,8 +2092,10 @@ Suele deberse a un controlador que se lleva mal con la suspensión o el ahorro d
 Suele deberse a un problema del disco, de su cable o del controlador de almacenamiento.	It is usually a problem with the disk, its cable or the storage driver.	Costuma ser um problema no disco, no cabo ou no driver de armazenamento.
 Suele deberse al controlador de video o a la placa de video, a veces por temperatura alta u overclock.	It is usually the graphics driver or the graphics card, sometimes due to high temperature or overclocking.	Costuma ser o driver de vídeo ou a placa de vídeo, às vezes por temperatura alta ou overclock.
 Suele deberse al propio programa, a un complemento o a archivos dañados.	It is usually the program itself, an add-on or damaged files.	Costuma ser o próprio programa, um complemento ou arquivos danificados.
+Supervivencia	Survival	Sobrevivência
 suspende la PC	puts the PC to sleep	suspende o PC
 Suspender	Sleep	Suspender
+Sí	Yes	Sim
 Sí (hipervisor en ejecución)	Yes (hypervisor running)	Sim (hipervisor em execução)
 Sólo buscar restos	Only search for leftovers	Só procurar restos
 Sólo calidad baja.	Low quality only.	Só qualidade baixa.
@@ -1828,6 +2116,8 @@ Tamaño mínimo (MB)	Minimum size (MB)	Tamanho mínimo (MB)
 También la pantalla	Keep the screen on too	Manter a tela também
 También: 	Also: 	Também: 
 tanta memoria?	so much memory?	tanta memória?
+Tarda alrededor de {0} min.	Takes about {0} min.	Leva cerca de {0} min.
+Tarda unos {0} segundos.	Takes about {0} seconds.	Leva uns {0} segundos.
 tarde	too late	atrasado
 Tarea programada	Scheduled task	Tarefa agendada
 Tarea programada del programa	The program's scheduled task	Tarefa agendada do programa
@@ -1838,7 +2128,9 @@ Tasa de errores de lectura	Read error rate	Taxa de erros de leitura
 Tasa de errores por impacto (G-Sense)	G-sense error rate	Taxa de erros por impacto (G-Sense)
 Te aviso {0} minutos antes.	You'll get a warning {0} minutes before.	Você será avisado {0} minutos antes.
 Te aviso {0} segundos antes.	You'll get a warning {0} seconds before.	Você será avisado {0} segundos antes.
+Te damos la bienvenida a SPECS OPTIMUS	Welcome to SPECS OPTIMUS	Boas-vindas ao SPECS OPTIMUS
 TEMA	THEME	TEMA
+Tema o skin	Theme or skin	Tema ou skin
 TEMA PERSONALIZADO	CUSTOM THEME	TEMA PERSONALIZADO
 Temas, skins, colores, fuentes y transparencia de la interfaz. El widget tiene su propia sección.	Interface themes, skins, colors, fonts and transparency. The widget has its own section.	Temas, skins, cores, fontes e transparência da interface. O widget tem sua própria seção.
 Temas, skins, transparencia y widget	Themes, skins, transparency and widget	Temas, skins, transparência e widget
@@ -1858,6 +2150,7 @@ Temperatura del flujo de aire	Airflow temperature	Temperatura do fluxo de ar
 Temperatura del líquido del circuito de refrigeración.	Temperature of the liquid in the cooling loop.	Temperatura do líquido do circuito de refrigeração.
 Temperatura del procesador	Processor temperature	Temperatura do processador
 Temperatura del procesador mayor a	Processor temperature above	Temperatura do processador acima de
+Temperatura en reposo	Idle temperature	Temperatura em repouso
 Temperatura general	Overall temperature	Temperatura geral
 Temperatura general de los gráficos integrados.	Overall temperature of the integrated graphics.	Temperatura geral dos gráficos integrados.
 Temperatura general del chip gráfico.	Overall temperature of the graphics chip.	Temperatura geral do chip gráfico.
@@ -1872,6 +2165,7 @@ Tenés la {0}.	You have {0}.	Você tem a {0}.
 Tenés la última versión. Comprobado el {0:dd/MM/yyyy HH:mm}.	You have the latest version. Checked on {0:dd/MM/yyyy HH:mm}.	Você tem a versão mais recente. Verificado em {0:dd/MM/yyyy HH:mm}.
 terminal	terminal	terminal
 Terminal hacker	Hacker terminal	Terminal hacker
+Terminar	Finish	Concluir
 TEXTO	TEXT	TEXTO
 Texto	Text	Texto
 Texto (*.txt)|*.txt	Text (*.txt)|*.txt	Texto (*.txt)|*.txt
@@ -1898,16 +2192,23 @@ Tipo SMBIOS {0}	SMBIOS type {0}	Tipo SMBIOS {0}
 Tipo {0}	Type {0}	Tipo {0}
 Tipografía del texto extra del encabezado	Typeface of the header's extra text	Tipografia do texto extra do cabeçalho
 Toda la caché de memoria. Libera mucho, pero programas y juegos pueden tardar un poco más en volver a cargar datos. Requiere administrador.	The whole memory cache. Frees a lot, but programs and games may take a little longer to load data again. Requires administrator.	Todo o cache de memória. Libera bastante, mas programas e jogos podem demorar um pouco mais para carregar os dados de novo. Requer administrador.
+Todas	All	Todas
 todas	all of them	todas
 Todavía hay pocos datos: se guarda uno por minuto mientras SPECS OPTIMUS está abierto.	There is little data yet: one record per minute is saved while SPECS OPTIMUS is open.	Ainda há poucos dados: é salvo um por minuto enquanto o SPECS OPTIMUS está aberto.
+Todavía no alcanza para el resumen de {0}: falta {1}.	Not enough yet for the {0} summary: {1} still needed.	Ainda não é suficiente para o resumo de {0}: falta {1}.
 Todavía no hay datos de discos: se anotan una vez por día.	There is no disk data yet: it is recorded once a day.	Ainda não há dados dos discos: são anotados uma vez por dia.
 Todavía no hay datos de la batería: se anotan una vez por día.	There is no battery data yet: it is recorded once a day.	Ainda não há dados da bateria: são anotados uma vez por dia.
 Todavía no hay datos suficientes para sacar una conclusión.	There is not enough data yet to draw a conclusion.	Ainda não há dados suficientes para tirar uma conclusão.
+Todavía no hay datos: el resumen se arma con lo que guarda el historial.	No data yet: the summary is built from what the history records.	Ainda não há dados: o resumo é montado com o que o histórico guarda.
 Todavía no hay nada anotado.	Nothing recorded yet.	Ainda não há nada registrado.
 Todavía no hay partidas registradas.	No sessions recorded yet.	Ainda não há partidas registradas.
 Todavía no hay pruebas guardadas.	No saved tests yet.	Ainda não há testes salvos.
 Todavía no hay versiones publicadas.	No versions have been published yet.	Ainda não há versões publicadas.
+Todavía no marcaste favoritas: usá la estrella de cada skin.	No favorites yet: use the star on each skin.	Você ainda não marcou favoritas: use a estrela de cada skin.
 Todavía no se ejecutó.	It hasn't run yet.	Ainda não foi executada.
+Todo en calma:	All quiet:	Tudo calmo:
+Todo esto se puede cambiar después en Configuración.	You can change all of this later in Settings.	Tudo isto pode ser alterado depois em Configurações.
+Todo queda en esta PC: no se envían datos del equipo.	Everything stays on this PC: no computer data is sent.	Tudo fica neste PC: nenhum dado do computador é enviado.
 Todos los archivos	All files	Todos os arquivos
 Todos los días	Every day	Todos os dias
 Todos los días a las {0}	Every day at {0}	Todos os dias às {0}
@@ -1920,6 +2221,7 @@ Tormenta de Bits	Bit Storm	Tempestade de Bits
 Total de fallas de borrado	Total erase failures	Total de falhas de apagamento
 Total de fallas de programación	Total program failures	Total de falhas de programação
 Totalmente transparente (sólo texto)	Fully transparent (text only)	Totalmente transparente (só texto)
+Trabajo	Work	Trabalho
 Tranquila:	Relax:	Tranquila:
 Transferencia	Throughput	Transferência
 Transmitir en vivo	Live streaming	Transmitir ao vivo
@@ -1928,9 +2230,12 @@ Transparencia del fondo	Background transparency	Transparência do fundo
 Transparencia del texto	Text transparency	Transparência do texto
 TRIM está desactivado — activalo para mantener el rendimiento del SSD.	TRIM is disabled — enable it to keep the SSD's performance.	O TRIM está desativado — ative-o para manter o desempenho do SSD.
 TRIM está desactivado. Activalo con: fsutil behavior set DisableDeleteNotify 0	TRIM is disabled. Enable it with: fsutil behavior set DisableDeleteNotify 0	O TRIM está desativado. Ative-o com: fsutil behavior set DisableDeleteNotify 0
+Tu biblioteca	Your library	Sua biblioteca
 TU EQUIPO	YOUR PC	SEU COMPUTADOR
+Tu equipo	Your computer	Seu computador
 Tu router no contesta esta prueba, es normal.	Your router does not reply to this test, which is normal.	Seu roteador não responde a este teste, o que é normal.
 tu@equipo	you@computer	voce@computador
+Turbo Pampa	Turbo Pampa	Turbo Pampa
 Turquesa	Turquoise	Turquesa
 Tus propios colores, esquinas e imagen de fondo	Your own colors, corners and background image	Suas próprias cores, cantos e imagem de fundo
 Título: {0}	Title: {0}	Título: {0}
@@ -1938,6 +2243,7 @@ Títulos de página, encabezados y etiquetas de sección	Page titles, headers an
 Ubicación	Location	Local
 Ubicación en la pantalla	Position on screen	Posição na tela
 Un centro de investigación en el fondo de un pozo de hormigón, con un anillo de energía que crece con el uso de la PC; si sube la temperatura, las luces pasan a emergencia	A research centre at the bottom of a concrete shaft, with an energy ring that grows as the PC works; if the temperature rises, the lights switch to emergency	Um centro de pesquisa no fundo de um poço de concreto, com um anel de energia que cresce com o uso do PC; se a temperatura sobe, as luzes passam para emergência
+Un clic en el título de una sección esconde o muestra sus opciones	Click a section title to hide or show its items	Um clique no título de uma seção esconde ou mostra as opções dela
 Un disco pierde salud (SMART)	A disk loses health (SMART)	Um disco perde saúde (SMART)
 Un estadio lleno de banderas celestes y blancas: el silencio del penal, la red que se infla, los papelitos y tres estrellas doradas	A stadium full of sky-blue and white flags: the hush before the penalty, the net bulging, confetti and three golden stars	Um estádio cheio de bandeiras azul-celeste e brancas: o silêncio do pênalti, a rede que estufa, os papéis picados e três estrelas douradas
 Un juego de 50 GB tardaría unas {0:0} h {1:00} min en bajar.	A 50 GB game would take about {0:0} h {1:00} min to download.	Um jogo de 50 GB levaria cerca de {0:0} h {1:00} min para baixar.
@@ -1948,20 +2254,27 @@ Un núcleo {0:N0} · multinúcleo {1:N0} puntos	Single core {0:N0} · multi-core
 Un reinicio	A restart	Reiniciar de
 Un servicio es un programa que trabaja de fondo. Suele volver a arrancar solo; si se repite, suele deberse al programa que lo instaló.	A service is a program that works in the background. It usually restarts by itself; if it keeps happening, it is usually the program that installed it.	Um serviço é um programa que trabalha em segundo plano. Costuma voltar sozinho; se repetir, geralmente é o programa que o instalou.
 Una CPU de dos núcleos limita la multitarea; conviene actualizar la plataforma.	A dual-core CPU limits multitasking; upgrading the platform is recommended.	Uma CPU de dois núcleos limita a multitarefa; é recomendável atualizar a plataforma.
+Una historieta actual: viñetas en diagonal, lluvia, neones y una heroína cuya energía crece con el uso de la PC	A present-day comic: slanted panels, rain, neon and a heroine whose energy grows with your PC usage	Uma HQ atual: quadros na diagonal, chuva, neon e uma heroína cuja energia cresce com o uso do PC
+Una historieta de aventuras de los años 40, en papel de diario amarillento: un tren, un biplano, reflectores y un diario con el titular de tu PC	A 1940s adventure comic on yellowed newsprint: a train, a biplane, searchlights and a newspaper with your PC's headline	Uma HQ de aventura dos anos 40, em papel-jornal amarelado: um trem, um biplano, holofotes e um jornal com a manchete do seu PC
 Una historieta de los sesenta: viñetas torcidas, trama de puntos, onomatopeyas y un globo con los datos de tu PC	A sixties comic: slanted panels, halftone dots, sound effects and a speech bubble with your PC's readings	Um gibi dos anos sessenta: quadros tortos, retículas, onomatopeias e um balão com os dados do seu PC
 Una línea por minuto con uso, temperaturas y los tres programas que más usaban, y una vez por día la salud de los discos y la batería. Queda sólo en este equipo y se borra solo después de un año.	One line per minute with usage, temperatures and the three programs using the most, plus disk health and battery once a day. It stays only on this computer and is deleted automatically after a year.	Uma linha por minuto com uso, temperaturas e os três programas que mais usavam, e uma vez por dia a saúde dos discos e a bateria. Fica só neste computador e é apagado sozinho depois de um ano.
-Una vez por día, SPECS OPTIMUS hace una consulta a GitHub para ver si hay una versión nueva. No envía datos del equipo.	Once a day, SPECS OPTIMUS asks GitHub whether there is a new version. It doesn't send any data about your computer.	Uma vez por dia, o SPECS OPTIMUS consulta o GitHub para ver se há uma nova versão. Não envia dados do computador.
+Una pantalla de sillón con un juego destacado, una fila de portadas que se recorre sola y los datos de tu PC al pie	A couch-style screen with a featured game, a row of covers that scrolls by itself and your PC's data at the bottom	Uma tela de sofá com um jogo em destaque, uma fila de capas que passa sozinha e os dados do seu PC embaixo
+Una para el día y otra para la noche. Si elegís otra a mano, queda hasta el próximo cambio. Un perfil activo con skin propia tiene prioridad.	One for the day and another for the night. If you pick another by hand, it stays until the next change. An active profile with its own skin takes priority.	Uma para o dia e outra para a noite. Se você escolher outra manualmente, ela fica até a próxima troca. Um perfil ativo com skin própria tem prioridade.
+Una vez se midió con batería y la otra con el cargador.	One run was on battery and the other on the charger.	Uma medição foi na bateria e a outra no carregador.
 Une páginas de memoria repetidas (Windows 10/11). Requiere administrador.	Merges repeated memory pages (Windows 10/11). Requires administrator.	Une páginas de memória repetidas (Windows 10/11). Requer administrador.
 Unidad más gastada	Most worn drive	Unidade mais desgastada
 Unidades	Drives	Unidades
 Usa el desinstalador original del programa y después busca los restos que deja (carpetas, accesos directos, registro, arranque y tareas). Antes de borrar te muestra la lista; los archivos van a la Papelera y el registro se respalda.	Uses the program's original uninstaller and then searches for the leftovers it leaves (folders, shortcuts, registry, autostart and tasks). Before deleting, it shows you the list; files go to the Recycle Bin and the registry is backed up.	Usa o desinstalador original do programa e depois procura os restos que ele deixa (pastas, atalhos, registro, inicialização e tarefas). Antes de apagar, mostra a lista; os arquivos vão para a Lixeira e o registro é salvo em backup.
 Usado	Used	Usado
+Usar esta	Use this one	Usar esta
+Usar esta: {0}	Use this one: {0}	Usar esta: {0}
 Usar la selección actual	Use the current selection	Usar a seleção atual
 Usar mi tema	Use my theme	Usar meu tema
 USB y audio	USB and audio	USB e áudio
 Uso	Usage	Uso
 Uso actual	Current usage	Uso atual
 Uso del sistema	System usage	Uso do sistema
+Uso en reposo	Idle usage	Uso em repouso
 USO POR MOTOR	USAGE BY ENGINE	USO POR MOTOR
 Uso prolongado: {0:N0} horas de encendido.	Heavy use: {0:N0} power-on hours.	Uso prolongado: {0:N0} horas ligado.
 Uso total	Total usage	Uso total
@@ -1999,18 +2312,23 @@ Ventilador	Fan	Ventoinha
 ventilador {0:0} %	fan {0:0} %	ventoinha {0:0} %
 ventilador {0:0} RPM	fan {0:0} RPM	ventoinha {0:0} RPM
 ventilador {0:0} RPM ({1:0} %)	fan {0:0} RPM ({1:0} %)	ventoinha {0:0} RPM ({1:0} %)
+Ver	View	Ver
 Ver cada núcleo	Show each core	Ver cada núcleo
 Ver cada zona	Show each zone	Ver cada zona
 Ver detalle	See details	Ver detalhes
+Ver la bienvenida	Show the welcome screens	Ver as boas-vindas
+Ver la comparación del {0}: {1}	View the comparison from {0}: {1}	Ver a comparação de {0}: {1}
 Ver más	Show more	Ver mais
 Ver novedades	See what's new	Ver novidades
 Ver también los gráficos integrados	Also show integrated graphics	Ver também os gráficos integrados
+Ver todas	Show all	Ver todas
 Verde	Green	Verde
 Verdes oscuros y tonos tierra	Dark greens and earth tones	Verdes escuros e tons terrosos
 Versión	Version	Versão
 Versión del BIOS	BIOS version	Versão do BIOS
 Versión del controlador	Driver version	Versão do driver
 Versión instalada: {0}.{1}.{2}	Installed version: {0}.{1}.{2}	Versão instalada: {0}.{1}.{2}
+Versión nueva de SPECS OPTIMUS	New version of SPECS OPTIMUS	Nova versão do SPECS OPTIMUS
 versión nueva?	new version?	versão nova?
 Versión y antigüedad de los controladores, con enlace al fabricante	Driver versions and age, with a link to the manufacturer	Versão e idade dos drivers, com link para o fabricante
 Versión y fecha de los controladores de video, chipset, red, audio, almacenamiento, USB y Bluetooth, con el sitio oficial de descarga de cada fabricante.	Version and date of the video, chipset, network, audio, storage, USB and Bluetooth drivers, with each manufacturer's official download site.	Versão e data dos drivers de vídeo, chipset, rede, áudio, armazenamento, USB e Bluetooth, com o site oficial de download de cada fabricante.
@@ -2032,8 +2350,10 @@ Voltaje	Voltage	Tensão
 Volumen {0} ({1})	Volume {0} ({1})	Volume {0} ({1})
 Volver a analizar (F5)	Scan again (F5)	Analisar novamente (F5)
 Volver a comprobar	Check again	Verificar de novo
+Volver a medir el después	Measure the after again	Medir o depois de novo
 Volver a mis preferencias anteriores	Go back to my previous preferences	Voltar às minhas preferências anteriores
 Volver al modo normal	Return to normal mode	Voltar ao modo normal
+Volver al original	Restore original	Voltar ao original
 Volvé al modo normal con el botón de arriba.	Return to normal mode with the button above.	Volte ao modo normal com o botão acima.
 VRAM	VRAM	VRAM
 VRAM {0:0.0} / {1:0.0} GB	VRAM {0:0.0} / {1:0.0} GB	VRAM {0:0.0} / {1:0.0} GB
@@ -2043,6 +2363,7 @@ VRM SoC	SoC VRM	VRM SoC
 vuelve a arrancar	starts again	volta a iniciar
 Widget principal	Main widget	Widget principal
 Widgets	Widgets	Widgets
+widgets: {0}	widgets: {0}	widgets: {0}
 Windows arranca con lo mínimo, para quitar controladores o programas que fallan. Vale para un solo reinicio: el siguiente vuelve al modo normal.	Windows starts with the bare minimum so you can remove faulty drivers or programs. It applies to one restart only: the next one goes back to normal.	O Windows inicia com o mínimo, para remover drivers ou programas com problema. Vale para uma única reinicialização: a seguinte volta ao normal.
 Windows encontró fallas en la organización de la unidad. Suele deberse a apagados bruscos, a sacar un disco sin expulsarlo o a un disco con problemas.	Windows found faults in how the drive is organized. It is usually abrupt shutdowns, removing a disk without ejecting it or a failing disk.	O Windows encontrou falhas na organização da unidade. Costuma ser desligamentos bruscos, remover um disco sem ejetar ou um disco com problemas.
 Windows marca esta conexión como de uso medido (por ejemplo, datos del celular). Una prueba completa puede gastar cientos de MB.\n\n¿Hacer la prueba corta, que usa menos datos?	Windows marks this connection as metered (for example, mobile data). A full test can use hundreds of MB.\n\nRun the short test, which uses less data?	O Windows marca esta conexão como limitada (por exemplo, dados móveis). Um teste completo pode gastar centenas de MB.\n\nFazer o teste curto, que usa menos dados?
@@ -2067,13 +2388,23 @@ Working set de procesos: {0} procesos vaciados	Process working sets: {0} process
 Ya estás en modo seguro.	You are already in safe mode.	Você já está no modo de segurança.
 Ya hay una limpieza en curso.	A cleanup is already running.	Já existe uma limpeza em andamento.
 ya no arranca	no longer starts	não inicia mais
+yo no despego.	Those are the rules.	eu não decolo.
 Zinc-aire	Zinc-air	Zinco-ar
 zona térmica de Windows (aproximada)	Windows thermal zone (approximate)	zona térmica do Windows (aproximada)
 Zonas de la placa de video	Graphics card zones	Zonas da placa de vídeo
 Zonas GPU	GPU zones	Zonas da GPU
 Zócalo	Socket	Soquete
+{0:+0;-0;0} %	{0:+0;-0;0} %	{0:+0;-0;0} %
 {0:+0;-0;0} % vs. la anterior	{0:+0;-0;0} % vs. the previous one	{0:+0;-0;0} % vs. o anterior
+{0:+0;-0;0} puntos	{0:+0;-0;0} points	{0:+0;-0;0} pontos
+{0:+0;-0;0} °C	{0:+0;-0;0} °C	{0:+0;-0;0} °C
+{0:0.#} h	{0:0.#} h	{0:0.#} h
+{0:0.00} TB escritos en el mes	{0:0.00} TB written this month	{0:0.00} TB gravados no mês
+{0:0.0} GB/s	{0:0.0} GB/s	{0:0.0} GB/s
+{0:0.0} TB en total	{0:0.0} TB in total	{0:0.0} TB no total
 {0:0.0} TB escritos	{0:0.0} TB written	{0:0.0} TB gravados
+{0:0.0} Wh al empezar · {1:0.0} Wh al terminar (de diseño {2:0.0} Wh)	{0:0.0} Wh at the start · {1:0.0} Wh at the end (design {2:0.0} Wh)	{0:0.0} Wh no início · {1:0.0} Wh no fim (de projeto {2:0.0} Wh)
+{0:0} %	{0:0} %	{0:0} %
 {0:0} % de la bajada	{0:0} % of the download	{0:0} % do download
 {0:0} % de la subida	{0:0} % of the upload	{0:0} % do upload
 {0:0} % de opacidad del fondo	{0:0} % background opacity	{0:0} % de opacidade do fundo
@@ -2082,6 +2413,8 @@ Zócalo	Socket	Soquete
 {0:0} GB instalados	{0:0} GB installed	{0:0} GB instalados
 {0:0} GB libres en {1}	{0:0} GB free on {1}	{0:0} GB livres em {1}
 {0:0} MB usados · {1:g}	{0:0} MB used · {1:g}	{0:0} MB usados · {1:g}
+{0:0} min	{0:0} min	{0:0} min
+{0:0} ns	{0:0} ns	{0:0} ns
 {0:0} s, sigue	{0:0} s, ongoing	{0:0} s, continua
 {0:0} °C	{0:0} °C	{0:0} °C
 {0:N0} horas de encendido	{0:N0} power-on hours	{0:N0} horas ligado
@@ -2090,18 +2423,24 @@ Zócalo	Socket	Soquete
 {0:N0} sectores reasignados reducen la salud.	{0:N0} reallocated sectors lower the health.	{0:N0} setores realocados reduzem a saúde.
 {0} %!	{0}%!	{0}%!
 {0} %…	{0}%…	{0}%…
+{0} (en curso)	{0} (in progress)	{0} (em andamento)
 {0} (la carpeta temporal no es segura)	{0} (the temporary folder isn't safe)	{0} (a pasta temporária não é segura)
 {0} (requiere administrador)	{0} (requires administrator)	{0} (requer administrador)
 {0} ({1} abierto)	{0} ({1} is open)	{0} ({1} aberto)
+{0} ({1})	{0} ({1})	{0} ({1})
 {0} controladores. 	{0} drivers. 	{0} drivers. 
 {0} cosas para mirar en los últimos {1} días	{0} things to look at in the last {1} days	{0} coisas para olhar nos últimos {1} dias
 {0} datos en {1} grupo(s) · doble clic en un valor para copiarlo	{0} items in {1} group(s) · double-click a value to copy it	{0} dados em {1} grupo(s) · clique duas vezes em um valor para copiá-lo
+{0} de uso	{0} of use	{0} de uso
 {0} de video, audio o red son genéricos de Windows.	{0} video, audio or network drivers are generic Windows drivers.	{0} de vídeo, áudio ou rede são genéricos do Windows.
 {0} de {1}	{0} of {1}	{0} de {1}
 {0} de {1} archivo(s) enviados a la Papelera.	{0} of {1} file(s) sent to the Recycle Bin.	{0} de {1} arquivo(s) enviados para a Lixeira.
 {0} de {1} programas arrancan con Windows.	{0} of {1} programs start with Windows.	{0} de {1} programas iniciam com o Windows.
 {0} dejó la pantalla completa	{0} left full screen	{0} saiu da tela cheia
+{0} días de uso	{0} days of use	{0} dias de uso
 {0} elemento(s) ({1}) no entran en la Papelera y se borrarían para siempre:\n\n{2}\n\n¿Borrarlos para siempre? No se van a poder recuperar.	{0} item(s) ({1}) don't fit in the Recycle Bin and would be deleted forever:\n\n{2}\n\nDelete them forever? They can't be recovered.	{0} item(ns) ({1}) não cabem na Lixeira e seriam apagados para sempre:\n\n{2}\n\nApagá-los para sempre? Não será possível recuperá-los.
+{0} en {1} días	{0} over {1} days	{0} em {1} dias
+{0} entre los primeros · CPU {1:0} % · {2} de memoria	{0} among the top · CPU {1:0} % · {2} of memory	{0} entre os primeiros · CPU {1:0} % · {2} de memória
 {0} está descargada y lista para instalar. Hacé clic acá.	{0} is downloaded and ready to install. Click here.	{0} foi baixada e está pronta para instalar. Clique aqui.
 {0} está disponible. Hacé clic acá para ver las novedades.	{0} is available. Click here to see what's new.	{0} está disponível. Clique aqui para ver as novidades.
 {0} grupos de archivos idénticos: {1} ocupados por copias. Quedan marcadas las copias (se conserva un archivo de cada grupo).	{0} groups of identical files: {1} taken up by copies. The copies are checked (one file of each group is kept).	{0} grupos de arquivos idênticos: {1} ocupados por cópias. As cópias ficam marcadas (um arquivo de cada grupo é mantido).
@@ -2129,12 +2468,18 @@ Zócalo	Socket	Soquete
 {0} · placa de video dedicada	{0} · dedicated graphics card	{0} · placa de vídeo dedicada
 {0} · {1:N0} archivos	{0} · {1:N0} files	{0} · {1:N0} arquivos
 {0} — estado {1}	{0} — status {1}	{0} — status {1}
+{0} → {1}	{0} → {1}	{0} → {1}
+{0}, con {1:0} °C	{0}, at {1:0} °C	{0}, com {1:0} °C
+{0}, desplegada	{0}, expanded	{0}, expandida
 {0}, peor salud {1:0}%	{0}, worst health {1:0}%	{0}, pior saúde {1:0}%
+{0}, plegada	{0}, collapsed	{0}, recolhida
 {0}. Esperando el próximo juego…	{0}. Waiting for the next game…	{0}. Aguardando o próximo jogo…
 {0}. Se restauró el plan de energía.	{0}. The power plan was restored.	{0}. O plano de energia foi restaurado.
 {0}.ª generación (Intel)	{0}th generation (Intel)	{0}ª geração (Intel)
+{0}: antes {1}, después {2}, {3}	{0}: before {1}, after {2}, {3}	{0}: antes {1}, depois {2}, {3}
 {0}: minutos	{0}: minutes	{0}: minutos
 {0}: nombre del programa	{0}: program name	{0}: nome do programa
+{0}: posición {1} de {2}	{0}: position {1} of {2}	{0}: posição {1} de {2}
 {0}: uso {1:0} %	{0}: usage {1:0} %	{0}: uso {1:0} %
 {0}: {1:0} {3} · máx. {2:0} {3}	{0}: {1:0} {3} · max. {2:0} {3}	{0}: {1:0} {3} · máx. {2:0} {3}
 {0}: {1:0} °C · uso {2:0} %	{0}: {1:0} °C · usage {2:0} %	{0}: {1:0} °C · uso {2:0} %
@@ -2143,18 +2488,43 @@ Zócalo	Socket	Soquete
 ~Cookies de {0}	{0} cookies	Cookies do {0}
 ~Navegador · {0}	Browser · {0}	Navegador · {0}
 ¡AAAH!	AAAH!	AAAH!
+¡ATENCIÓN!	ATTENTION!	ATENÇÃO!
+¡BA-DOOOM!	BA-DOOOM!	BA-DOOOM!
+¡BANG!	BANG!	BANG!
+¡Basura a la vista!	Junk ahead!	Lixo à vista!
 ¡BOOM!	BOOM!	BUM!
+¡CHU-CHÚ!	CHOO-CHOO!	TCHU-TCHU!
+¡CRASH!	CRASH!	CRASH!
+¡Esto hierve!	It's boiling!	Está fervendo!
 ¡Está al	It's at	Está em
 ¡Fresquita!	Nice and cool!	Fresquinha!
+¡FZZZT!	FZZZT!	FZZZT!
+¡GLUP!	GULP!	GLUP!
+¡GRAAAH!	GRAAAH!	GRAAAH!
+¡Hay movimiento!	Things are moving!	Há movimento!
+¡Jornada agitada!	Busy day!	Dia agitado!
 ¡KABOOM!	KABOOM!	CABUM!
+¡KRAK!	KRAK!	KRAK!
+¡KRAKOOM!	KRAKOOM!	KRAKOOM!
 ¡No afloja!	No letup!	Não para!
+¡Ola de calor!	Heat wave!	Onda de calor!
 ¡PAF!	POW!	POU!
+¡Paren las rotativas!	Stop the presses!	Parem as máquinas!
+¡Peso de más!	Excess weight!	Peso demais!
+¡Procesador al límite!	Processor at its limit!	Processador no limite!
+¡PUM!	POW!	POU!
 ¡Qué ritmo!	What a pace!	Que ritmo!
+¡Reina la calma!	All is calm!	Reina a calma!
 ¡RIIING!	RIIING!	TRIIIM!
+¡RRRUUUM!	VROOOM!	RRRUUUM!
+¡SHOOOM!	SHOOOM!	SHOOOM!
+¡SOBRECARGA!	OVERLOAD!	SOBRECARGA!
 ¡SOCORRO!	HELP!	SOCORRO!
 ¡Uf, qué calor!	Phew, so hot!	Ufa, que calor!
 ¡Victoria! El grupo sube de nivel	Victory! The party levels up	Vitória! O grupo sobe de nível
+¡VRRROOOM!	VRRROOOM!	VRRROOOM!
 ¡ZAS!	WHAM!	ZÁS!
+¡ZRAAAK!	ZRAAAK!	ZRAAAK!
 ¡ZUUUM!	VROOOM!	VRUUUM!
 «Automático» usa el color de acento y se pone naranja o rojo cuando la carga es alta	"Automatic" uses the accent color and turns orange or red when the load is high	"Automático" usa a cor de destaque e fica laranja ou vermelha quando a carga é alta
 «Del tema» usa la tipografía del tema o skin elegido	"Theme default" uses the typography of the chosen theme or skin	"Do tema" usa a tipografia do tema ou skin escolhido
@@ -2174,8 +2544,11 @@ Zócalo	Socket	Soquete
 · {0:+0;-0;0} % vs. la primera	· {0:+0;-0;0} % vs. the first one	· {0:+0;-0;0} % vs. o primeiro
 ¿Borrar el historial de pruebas de velocidad?	Clear the speed test history?	Apagar o histórico de testes de velocidade?
 ¿Borrar el historial de pruebas?	Delete the test history?	Apagar o histórico de testes?
+¿Borrar la comparación del {0}: {1}?	Delete the comparison from {0}: {1}?	Excluir a comparação de {0}: {1}?
+¿Borrar todas las comparaciones? No se puede deshacer.	Delete all comparisons? This cannot be undone.	Excluir todas as comparações? Não dá para desfazer.
 ¿Borrar todo el historial de partidas?	Delete the whole game session history?	Apagar todo o histórico de partidas?
 ¿Cerrar todos los procesos «{0}»? Se puede perder el trabajo no guardado en ese programa.	Close all "{0}" processes? Unsaved work in that program may be lost.	Fechar todos os processos "{0}"? O trabalho não salvo nesse programa pode ser perdido.
+¿Cuánto gasta cada skin?	How much does each skin use?	Quanto cada skin consome?
 ¿Descargar e instalar {0} controlador(es) desde Windows Update?\n\n{1}\n\nAntes se crea un punto de restauración (si la Protección del sistema está activada). Durante la instalación la pantalla o la red pueden cortarse unos segundos, y puede hacer falta reiniciar.	Download and install {0} driver(s) from Windows Update?\n\n{1}\n\nA restore point is created first (if System Protection is on). During installation the screen or the network may drop for a few seconds, and a restart may be needed.	Baixar e instalar {0} driver(s) do Windows Update?\n\n{1}\n\nAntes é criado um ponto de restauração (se a Proteção do sistema estiver ativada). Durante a instalação a tela ou a rede podem cair por alguns segundos, e pode ser necessário reiniciar.
 ¿Desinstalar «{0}»?\n\nSe abre el desinstalador del propio programa. Cuando termine, SPECS OPTIMUS busca los restos y te muestra la lista antes de borrar nada.	Uninstall "{0}"?\n\nThe program's own uninstaller will open. When it finishes, SPECS OPTIMUS looks for leftovers and shows you the list before deleting anything.	Desinstalar "{0}"?\n\nO desinstalador do próprio programa será aberto. Quando terminar, o SPECS OPTIMUS procura os restos e mostra a lista antes de apagar qualquer coisa.
 ¿Eliminar {0} entradas de inicio automático cuyo archivo ya no existe?\n\n{1}\n\nSe guarda un respaldo antes de borrarlas.	Delete {0} autostart entries whose file no longer exists?\n\n{1}\n\nA backup is saved before deleting them.	Apagar {0} entradas de inicialização automática cujo arquivo não existe mais?\n\n{1}\n\nUm backup é salvo antes de apagá-las.
@@ -2184,14 +2557,17 @@ Zócalo	Socket	Soquete
 ¿Enviar {0} archivo(s) ({1}) a la Papelera de reciclaje?\nSe pueden recuperar desde la Papelera.	Send {0} file(s) ({1}) to the Recycle Bin?\nThey can be restored from the Recycle Bin.	Enviar {0} arquivo(s) ({1}) para a Lixeira?\nEles podem ser recuperados pela Lixeira.
 ¿Habrá una	Is there a	Será que tem
 ¿No se instala? Ver alternativa	Won't install? See alternative	Não instala? Ver alternativa
+¿Quitar la contraseña? Hace falta permiso de administrador de Windows. Lo programado queda como está.	Remove the password? Windows administrator permission is required. What is scheduled stays as it is.	Remover a senha? É necessária permissão de administrador do Windows. O que está programado continua como está.
 ¿Quitar «{0}»?	Remove "{0}"?	Remover "{0}"?
 ¿Qué esperabas que pasara?	What did you expect to happen?	O que você esperava que acontecesse?
 ¿Qué pasó?	What happened?	O que aconteceu?
+¿Tantos programas	So many programs	Tantos programas
 ¿Vaciar la papelera de reciclaje de todas las unidades? No se puede deshacer.	Empty the recycle bin on all drives? This can't be undone.	Esvaziar a lixeira de todas as unidades? Não é possível desfazer.
 ¿Volver al modo normal?\n\nSi Windows quedó configurado para arrancar siempre en modo seguro, se quita esa marca (puede pedir permiso de administrador). Después se reinicia el equipo: guardá antes tu trabajo.	Return to normal mode?\n\nIf Windows was set to always start in safe mode, that setting is removed (administrator permission may be requested). Then the computer restarts: save your work first.	Voltar ao modo normal?\n\nSe o Windows ficou configurado para sempre iniciar no modo de segurança, essa marca é removida (pode ser pedida permissão de administrador). Depois o computador reinicia: salve seu trabalho antes.
 ¿Y si limpio	Should I clear	E se eu limpar
 Área	Area	Área
 Ícono	Icon	Ícone
+Órbita Nueve	Orbit Nine	Órbita Nove
 Última comprobación: {0:dd/MM/yyyy HH:mm}.	Last check: {0:dd/MM/yyyy HH:mm}.	Última verificação: {0:dd/MM/yyyy HH:mm}.
 Última Noche	Last Night	Última Noite
 Última vez	Last time	Última vez
@@ -2201,16 +2577,16 @@ Zócalo	Socket	Soquete
 —  Diagnóstico y Optimización del Sistema	—  System Diagnostics and Optimization	—  Diagnóstico e Otimização do Sistema
 — ¡Windows lo tiene deshabilitado en Aplicaciones de arranque!	— Windows has it disabled in Startup apps!	— O Windows está com ele desativado em Aplicativos de inicialização!
 • 98.css — Jordan Scales y XP.css — Adam Hammad, licencia MIT: referencia visual de las skins clásicas estilo 98 y XP.	• 98.css — Jordan Scales and XP.css — Adam Hammad, MIT license: visual reference for the classic 98 and XP style skins.	• 98.css — Jordan Scales e XP.css — Adam Hammad, licença MIT: referência visual das skins clássicas no estilo 98 e XP.
-• Actualizaciones: aviso de versiones nuevas y actualización desde el programa, con un instalador que no deja una versión a medias.	• Updates: notice of new versions and updates from within the program, with an installer that never leaves a version half installed.	• Atualizações: aviso de versões novas e atualização pelo próprio programa, com um instalador que não deixa uma versão pela metade.
+• Actualizaciones: ventana de aviso de versiones nuevas y actualización desde el programa, con un instalador que no deja una versión a medias.	• Updates: a window that announces new versions and updates from within the program, with an installer that never leaves a version half installed.	• Atualizações: janela de aviso de versões novas e atualização pelo próprio programa, com um instalador que não deixa uma versão pela metade.
 • amdgpu_top — Umio Yasuno, licencia MIT: referencia de las zonas de las Radeon (Edge, Junction, memoria y reguladores de voltaje).	• amdgpu_top — Umio Yasuno, MIT license: reference for the Radeon zones (Edge, Junction, memory and voltage regulators).	• amdgpu_top — Umio Yasuno, licença MIT: referência das zonas das Radeon (Edge, Junction, memória e reguladores de tensão).
 • AMP WinOFF — AMPsoft: la idea de las funciones de apagado programado (hora, cuenta regresiva, inactividad, procesador y red, con aviso).	• AMP WinOFF — AMPsoft: the idea for the scheduled shutdown features (time, countdown, idle, processor and network, with a warning).	• AMP WinOFF — AMPsoft: a ideia das funções de desligamento programado (horário, contagem regressiva, inatividade, processador e rede, com aviso).
-• Apagado programado: apagar, reiniciar o suspender a una hora, en un rato o cuando se cumplan condiciones, con aviso para cancelar o posponer; mantener despierto y línea de comandos.	• Scheduled shutdown: shut down, restart or sleep at a set time, after a countdown or when conditions are met, with a warning to cancel or postpone; keep awake and command line.	• Desligamento programado: desligar, reiniciar ou suspender num horário, daqui a pouco ou quando as condições forem cumpridas, com aviso para cancelar ou adiar; manter acordado e linha de comando.
-• Apariencia: 7 temas, editor de temas con imagen de fondo, 37 skins (26 animadas, con opción para dejarlas quietas; nueve reaccionan al uso de la PC), 26 fuentes y transparencia.	• Appearance: 7 themes, theme editor with background image, 37 skins (26 animated, with an option to keep them still; nine react to how hard the PC is working), 26 fonts and transparency.	• Aparência: 7 temas, editor de temas com imagem de fundo, 37 skins (26 animadas, com opção para deixá-las paradas; nove reagem ao uso do PC), 26 fontes e transparência.
+• Apagado programado: apagar, reiniciar o suspender a una hora, en un rato o cuando se cumplan condiciones, con aviso para cancelar o posponer; contraseña opcional, mantener despierto y línea de comandos.	• Scheduled shutdown: shut down, restart or sleep at a set time, after a countdown or when conditions are met, with a warning to cancel or postpone; optional password, keep awake and command line.	• Desligamento programado: desligar, reiniciar ou suspender num horário, daqui a pouco ou quando as condições forem cumpridas, com aviso para cancelar ou adiar; senha opcional, manter acordado e linha de comando.
+• Apariencia: 7 temas, editor de temas con imagen de fondo, 42 skins por categorías (31 animadas; catorce reaccionan al uso de la PC), con buscador, favoritas, cambio según la hora y medición de consumo, 31 fuentes y transparencia.	• Appearance: 7 themes, theme editor with background image, 42 skins by category (31 animated; fourteen react to how hard the PC is working), with search, favorites, change by time of day and usage measurement, 31 fonts and transparency.	• Aparência: 7 temas, editor de temas com imagem de fundo, 42 skins por categorias (31 animadas; catorze reagem ao uso do PC), com busca, favoritas, mudança conforme o horário e medição de consumo, 31 fontes e transparência.
 • Autoruns — Mark Russinovich, Sysinternals (Microsoft): ubicaciones de inicio automático y columnas Descripción y Publisher.	• Autoruns — Mark Russinovich, Sysinternals (Microsoft): autostart locations and the Description and Publisher columns.	• Autoruns — Mark Russinovich, Sysinternals (Microsoft): locais de inicialização automática e as colunas Descrição e Publisher.
 • Bulk Crap Uninstaller — Marcin Szeniak (Klocman), licencia Apache 2.0: búsqueda de restos después de desinstalar, con niveles de confianza y respaldo antes de borrar.	• Bulk Crap Uninstaller — Marcin Szeniak (Klocman), Apache 2.0 license: leftover search after uninstalling, with confidence levels and a backup before deleting.	• Bulk Crap Uninstaller — Marcin Szeniak (Klocman), licença Apache 2.0: busca de restos após desinstalar, com níveis de confiança e backup antes de apagar.
 • Carpetas de usuario, correos, identificadores y claves de producto	• User folders, e-mail addresses, identifiers and product keys	• Pastas de usuário, e-mails, identificadores e chaves de produto
 • Cloudflare Speed Test — Cloudflare, licencia MIT: método de medición del Speed test (latencia en reposo y con carga, bajada y subida) y servidores de speed.cloudflare.com.	• Cloudflare Speed Test — Cloudflare, MIT license: measurement method of the Speed test (idle and loaded latency, download and upload) and the speed.cloudflare.com servers.	• Cloudflare Speed Test — Cloudflare, licença MIT: método de medição do Speed test (latência em repouso e com carga, download e upload) e servidores do speed.cloudflare.com.
-• Consumo por programa e Historial de uso, temperaturas, discos y batería, guardado solo en tu PC.	• Usage by program and a History of usage, temperatures, drives and battery, kept only on your PC.	• Consumo por programa e Histórico de uso, temperaturas, discos e bateria, guardado só no seu PC.
+• Consumo por programa e Historial de uso, temperaturas, discos y batería, con resumen de cada mes, guardado solo en tu PC.	• Usage by program and a History of usage, temperatures, drives and battery, with a monthly summary, kept only on your PC.	• Consumo por programa e Histórico de uso, temperaturas, discos e bateria, com resumo de cada mês, guardado só no seu PC.
 • Contador de FPS sobre los juegos (método de PresentMon) con tiempo de cuadro, 1 % bajo, datos de CPU, GPU y RAM e historial de partidas.	• In-game FPS counter (PresentMon method) with frame time, 1 % low, CPU, GPU and RAM data and game session history.	• Contador de FPS sobre os jogos (método do PresentMon) com tempo de quadro, 1 % baixa, dados de CPU, GPU e RAM e histórico de partidas.
 • Controladores: antigüedad, sitio oficial y actualización automática de cada uno desde Windows Update, con punto de restauración.	• Drivers: age, official site and automatic update of each one from Windows Update, with a restore point.	• Drivers: idade, site oficial e atualização automática de cada um pelo Windows Update, com ponto de restauração.
 • Core Temp — ALCPU (Arthur Liberman), gratuito: su memoria compartida documentada como fuente alternativa de la temperatura del procesador cuando no se puede instalar PawnIO.	• Core Temp — ALCPU (Arthur Liberman), freeware: its documented shared memory as an alternative source of processor temperature when PawnIO can't be installed.	• Core Temp — ALCPU (Arthur Liberman), gratuito: sua memória compartilhada documentada como fonte alternativa da temperatura do processador quando não é possível instalar o PawnIO.
@@ -2221,7 +2597,7 @@ Zócalo	Socket	Soquete
 • Informe sin datos personales, copia de preferencias, campana de avisos y reporte de problemas.	• Report without personal data, preferences backup, notification bell and problem reporting.	• Relatório sem dados pessoais, cópia de preferências, sino de avisos e relato de problemas.
 • Informes en HTML, PDF con gráficos, JSON, CSV y TXT.	• Reports in HTML, PDF with charts, JSON, CSV and TXT.	• Relatórios em HTML, PDF com gráficos, JSON, CSV e TXT.
 • Instalador propio (menú Inicio, escritorio, desinstalador y actualización desde versiones anteriores), nombre SPECS OPTIMUS e ícono nuevo.	• Its own installer (Start menu, desktop, uninstaller and upgrade from earlier versions), the SPECS OPTIMUS name and a new icon.	• Instalador próprio (menu Iniciar, área de trabalho, desinstalador e atualização a partir de versões anteriores), nome SPECS OPTIMUS e ícone novo.
-• Interfaz con gráficos: Panel con medidores en vivo, puntaje del sistema, estado y espacio de los discos y núcleos del procesador.	• Interface with charts: Dashboard with live gauges, system score, disk status and space, and processor cores.	• Interface com gráficos: Painel com medidores ao vivo, pontuação do sistema, estado e espaço dos discos e núcleos do processador.
+• Interfaz con gráficos: Panel con medidores en vivo que se arma a gusto, menú que se pliega, bienvenida, puntaje del sistema, estado y espacio de los discos y núcleos del procesador.	• Interface with charts: customizable Dashboard with live gauges, folding menu, welcome, system score, disk status and space, and processor cores.	• Interface com gráficos: Painel com medidores ao vivo montado do seu jeito, menu que se recolhe, boas-vindas, pontuação do sistema, estado e espaço dos discos e núcleos do processador.
 • KShutdown — GPL-2.0: ideas, como actuar cuando se cierra un programa.	• KShutdown — GPL-2.0: ideas, such as acting when a program closes.	• KShutdown — GPL-2.0: ideias, como agir quando um programa é fechado.
 • LibreHardwareMonitor: lectura de las zonas de la placa de video a través de NVAPI (NVIDIA), ADL (AMD) e IGCL (Intel).	• LibreHardwareMonitor: reading of the graphics card zones through NVAPI (NVIDIA), ADL (AMD) and IGCL (Intel).	• LibreHardwareMonitor: leitura das zonas da placa de vídeo via NVAPI (NVIDIA), ADL (AMD) e IGCL (Intel).
 • Modo seguro: reinicio de una sola vez (el siguiente vuelve al modo normal) y SPECS OPTIMUS funcionando dentro, con funciones limitadas.	• Safe mode: one-time restart (the next one goes back to normal) and SPECS OPTIMUS running inside it, with limited features.	• Modo de segurança: reinício de uma vez só (o seguinte volta ao normal) e SPECS OPTIMUS funcionando dentro dele, com funções limitadas.
@@ -2230,10 +2606,11 @@ Zócalo	Socket	Soquete
 • Nombres de las unidades y el nombre de la PC en el nombre del archivo	• Drive names, and the PC name in the file name	• Nomes das unidades e o nome do PC no nome do arquivo
 • Números de serie (discos, placa, BIOS, memoria, monitores, batería y equipo)	• Serial numbers (disks, board, BIOS, memory, monitors, battery and computer)	• Números de série (discos, placa, BIOS, memória, monitores, bateria e computador)
 • Optimización: limpieza de basura y navegadores (también programada), liberación de RAM, archivos grandes y duplicados, y modo juego.	• Optimization: junk and browser cleanup (also scheduled), RAM freeing, large and duplicate files, and game mode.	• Otimização: limpeza de arquivos inúteis e navegadores (também agendada), liberação de RAM, arquivos grandes e duplicados, e modo jogo.
+• Perfiles de Juego, Trabajo y Noche, y propios: skin, widgets, contador de FPS, alertas y energía de una vez, a mano, por horario o al abrir un juego.	• Gaming, Work and Night profiles, plus your own: skin, widgets, FPS counter, alerts and power at once, by hand, on a schedule or when a game opens.	• Perfis de Jogo, Trabalho e Noite, e próprios: skin, widgets, contador de FPS, alertas e energia de uma vez, manualmente, por horário ou ao abrir um jogo.
 • PowerToys Awake — Microsoft, licencia MIT: ideas para mantener el equipo despierto.	• PowerToys Awake — Microsoft, MIT license: ideas for keeping the computer awake.	• PowerToys Awake — Microsoft, licença MIT: ideias para manter o computador acordado.
 • Problemas de Windows explicados en palabras simples y diagnóstico de red con detección de cortes.	• Windows problems explained in plain words and network diagnosis that detects outages.	• Problemas do Windows explicados em palavras simples e diagnóstico de rede com detecção de quedas.
 • Proveedor de internet y servidor cercano de la prueba de velocidad	• Internet provider and nearby server from the speed test	• Provedor de internet e servidor próximo do teste de velocidade
-• Pruebas de rendimiento con historial, puntaje con recomendaciones, alertas, atajos de teclado, aviso de versiones nuevas, bandeja del sistema e inicio con Windows.	• Benchmarks with history, score with recommendations, alerts, keyboard shortcuts, new version notice, system tray and start with Windows.	• Testes de desempenho com histórico, pontuação com recomendações, alertas, atalhos de teclado, aviso de novas versões, bandeja do sistema e inicialização com o Windows.
+• Pruebas de rendimiento con historial y comparación de antes y después, puntaje con recomendaciones, alertas, atajos de teclado, bandeja del sistema e inicio con Windows.	• Benchmarks with history and before and after comparison, score with recommendations, alerts, keyboard shortcuts, system tray and start with Windows.	• Testes de desempenho com histórico e comparação de antes e depois, pontuação com recomendações, alertas, atalhos de teclado, bandeja do sistema e inicialização com o Windows.
 • Red: Speed test con Cloudflare (bajada, subida, latencia con carga, calificación por uso, plan contratado e historial).	• Network: Speed test with Cloudflare (download, upload, loaded latency, rating by use, contracted plan and history).	• Rede: Speed test com a Cloudflare (download, upload, latência com carga, avaliação por uso, plano contratado e histórico).
 • Shutdown Timer Classic — Lukas Langrock, licencia MIT: ideas para la cuenta regresiva y la línea de comandos.	• Shutdown Timer Classic — Lukas Langrock, MIT license: ideas for the countdown and the command line.	• Shutdown Timer Classic — Lukas Langrock, licença MIT: ideias para a contagem regressiva e a linha de comando.
 • Shutter — den4b, gratuito (código cerrado): ideas para los disparadores y sus combinaciones.	• Shutter — den4b, freeware (closed source): ideas for triggers and how to combine them.	• Shutter — den4b, gratuito (código fechado): ideias para os gatilhos e suas combinações.

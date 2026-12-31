@@ -81,6 +81,17 @@ static partial class P
         foreach (var p in new[] { @"C:\Cuentas\usuario\AppData\Local\Temp", @"c:\cuentas\USUARIO\appdata\local\temp\", @"C:\Cuentas\usuario\AppData\Local\Temp\2", @"C:\Windows\Temp",
                                   @"C:\temp", @"D:\TMP\", @"D:\cosas\Temp", @"C:\Cuentas\USUARI~1\AppData\Local\Temp" })
             Eq(CleanRules.TempProblem(p, Known), null, $"se limpia «{p}»");
+
+        const string cache = @"C:\Cuentas\usuario\AppData\Local\D3DSCache";
+        foreach (var real in new[] { @"C:\Windows\System32", @"C:\Windows", @"C:\", @"D:\", @"C:\Program Files\Juego", @"C:\ProgramData\x", @"C:\Cuentas\usuario", @"C:\Cuentas",
+                                     @"D:\Docs\Documents\Tesis", @"C:\Cuentas\usuario\Desktop", @"C:\Cuentas\usuario\Pictures", @"C:\Cuentas\usuario\AppData\Roaming\x", @"\\servidor\x", "" })
+            Check(CleanRules.LeadsElsewhere(cache, real, Known), $"caché que lleva a «{real}»: no se toca");
+        foreach (var real in new[] { cache, cache.ToUpperInvariant(), @"D:\Cachés\D3DSCache", @"C:\Cuentas\usuario\AppData\Local\Otra" })
+            Check(!CleanRules.LeadsElsewhere(cache, real, Known), $"caché en «{real}»: se limpia");
+        Check(!CleanRules.LeadsElsewhere(@"C:\Windows\Temp", @"c:\windows\temp", Known), "la temporal de Windows es de Windows");
+        Check(!CleanRules.LeadsElsewhere(@"\\servidor\perfil\Recent\", @"\\SERVIDOR\perfil\Recent", Known), "una carpeta que ya está en la red se limpia");
+        Check(!CleanRules.LeadsElsewhere(@"C:\Cuentas\usuario\AppData\Roaming\Opera", @"C:\Cuentas\usuario\AppData\Roaming\Opera", Known), "caché que vive en Roaming: se limpia");
+        Check(CleanRules.LeadsElsewhere(@"C:\Windows\Temp", @"C:\Program Files", Known), "la temporal de Windows llevada a los programas: no se toca");
     }
 
     // ---------------- carpetas de programas y Papelera ----------------
@@ -203,6 +214,16 @@ static partial class P
         if (dirLink) Check(Directory.Exists(Path.Combine(dir, "enlace")), "el enlace a carpeta no se sigue ni se quita");
         if (fileLink) Check(File.Exists(Path.Combine(dir, "enlace.txt")), "el enlace a archivo queda");
 
+        // la ubicación se comprueba al borrar: un archivo de afuera no se borra aunque la ruta diga otra cosa
+        if (OperatingSystem.IsWindows() && dirLink)
+        {
+            var real = SafeDelete.Real(dir);
+            Check(real is not null && Directory.Exists(real), "ubicación verdadera de la carpeta");
+            var through = Path.Combine(dir, "enlace", "importante.txt");
+            Check(Throws(() => SafeDelete.Delete(through, real)), "no se borra a través de un enlace");
+            Check(File.Exists(Path.Combine(outside, "importante.txt")), "el archivo de afuera sigue estando");
+        }
+
         var blocked = new CleanTarget { Name = "Bloqueado", Blocked = "no", IsChecked = true, Locations = () => new[] { (outside, "*", true) } };
         Check(!blocked.IsChecked, "bloqueado no se marca");
         CleanupService.Measure(blocked);
@@ -210,6 +231,8 @@ static partial class P
         Eq(CleanupService.Clean(blocked).deleted, 0, "bloqueado no se limpia");
         Check(File.Exists(Path.Combine(outside, "importante.txt")), "sigue estando");
     }
+
+    static bool Throws(Action a) { try { a(); return false; } catch { return true; } }
 
     // ---------------- duplicados ----------------
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool CreateHardLink(string link, string existing, IntPtr security);

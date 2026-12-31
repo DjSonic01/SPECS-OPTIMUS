@@ -60,7 +60,7 @@ public static class CoreTempReader
                     _cache = new CoreTempData(temps, cpu);
                     break;
                 }
-                catch (System.IO.FileNotFoundException) { }
+                catch (System.IO.FileNotFoundException) { /* Core Temp no está abierto */ }
                 catch (Exception ex) { Specs.Core.Log.Warn($"Core Temp ({name}): {ex.Message}"); }
             }
             return _cache;

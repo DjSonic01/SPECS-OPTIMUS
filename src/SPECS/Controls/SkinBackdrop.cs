@@ -15,7 +15,11 @@ namespace Specs.Controls;
 /// </summary>
 public sealed class SkinBackdrop : FrameworkElement
 {
-    private readonly DispatcherTimer _timer = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(90) };
+    private readonly DispatcherTimer _timer = new(DispatcherPriority.Render);
+    /// <summary>Tiempo entre cuadros, y cuándo empezó el último.</summary>
+    private double _period = 90;
+    private long _frameAt;
+    private bool _moving;
     private readonly Random _rnd = new(7);
     private readonly AeroScenes _aero = new();   // Clásico XP y Frutiger Aero
     private readonly NeonDeepScenes _deep = new();   // variantes de DJ Neón y skins submarinas
@@ -28,7 +32,16 @@ public sealed class SkinBackdrop : FrameworkElement
     internal static bool AnimationsAllowed { get; set; } = true;
 
     /// <summary>Lo elegido en Apariencia; si no se eligió, «Mostrar animaciones en Windows».</summary>
-    internal static bool CanAnimate => AnimationsAllowed && (Specs.Core.AppSettings.Current.AnimateSkins ?? SystemParameters.ClientAreaAnimation);
+    internal static bool CanAnimate => AnimationsAllowed && (ForceAnimation || (Specs.Core.AppSettings.Current.AnimateSkins ?? SystemParameters.ClientAreaAnimation));
+
+    /// <summary>El medidor de consumo anima aunque las animaciones estén apagadas.</summary>
+    internal static bool ForceAnimation { get; set; }
+
+    /// <summary>¿La decoración tiene algo en movimiento? (los bordes de colores de «rgb» los mueve el tema)</summary>
+    internal static bool Animates(string deco) => deco == "rgb" || SceneCatalog.Scenes.ContainsKey(deco) || MovesBackdrop(deco);
+
+    private static bool MovesBackdrop(string deco)
+        => deco is "eq" or "eqled" or "w98" or "xp" or "aerowater" or "aeronature" or "aeroaurora" || NeonDeepScenes.Handles(deco);
 
     public SkinBackdrop()
     {
@@ -37,6 +50,11 @@ public sealed class SkinBackdrop : FrameworkElement
         ClipToBounds = true;
         _timer.Tick += (_, _) =>
         {
+            // El cuadro siguiente se pide recién cuando el resto del programa tuvo su turno: en un equipo que no llega a
+            // dibujar a tiempo, la animación pierde cuadros en vez de frenar la carga de datos y los avisos.
+            _timer.Stop();
+            _frameAt = Environment.TickCount64;
+            Dispatcher.BeginInvoke(Next, DispatcherPriority.Background);
             if (_scene is not null)
             {
                 // tiempo real, con tope para que la escena no salte al volver de estar detenida
@@ -67,10 +85,19 @@ public sealed class SkinBackdrop : FrameworkElement
             SystemParameters.StaticPropertyChanged += OnSystemSetting;
             OnTheme();
         };
-        Unloaded += (_, _) => { _timer.Stop(); _resizeDelay.Stop(); FollowLoad(false); Unhook(); };
+        Unloaded += (_, _) => { Rest(); _resizeDelay.Stop(); FollowLoad(false); Unhook(); };
         DataContextChanged += (_, _) => { FollowLoad(false); OnTheme(); };
         IsVisibleChanged += (_, _) => OnTheme();   // ventana oculta en la bandeja → animación detenida
     }
+
+    private void Next()
+    {
+        if (!_moving || _timer.IsEnabled) return;
+        _timer.Interval = TimeSpan.FromMilliseconds(Math.Clamp(_period - (Environment.TickCount64 - _frameAt), 10, _period));
+        _timer.Start();
+    }
+
+    private void Rest() { _moving = false; _timer.Stop(); }
 
     private string Deco => ThemeService.CurrentTheme.Decoration;
 
@@ -97,16 +124,17 @@ public sealed class SkinBackdrop : FrameworkElement
             _scene = SceneCatalog.Create(_sceneKey);
             _still = null; _t = SceneStart; _resizeDelay.Stop();
         }
-        bool animated = _scene is not null || Deco is "eq" or "eqled" or "w98" or "xp" or "aerowater" or "aeronature" or "aeroaurora" || NeonDeepScenes.Handles(Deco);
+        bool animated = _scene is not null || MovesBackdrop(Deco);
         bool slow = _scene is not null && RenderCapability.Tier >> 16 == 0;   // sin aceleración de video
-        _timer.Interval = TimeSpan.FromMilliseconds(slow ? 100 : Deco is "eq" ? 90 : 50);
+        _period = slow ? 100 : Deco is "eq" ? 90 : 50;
         bool seen = IsLoaded && IsVisible && _window?.WindowState != WindowState.Minimized;
         if (animated && seen && CanAnimate)
         {
-            if (!_timer.IsEnabled) _clock.Restart();
-            _timer.Start();
+            if (!_moving) _clock.Restart();
+            _moving = true;
+            Next();
         }
-        else _timer.Stop();
+        else Rest();
         // también con las animaciones apagadas: el cuadro queda quieto, pero los números son los de la PC
         FollowLoad(seen && _scene is ILoadScene);
         InvalidateVisual();
@@ -145,7 +173,7 @@ public sealed class SkinBackdrop : FrameworkElement
     private void OnSample(LiveSample s)
     {
         _target = Load(s.CpuPercent, s.RamPercent, s.GpuPercent, AppSettings.MonDiskActivity ? s.DiskPercent : null, s.CpuTempC, s.GpuTempC);
-        if (_timer.IsEnabled) return;
+        if (_moving) return;
         _load = _target;   // sin animación no hay quien lo acerque de a poco
         InvalidateVisual();
     }

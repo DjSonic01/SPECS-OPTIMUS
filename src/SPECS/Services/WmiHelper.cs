@@ -17,7 +17,7 @@ public static class Wmi
         }
         catch (Exception ex)
         {
-            Log.Warn($"WMI query failed ({scope}: {wql.Split(' ').Skip(1).FirstOrDefault()}): {ex.Message}");
+            Log.Once($"WMI query failed ({scope}: {wql})", ex);
         }
         return results;
     }

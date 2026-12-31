@@ -26,6 +26,15 @@ internal static class PowerProcess
         return true;
     }
 
+    /// <summary>Salida cuando hay contraseña y no se escribió: no se hizo nada.</summary>
+    private const int LockedCode = 5;
+
+    private static void Ask(Application app, Action then)
+    {
+        ThemeService.Apply(AppSettings.Current.Theme, AppSettings.Current.Accent);
+        PowerLock.Require(then, () => app.Shutdown(LockedCode));
+    }
+
     private static void Run(Application app, PowerArgs a)
     {
         void Exit(int code) => app.Shutdown(code);
@@ -61,23 +70,35 @@ internal static class PowerProcess
                     Elevate(app, new[] { "--energia", a.Id, "--accion", PowerRules.Word(action) }, () => store.Record(action, "Programado", "cancelado", p.Id));
                     return;
                 }
-                Show(app, new(action, Math.Clamp(p.WarnSeconds, 10, 3600), "Programado")
-                { Force = p.Force, OpenSpecs = p.OpenSpecs, WakeToRun = p.WakeToRun, PlanId = p.Id, RunBefore = p.RunBefore, WatchPlan = true, Done = Exit });
+                var request = new PowerRequest(action, Math.Clamp(p.WarnSeconds, 10, 3600), "Programado")
+                { Force = p.Force, OpenSpecs = p.OpenSpecs, WakeToRun = p.WakeToRun, PlanId = p.Id, RunBefore = p.RunBefore, WatchPlan = true, Done = Exit };
+                // A su hora no se pide nada. Abierto antes de tiempo (a mano) es una orden más.
+                if (PowerLockRules.IsEarly(p, DateTime.Now)) Ask(app, () => Show(app, request));
+                else Show(app, request);
                 return;
             }
             case PowerMode.Now:
             {
                 var action = a.Action!.Value;
                 if (NeedsElevation(action, admin)) { Elevate(app, Rebuild(a), null); return; }
-                Show(app, new(action, a.WarnSeconds, "Línea de comandos") { Force = a.Force, OpenSpecs = a.OpenSpecs, Done = Exit });
+                void Start() => Show(app, new(action, a.WarnSeconds, "Línea de comandos") { Force = a.Force, OpenSpecs = a.OpenSpecs, Done = Exit });
+                bool passed = false;
+                if (admin && PowerRules.NeedsAdmin(action)) PowerLockStore.Default.Update(d => passed = PowerLockRules.TakePass(d, action, DateTime.UtcNow));
+                if (passed) Start(); else Ask(app, Start);
                 return;
             }
             case PowerMode.Cancel:
-                var cancelled = PowerScheduleService.Disable(p => p.When != PowerWhen.Conditions);
-                PowerFlow.CancelAllWarnings().Wait();
-                PowerScheduleService.DeleteTasks(cancelled);
-                Log.Info("Energía: cancelado desde la línea de comandos.");
-                Exit(0); return;
+                Ask(app, () =>
+                {
+                    var cancelled = PowerScheduleService.Disable(p => p.When != PowerWhen.Conditions);
+                    PowerFlow.CancelAllWarnings().Wait();
+                    PowerScheduleService.DeleteTasks(cancelled);
+                    Log.Info("Energía: cancelado desde la línea de comandos.");
+                    Exit(0);
+                });
+                return;
+            case PowerMode.AllowForget:
+                Exit(admin ? 0 : 1); return; // solo confirma el permiso; la quita quien lo pidió
             case PowerMode.CleanBoot:
                 Exit(admin && BootConfigService.Cleanup() ? 0 : 1); return;
             case PowerMode.ClearPermanent:
@@ -99,6 +120,8 @@ internal static class PowerProcess
                 Exit(ok ? 0 : 1); return;
             }
             case PowerMode.Uninstall:
+                // El desinstalador corre como administrador; sin serlo, esta orden sería una forma de saltearse la contraseña.
+                if (!admin && PowerLock.Protected) { Exit(LockedCode); return; }
                 Uninstall();
                 Exit(0); return;
             default:

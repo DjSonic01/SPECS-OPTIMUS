@@ -72,6 +72,7 @@ public static class Plate
         if (el.GetValue(AppliedProperty) is null) return;
         double r = el.TryFindResource("CardCorner") is CornerRadius c ? Math.Min(c.TopLeft, 8) : 0;
         if (el is Border b) b.CornerRadius = new CornerRadius(r);
+        else if (el.ActualWidth <= 16) el.Clip = Geometry.Empty;   // sin texto solo queda el margen de la placa: no se dibuja
         else el.Clip = new RectangleGeometry(new Rect(0, 0, el.ActualWidth, el.ActualHeight), r, r);
     }
 

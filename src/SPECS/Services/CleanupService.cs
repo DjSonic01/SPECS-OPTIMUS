@@ -157,7 +157,7 @@ public static class CleanupService
                 using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders");
                 if (k?.GetValue("{374DE290-123F-4565-9164-39C4925E467B}") is string d && d.Length > 0) downloads = Environment.ExpandEnvironmentVariables(d);
             }
-            catch { }
+            catch (Exception ex) { Log.Once("Cleanup: downloads folder", ex); }
         return new TempKnown(WinDir, profile, Env(Environment.SpecialFolder.DesktopDirectory), Env(Environment.SpecialFolder.MyDocuments), downloads,
             Env(Environment.SpecialFolder.ProgramFiles), Env(Environment.SpecialFolder.ProgramFilesX86), ProgData, Local);
     }
@@ -273,13 +273,13 @@ public static class CleanupService
             using var id = System.Security.Principal.WindowsIdentity.GetCurrent();
             return new System.Security.Principal.WindowsPrincipal(id).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
         }
-        catch { return false; }
+        catch (Exception ex) { Log.Once("Cleanup: admin check", ex); return false; }
     }
 
     public static string? RunningBlocker(CleanTarget t)
     {
         foreach (var p in t.BlockingProcesses)
-            try { if (Process.GetProcessesByName(p).Length > 0) return p; } catch { }
+            try { if (Process.GetProcessesByName(p).Length > 0) return p; } catch (Exception ex) { Log.Once("Cleanup: running programs", ex); }
         return null;
     }
 
@@ -290,7 +290,7 @@ public static class CleanupService
         long bytes = 0; int files = 0;
         foreach (var f in EnumerateFiles(t))
         {
-            try { bytes += new FileInfo(f).Length; files++; } catch { }
+            try { bytes += new FileInfo(f).Length; files++; } catch { /* desapareció entre que se listó y se midió */ }
         }
         t.Bytes = bytes;
         t.Files = files;
@@ -307,57 +307,65 @@ public static class CleanupService
             return (fr, 0, 0);
         }
         long freed = 0; int deleted = 0, skipped = 0;
+        bool elsewhere = false;
         var now = DateTime.Now;
         // Las carpetas viejas se anotan antes de borrar: borrar archivos cambia su fecha de modificación.
-        var oldDirs = new List<string>();
-        foreach (var (dir, _, recursive) in t.Locations())
+        var oldDirs = new List<(string Path, string? Root)>();
+        var files = new List<(string Path, string? Root)>();
+        foreach (var place in t.Locations())
         {
-            if (!recursive || !Directory.Exists(dir)) continue;
-            foreach (var d in SafeAllDirs(dir))
-                try { if (now - Directory.GetLastWriteTime(d) > SafetyAge) oldDirs.Add(d); } catch { }
+            if (string.IsNullOrEmpty(place.Dir) || !Directory.Exists(place.Dir)) continue;
+            var root = SafeDelete.Real(place.Dir);
+            if (root is not null && CleanRules.LeadsElsewhere(place.Dir, root, KnownFolders()))
+            {
+                Log.Warn($"Limpieza «{t.Name}»: la carpeta es un enlace a otro lado; no se toca.");
+                elsewhere = true;
+                continue;
+            }
+            files.AddRange(Files(place).Select(f => (f, root)));
+            if (!place.Recursive) continue;
+            foreach (var d in SafeAllDirs(place.Dir))
+                try { if (now - Directory.GetLastWriteTime(d) > SafetyAge) oldDirs.Add((d, root)); } catch { /* sin fecha no se la considera vieja: no se borra */ }
         }
-        foreach (var f in EnumerateFiles(t).ToList())
+        foreach (var (f, root) in files)
         {
             try
             {
                 var fi = new FileInfo(f);
                 if (now - fi.LastWriteTime < SafetyAge && !t.Name.StartsWith("Cookies")) { skipped++; continue; }
                 long len = fi.Length;
-                if (fi.IsReadOnly) fi.IsReadOnly = false;
-                fi.Delete();
+                SafeDelete.Delete(f, root);
                 freed += len; deleted++;
             }
             catch { skipped++; }   // en uso o sin permiso: se saltea, como hacen los limpiadores conocidos
         }
         // carpetas que quedaron vacías (las nuevas se dejan: puede que un programa las acabe de crear)
-        foreach (var d in oldDirs.OrderByDescending(x => x.Length))
-            try { if (!Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d); } catch { }
-        t.Status = skipped > 0 ? L.F("Liberado {0} · {1:N0} en uso o protegidos", Format.Bytes((ulong)freed), skipped) : L.F("Liberado {0}", Format.Bytes((ulong)freed));
+        foreach (var (d, root) in oldDirs.OrderByDescending(x => x.Path.Length))
+            try { if (!Directory.EnumerateFileSystemEntries(d).Any()) SafeDelete.Delete(d, root, directory: true); } catch { /* en uso o sin permiso: la carpeta vacía queda */ }
+        t.Status = elsewhere && files.Count == 0 ? L.T("La carpeta es un enlace a otro lado: no se toca.")
+            : skipped > 0 ? L.F("Liberado {0} · {1:N0} en uso o protegidos", Format.Bytes((ulong)freed), skipped) : L.F("Liberado {0}", Format.Bytes((ulong)freed));
         return (freed, deleted, skipped);
     }
 
-    private static IEnumerable<string> EnumerateFiles(CleanTarget t)
+    private static IEnumerable<string> EnumerateFiles(CleanTarget t) => t.Locations().SelectMany(Files);
+
+    private static IEnumerable<string> Files((string Dir, string Pattern, bool Recursive) place)
     {
-        foreach (var (dir, pattern, recursive) in t.Locations())
+        if (string.IsNullOrEmpty(place.Dir) || !Directory.Exists(place.Dir)) return Array.Empty<string>();
+        try
         {
-            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
-            IEnumerable<string> files;
-            try
+            return Directory.EnumerateFiles(place.Dir, place.Pattern, new EnumerationOptions
             {
-                files = Directory.EnumerateFiles(dir, pattern, new EnumerationOptions
-                {
-                    RecurseSubdirectories = recursive, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint,
-                });
-            }
-            catch { continue; }
-            foreach (var f in files) yield return f;
+                RecurseSubdirectories = place.Recursive, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint,
+            });
         }
+        catch (Exception ex) { Log.Once("Cleanup: list files", ex); return Array.Empty<string>(); }
     }
 
     private static IEnumerable<string> SafeDirs(string dir)
     {
         try { return Directory.Exists(dir) ? Directory.GetDirectories(dir) : Array.Empty<string>(); }
-        catch { return Array.Empty<string>(); }
+        catch (Exception ex) { Log.Once("Cleanup: list folders", ex); return Array.Empty<string>(); }
     }
 
     private static IEnumerable<string> SafeAllDirs(string dir)
@@ -367,7 +375,7 @@ public static class CleanupService
             return Directory.EnumerateDirectories(dir, "*", new EnumerationOptions
             { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint });
         }
-        catch { return Array.Empty<string>(); }
+        catch (Exception ex) { Log.Once("Cleanup: list all folders", ex); return Array.Empty<string>(); }
     }
 
     // ---------------- papelera ----------------
@@ -410,6 +418,7 @@ public static class CleanupService
 
     private static void Start(string target)
     {
+        if (target.StartsWith("ms-settings:", StringComparison.Ordinal)) { Links.Open(target); return; }
         try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
         catch (Exception ex) { Log.Warn($"Start {target}: {ex.Message}"); }
     }

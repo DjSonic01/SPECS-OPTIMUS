@@ -60,7 +60,7 @@ public sealed class FileFinderViewModel : ObservableObject
         OpenCommand = new RelayCommand<FoundFile>(f =>
         {
             if (f is null) return;
-            try { Process.Start(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"/select,\"{f.Path}\""); } catch { }
+            try { Process.Start(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"/select,\"{f.Path}\""); } catch (Exception ex) { Log.Warn($"Show in Explorer: {Log.Cause(ex)}"); }
         });
     }
 

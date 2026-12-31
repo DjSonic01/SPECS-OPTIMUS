@@ -1,3 +1,4 @@
+using Specs.Core;
 namespace Specs.Controls;
 
 internal sealed partial class MansionScene
@@ -6,12 +7,6 @@ internal sealed partial class MansionScene
     private static readonly double[] Bolt = { 1, .3, 1, .8, .4, .2 };
 
     /// <summary>Ida y vuelta entre 0 y <paramref name="m"/>, y si está volviendo.</summary>
-    private static (double D, bool Back) Triangle(double v, double m)
-    {
-        v = (v % (2 * m) + 2 * m) % (2 * m);
-        return v < m ? (v, false) : (2 * m - v, true);
-    }
-
     public void Draw(Lienzo c, double w, double h, double t)
     {
         if (_dpi != c.Dpi) Build(c.Dpi);
@@ -107,16 +102,24 @@ internal sealed partial class MansionScene
         }
 
         // habitantes: cuanto más trabaja la PC, más salen a caminar
-        int m = 3 + Floor(_load.Cpu * 9.2), walk = Math.Max(1, RoomW - 40);
-        for (int i = 0; i < _people.Length && i < m; i++)
+        int walk = Math.Max(1, RoomW - 40);
+        _awake.Step(t, 3 + _load.Cpu * 9.2, 1.6);
+        for (int i = 0; i < _people.Length; i++)
         {
+            double here = _awake[i];
+            if (here <= 0) continue;
             ref readonly var p = ref _people[i];
-            var (d, back) = Triangle(p.Start + t * p.V, walk);
-            bool wait = Floor((t * p.V + p.Start) / walk + i) % 4 == 3;
+            var (d, back, wait) = StageRules.Room(p.Start + t * p.V + i % 4 * walk, walk);
             var im = _kinds[p.Kind][wait ? 1 : Floor(t * 2.6 + p.Phase) % 4];
-            int y = p.Up ? Uf : Gf, x = X0 + p.Room * RoomW + 1 + Floor(wait ? (back ? walk : 0) : d);
-            q.Shade(x + 11, y - 1, 20, 2, Ink, .6);
-            q.Draw(im, x, y - 47, !back);
+            int y = p.Up ? Uf : Gf, x = X0 + p.Room * RoomW + 1 + Floor(d);
+            q.Shade(x + 11, y - 1, 20, 2, Ink, .6 * here);
+            if (here >= 1) { q.Draw(im, x, y - 47, !back); continue; }
+            for (int j = 0; j < im.H; j++)   // se materializan y se desvanecen, como corresponde a la casa
+                for (int k = 0; k < im.W; k++)
+                {
+                    byte v = im.P[j * im.W + (back ? k : im.W - 1 - k)];
+                    if (v != 0 && PixelLienzo.Dither(k, j, here)) q.Px(x + k, y - 47 + j, v);
+                }
         }
         if (off && e > 1.2 && e < 8)
         {

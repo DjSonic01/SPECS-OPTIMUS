@@ -13,11 +13,12 @@ public sealed class AboutViewModel : ObservableObject
     private static readonly string[] Contributions =
     {
         "Aportes de esta edición a SPECS — System Insight:",
-        "• Actualizaciones: aviso de versiones nuevas y actualización desde el programa, con un instalador que no deja una versión a medias.",
-        "• Apagado programado: apagar, reiniciar o suspender a una hora, en un rato o cuando se cumplan condiciones, con aviso para cancelar o posponer; mantener despierto y línea de comandos.",
+        "• Actualizaciones: ventana de aviso de versiones nuevas y actualización desde el programa, con un instalador que no deja una versión a medias.",
+        "• Apagado programado: apagar, reiniciar o suspender a una hora, en un rato o cuando se cumplan condiciones, con aviso para cancelar o posponer; contraseña opcional, mantener despierto y línea de comandos.",
         "• Modo seguro: reinicio de una sola vez (el siguiente vuelve al modo normal) y SPECS OPTIMUS funcionando dentro, con funciones limitadas.",
-        "• Apariencia: 7 temas, editor de temas con imagen de fondo, 37 skins (26 animadas, con opción para dejarlas quietas; nueve reaccionan al uso de la PC), 26 fuentes y transparencia.",
-        "• Consumo por programa e Historial de uso, temperaturas, discos y batería, guardado solo en tu PC.",
+        "• Apariencia: 7 temas, editor de temas con imagen de fondo, 42 skins por categorías (31 animadas; catorce reaccionan al uso de la PC), con buscador, favoritas, cambio según la hora y medición de consumo, 31 fuentes y transparencia.",
+        "• Perfiles de Juego, Trabajo y Noche, y propios: skin, widgets, contador de FPS, alertas y energía de una vez, a mano, por horario o al abrir un juego.",
+        "• Consumo por programa e Historial de uso, temperaturas, discos y batería, con resumen de cada mes, guardado solo en tu PC.",
         "• Problemas de Windows explicados en palabras simples y diagnóstico de red con detección de cortes.",
         "• Informe sin datos personales, copia de preferencias, campana de avisos y reporte de problemas.",
         "• Monitor en vivo con gráficos de CPU, RAM, GPU, red y discos; temperatura real del procesador (con PawnIO o, como alternativa, Core Temp), uso y temperatura por núcleo (al estilo de SpeedFan) y temperatura por zona de la placa de video sobre un mapa de la placa (NVIDIA, AMD e Intel Arc).",
@@ -27,10 +28,10 @@ public sealed class AboutViewModel : ObservableObject
         "• Controladores: antigüedad, sitio oficial y actualización automática de cada uno desde Windows Update, con punto de restauración.",
         "• Red: Speed test con Cloudflare (bajada, subida, latencia con carga, calificación por uso, plan contratado e historial).",
         "• Widgets de escritorio: varios a la vez, 11 estilos, reloj de agujas, núcleos de la CPU, zonas de la GPU, color, orden y tamaño por elemento, bloqueo, transparencia y estirado suave.",
-        "• Interfaz con gráficos: Panel con medidores en vivo, puntaje del sistema, estado y espacio de los discos y núcleos del procesador.",
+        "• Interfaz con gráficos: Panel con medidores en vivo que se arma a gusto, menú que se pliega, bienvenida, puntaje del sistema, estado y espacio de los discos y núcleos del procesador.",
         "• Español, inglés y portugués (Brasil): se elige al instalar o en Configuración, que reinicia el programa y lo aplica al instante.",
         "• Instalador propio (menú Inicio, escritorio, desinstalador y actualización desde versiones anteriores), nombre SPECS OPTIMUS e ícono nuevo.",
-        "• Pruebas de rendimiento con historial, puntaje con recomendaciones, alertas, atajos de teclado, aviso de versiones nuevas, bandeja del sistema e inicio con Windows.",
+        "• Pruebas de rendimiento con historial y comparación de antes y después, puntaje con recomendaciones, alertas, atajos de teclado, bandeja del sistema e inicio con Windows.",
         "• Informes en HTML, PDF con gráficos, JSON, CSV y TXT.",
     };
 
@@ -40,7 +41,7 @@ public sealed class AboutViewModel : ObservableObject
     public string Description =>
         "Herramienta todo-en-uno para analizar y optimizar tu PC: procesador, placa madre, memoria, " +
         "gráficos con temperatura por zona, almacenamiento con salud SMART, sensores, red, monitor en vivo con gráficos, núcleos del procesador, contador de FPS, " +
-        "historial de partidas, varios widgets de escritorio, alertas, modo juego, gestor de inicio automático, " +
+        "historial de partidas, varios widgets de escritorio, alertas, modo juego, perfiles, gestor de inicio automático, " +
         "desinstalador con búsqueda de restos, limpieza programada, buscador de archivos grandes y duplicados, " +
         "consumo por programa, historial de uso y temperaturas, problemas de Windows explicados, diagnóstico de red, " +
         "controladores con actualización automática, apagado programado y reinicio en modo seguro, pruebas de rendimiento con historial y un puntaje general con recomendaciones.";
@@ -55,7 +56,7 @@ public sealed class AboutViewModel : ObservableObject
         "Copyright (c) 2026 unupunct · Copyright (c) 2026 Dj Sonic (modifications)",
         "Revisión de código: sawady (github.com/sawady).",
         "Sensores provistos por LibreHardwareMonitor 0.9.6 (licencia MPL-2.0), que usa el driver PawnIO en lugar de WinRing0.",
-        "Fuentes incluidas (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots, Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC, Bangers y Rye.",
+        "Fuentes incluidas (SIL Open Font License): Press Start 2P, VT323, Orbitron, Audiowide, Bebas Neue, Righteous, Russo One, Exo 2, Rajdhani, Teko, Oxanium, Share Tech Mono, Silkscreen, Pixelify Sans, Monoton, Bungee, Michroma, Zen Dots, Chakra Petch, Jost, Almendra, JetBrains Mono, Jersey 15, IM Fell English SC, Bangers, Rye, Bowlby One, Comic Neue, Knewave, Poppins y Ranchers.",
         "La optimización del sistema toma como modelo a BleachBit (limpieza) y Mem Reduct (memoria), proyectos de código abierto.",
         "El contador de FPS usa el mismo método que PresentMon (Intel, licencia MIT): eventos de Windows ETW.",
         "",
@@ -95,9 +96,5 @@ public sealed class AboutViewModel : ObservableObject
     public string PawnStatus => PawnInstalled ? "Driver de sensores PawnIO: instalado ✓" : "Driver de sensores PawnIO: no instalado (opcional, para temperaturas y ventiladores)";
     public RelayCommand OpenLogsCommand { get; } = new(() => Open(System.IO.Path.GetDirectoryName(Log.LogPath) ?? ""));
 
-    private static void Open(string target)
-    {
-        try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
-        catch (Exception ex) { Log.Warn($"Open {target}: {ex.Message}"); }
-    }
+    private static void Open(string target) => Services.Links.Open(target);
 }

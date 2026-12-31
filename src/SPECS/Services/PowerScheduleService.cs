@@ -75,7 +75,7 @@ public sealed class PowerScheduleService : IDisposable
             return true;
         }
         catch (UnauthorizedAccessException) { return true; } // existe, creado por un proceso elevado
-        catch { return false; }
+        catch (Exception ex) { Log.Once("Energía: instancia abierta", ex); return false; }
     }
 
     /// <summary>
@@ -235,7 +235,10 @@ public sealed class PowerScheduleService : IDisposable
             var args = new List<string> { "--energia-ahora", PowerRules.Word(action), "--aviso", seconds.ToString() };
             if (force) args.Add("--forzar");
             if (openSpecs) args.Add("--abrir-specs");
-            PowerActionService.RunElevated(args, wait: false);
+            // La contraseña ya se pidió acá: el proceso elevado no la vuelve a pedir.
+            PowerLockStore.Default.Update(d => { PowerLockRules.GivePass(d, action, DateTime.UtcNow); return true; });
+            if (PowerActionService.RunElevated(args, wait: false) is null)
+                PowerLockStore.Default.Update(d => { d.PassUntil = null; return true; });
             return;
         }
         PowerFlow.Start(new(action, seconds, "Ahora mismo") { Force = force, OpenSpecs = openSpecs, Done = _ => Reload() });
@@ -365,7 +368,7 @@ public sealed class PowerScheduleService : IDisposable
                             return sensors.CpuTempIsReal ? temp : null;
                     }
                 }
-                catch { return (double?)null; }
+                catch (Exception ex) { Log.Once($"Energía: condición {c.Kind}", ex); return (double?)null; }   // sin dato no se cumple
             }).ToList();
         }
 

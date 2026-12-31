@@ -3,7 +3,7 @@
    probar.py --pub <publicado> --prefix <prefijo wine descartable> --display 94 [--solo nombre,...]
 Comprueba por el registro y por energia.json/settings.json, nunca por capturas.
 SIEMPRE corre con SPECS_ENERGIA_PRUEBA=1: ninguna acción llega al sistema."""
-import argparse, datetime as dt, glob, hashlib, json, os, subprocess, sys, time
+import argparse, base64, datetime as dt, glob, hashlib, json, os, subprocess, sys, time
 
 a = argparse.ArgumentParser()
 a.add_argument('--pub', required=True); a.add_argument('--prefix', required=True); a.add_argument('--viejo', default='', help='SPECS.exe de la versión anterior, para probar la actualización')
@@ -11,10 +11,11 @@ a.add_argument('--display', default='94'); a.add_argument('--solo', default='');
 W = '/usr/lib/wine/wine64'
 USER = o.prefix + '/drive_c/users/root/AppData'
 CFG, ENE = USER + '/Roaming/SPECS/settings.json', USER + '/Roaming/SPECS/energia.json'
+CLA = USER + '/Roaming/SPECS/energia-clave.json'
 EXE = 'Z:' + os.path.abspath(o.pub).replace('/', '\\') + '\\SPECS.exe'
 ENV = dict(os.environ, DISPLAY=':' + o.display, WINEPREFIX=o.prefix, WINEARCH='win64', USER='root', LANG='C.UTF-8',
            WINEDEBUG='-all', SPECS_ENERGIA_PRUEBA='1')
-ENV.pop('TMPDIR', None); ENV.pop('SPECS_MODO_SEGURO', None)
+ENV.pop('TMPDIR', None); ENV.pop('SPECS_MODO_SEGURO', None); ENV.pop('SPECS_SIN_PANTALLA', None)
 FALLAS, TOTAL, PROCS = [], 0, []
 
 def check(ok, que, extra=''):
@@ -54,10 +55,10 @@ def matar():
 
 def xdo(*x): return subprocess.run(['xdotool', *x], env=ENV, capture_output=True, text=True).stdout.split()
 
-def ventanas(t=60, n=1):
+def ventanas(t=60, n=1, titulo='Apagado programado'):
     fin = time.time() + t
     while time.time() < fin:
-        v = xdo('search', '--onlyvisible', '--name', '^Apagado programado$')
+        v = xdo('search', '--onlyvisible', '--name', '^' + titulo + '$')
         if len(v) >= n: return v
         time.sleep(.3)
     return []
@@ -269,7 +270,104 @@ def dos():
     check(len(acciones(m.texto())) == 1, 'dos instancias: el plan se hace una sola vez', m.texto())
     sin_errores(m, 'dos instancias'); matar()
 
-ESCENARIOS = [doce, teclas, modo_energia, cancelar, condicion, sin_tarea, plan_hostil, modo_seguro, arranque, dos, posponer]
+# ---------------- contraseña ----------------
+
+def poner_clave(clave='clave-de-prueba', **x):
+    sal = os.urandom(16)
+    d = dict(Iterations=600000, Salt=base64.b64encode(sal).decode(),
+             Hash=base64.b64encode(hashlib.pbkdf2_hmac('sha256', clave.encode(), sal, 600000, 32)).decode(), AlsoCountdown=False, Failures=0)
+    d.update(x); os.makedirs(os.path.dirname(CLA), exist_ok=True); json.dump(d, open(CLA, 'w'))
+
+def datos_clave(): return json.load(open(CLA, encoding='utf-8-sig'))
+
+def cuadro(*teclas, texto='', t=60):
+    """Espera el cuadro de contraseña, escribe y manda teclas. False si no apareció."""
+    v = ventanas(t, titulo='Contraseña')
+    if not v: return False
+    time.sleep(1.5); xdo('windowfocus', '--sync', v[0]); time.sleep(.3)
+    if texto: xdo('type', '--delay', '40', texto); time.sleep(.3)
+    for k in teclas: xdo('key', k); time.sleep(.3)
+    return True
+
+def sin_cuadro(t=4):
+    time.sleep(t); return not xdo('search', '--onlyvisible', '--name', '^Contraseña$')
+
+def clave():
+    preferencias(); h = huella()
+    BIEN = 'clave-de-prueba'
+    # órdenes por línea de comandos
+    poner_clave(); guardar(plan('aaab0001', en=900)); antes = open(ENE, 'rb').read(); m = Marca()
+    p = lanzar('--energia-cancelar'); ok = cuadro('Escape'); rc = salio(p, 30)
+    check(ok and rc == 5 and open(ENE, 'rb').read() == antes, f'cancelar por línea de comandos pide contraseña; cerrando el cuadro no hace nada (salida {rc})', m.texto())
+    p = lanzar('--energia-cancelar'); ok = cuadro('Return', texto='otra-cosa'); time.sleep(5)
+    check(ok and p.poll() is None and datos_clave()['Failures'] == 1 and open(ENE, 'rb').read() == antes, 'contraseña mala: no hace nada y anota el error', m.texto())
+    ok = cuadro('Return', texto=BIEN); rc = salio(p, 30)
+    check(ok and rc == 0 and not p_('aaab0001')['Enabled'] and datos_clave()['Failures'] == 0, f'contraseña buena: cancela (salida {rc})', m.texto())
+    check(BIEN not in m.texto() and 'otra-cosa' not in m.texto(), 'la contraseña no va al registro', m.texto())
+    m = Marca(); rc = salio(lanzar('--energia-cancelar', 'secreto-en-argumento'), 40)
+    check(rc == 1 and 'secreto-en-argumento' not in m.texto(), 'como argumento no se acepta ni se anota', m.texto())
+    for args in (['--energia-cancelar'], ['--energia-ahora', 'apagar', '--aviso', '10']):
+        guardar(plan('aaab0001', en=900)); antes = open(ENE, 'rb').read(); m = Marca()
+        rc = salio(lanzar(*args, env=dict(SPECS_SIN_PANTALLA='1')), 60)
+        check(rc == 5 and not acciones(m.texto()) and open(ENE, 'rb').read() == antes, f'sin pantalla, {args[0]}: sale con error y no hace nada (salida {rc})', m.texto())
+    guardar(); m = Marca(); p = lanzar('--energia-ahora', 'bloquear', '--aviso', '10'); ok = cuadro(); t = m.texto()
+    check(ok and not ventanas(3) and not acciones(t), 'hacer ahora: primero la contraseña, sin cuenta regresiva', t)
+    cuadro('Return', texto=BIEN); rc = salio(p, 90)
+    check(rc == 0 and acciones(m.texto()) == ['bloquear (forzar: False)'], 'con la contraseña, se hace', m.texto())
+    # lo programado se cumple igual
+    for que, interruptor in (('sin', False), ('con', True)):
+        poner_clave(AlsoCountdown=interruptor); guardar(plan('aaab0002', accion=6, en=12)); m = Marca()
+        p = lanzar('--energia', 'aaab0002'); nada = sin_cuadro(); rc = salio(p, 90)
+        check(nada and rc == 0 and acciones(m.texto()) == ['bloquear (forzar: False)'], f'plan a su hora, {que} el interruptor: se cumple sin pedir nada (salida {rc})', m.texto())
+    # adelantado a mano sí es una orden
+    poner_clave(); guardar(plan('aaab0003', en=600)); antes = open(ENE, 'rb').read(); m = Marca()
+    p = lanzar('--energia', 'aaab0003'); ok = cuadro('Escape'); rc = salio(p, 30)
+    check(ok and rc == 5 and open(ENE, 'rb').read() == antes and not acciones(m.texto()), f'--energia antes de hora pide contraseña (salida {rc})', m.texto())
+    # cuenta regresiva sin el interruptor: cancelar es libre
+    guardar(plan('aaab0004', en=600, aviso=600)); m = Marca(); p = lanzar('--energia', 'aaab0004'); ok = tecla('Escape'); rc = salio(p, 30)
+    check(ok and rc == 0 and p_('aaab0004')['LastResult'] == 'cancelado' and not acciones(m.texto()), 'sin el interruptor, «Cancelar» no pide nada', m.texto())
+    matar()
+    # con el interruptor
+    poner_clave(AlsoCountdown=True); guardar(plan('aaab0005', en=600, aviso=600)); m = Marca(); p = lanzar('--energia', 'aaab0005')
+    ok = tecla('Escape') and cuadro('Escape')
+    check(ok and p.poll() is None and ventanas(3) and p_('aaab0005')['Enabled'], 'con el interruptor, «Cancelar» pide y la cuenta sigue', m.texto())
+    ok = tecla('Tab', 'space') and cuadro('Escape')
+    check(ok and p.poll() is None and len(datos()['Plans']) == 1 and p_('aaab0005')['Enabled'], 'con el interruptor, «Posponer» pide', m.texto())
+    v = ventanas(); xdo('windowfocus', '--sync', v[0]) if v else None; xdo('key', 'alt+F4')
+    check(cuadro('Escape') and p.poll() is None and p_('aaab0005')['Enabled'], 'con el interruptor, Alt+F4 también pide', m.texto())
+    # Con clic: sin administrador de ventanas, Xvfb no devuelve el teclado después de cerrar un cuadro.
+    v = ventanas(); xdo('mousemove', '--window', v[0], '237', '262', 'click', '1')
+    ok = cuadro('Return', texto=BIEN); rc = salio(p, 30)
+    check(ok and rc == 0 and p_('aaab0005')['LastResult'] == 'cancelado' and not acciones(m.texto()), f'con la contraseña, cancela (salida {rc})', m.texto())
+    matar()
+    poner_clave(AlsoCountdown=True); guardar(plan('aaab0006', en=600, aviso=600)); m = Marca(); p = lanzar('--energia', 'aaab0006')
+    ok = tecla('Tab', 'space') and cuadro('Return', texto=BIEN); rc = salio(p, 30)
+    check(ok and rc == 0 and p_('aaab0006')['LastResult'] == 'pospuesto' and len([y for y in datos()['Plans'] if y['Enabled']]) == 1, 'con la contraseña, pospone', m.texto())
+    matar()
+    guardar(plan('aaab0007', accion=6, en=25, aviso=25)); m = Marca(); p = lanzar('--energia', 'aaab0007')
+    ok = tecla('Escape') and ventanas(20, titulo='Contraseña'); rc = salio(p, 60)
+    check(ok and rc == 0 and acciones(m.texto()) == ['bloquear (forzar: False)'], f'con el cuadro abierto la cuenta llega a cero y actúa (salida {rc})', m.texto())
+    matar()
+    # espera por errores y archivo dañado
+    poner_clave(Failures=7, BlockedUntil=(dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=240)).strftime('%Y-%m-%dT%H:%M:%SZ'))
+    guardar(plan('aaab0008', en=900)); antes = open(ENE, 'rb').read(); m = Marca(); p = lanzar('--energia-cancelar')
+    ok = cuadro('Return', texto=BIEN); time.sleep(4)
+    check(ok and p.poll() is None and open(ENE, 'rb').read() == antes, 'bloqueada por errores: ni la buena entra, aun al volver a abrir', m.texto())
+    cuadro('Escape'); check(salio(p, 30) == 5, 'bloqueada: se puede cerrar')
+    open(CLA, 'w').write('{"Iterations":'); m = Marca(); p = lanzar('--energia-cancelar'); ok = cuadro('Return', texto=BIEN); time.sleep(3)
+    check(ok and p.poll() is None and open(ENE, 'rb').read() == antes and open(CLA).read() == '{"Iterations":', 'archivo dañado: como contraseña olvidada, sin pisarlo', m.texto())
+    cuadro('Escape'); salio(p, 30)
+    check(huella() == h, 'settings.json intacto tras todos los procesos cortos')
+    # la instancia principal cumple lo programado
+    poner_clave(AlsoCountdown=True); p, m = principal([plan('aaab0009', accion=6, en=40)])
+    check(m.espera('PRUEBA: Energía: bloquear', 90), 'instancia principal con contraseña: cumple el plan', m.texto())
+    check(sin_cuadro(1), 'y no pide nada')
+    matar()
+
+def quitar_clave():
+    if os.path.exists(CLA): os.remove(CLA)
+
+ESCENARIOS = [doce, teclas, modo_energia, cancelar, condicion, sin_tarea, plan_hostil, modo_seguro, arranque, dos, posponer, clave]
 
 x = None
 try:
@@ -279,9 +377,10 @@ try:
     for f in ESCENARIOS:
         if o.solo and f.__name__ not in o.solo.split(','): continue
         print(f'--- {f.__name__}', flush=True)
+        quitar_clave()
         try: f()
         except Exception as ex: check(False, f'{f.__name__}: el escenario se cortó: {ex!r}')
-        finally: matar()
+        finally: matar(); quitar_clave()
 finally:
     subprocess.run(['/usr/lib/wine/wineserver', '-k'] if os.path.exists('/usr/lib/wine/wineserver') else ['wineserver', '-k'], env=ENV)
     if x: x.terminate()

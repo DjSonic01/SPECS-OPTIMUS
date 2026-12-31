@@ -56,7 +56,8 @@ public sealed class HistoryViewModel : ObservableObject
     public HistoryViewModel(HistoryService service)
     {
         _service = service;
-        Tabs = new[] { new Choice { Value = 0, Name = "Uso y temperaturas" }, new Choice { Value = 1, Name = "Discos" }, new Choice { Value = 2, Name = "Batería" } };
+        Monthly = new MonthlyViewModel(service);
+        Tabs = new[] { new Choice { Value = 0, Name = "Uso y temperaturas" }, new Choice { Value = 1, Name = "Discos" }, new Choice { Value = 2, Name = "Batería" }, new Choice { Value = 3, Name = "Resumen del mes" } };
         Ranges = new[] { new Choice { Value = 0, Name = "Hoy" }, new Choice { Value = 7, Name = "7 días" }, new Choice { Value = 30, Name = "30 días" }, new Choice { Value = 365, Name = "1 año" } };
         Modes = new[] { new Choice { Value = 0, Name = "Promedio" }, new Choice { Value = 1, Name = "Máximo" } };
         _tab = Tabs[0]; _range = Ranges[0]; _mode = Modes[0];
@@ -70,10 +71,12 @@ public sealed class HistoryViewModel : ObservableObject
             new HistorySeriesOption { Metric = HistoryMetric.GpuTemp, Name = "Temp. GPU", ColorKey = "Chart4Brush", Dashed = true, Unit = "°C" },
         };
         foreach (var s in Series) s.Changed = BuildUsage;
-        _refresh.Tick += (_, _) => Reload();
+        // el resumen del mes no se rehace solo: se perdería la posición y lo que se anunció
+        _refresh.Tick += (_, _) => { if (!IsMonth) Reload(); };
         ClearCommand = new RelayCommand(Clear);
     }
 
+    public MonthlyViewModel Monthly { get; }
     public Choice[] Tabs { get; }
     public Choice[] Ranges { get; }
     public Choice[] Modes { get; }
@@ -84,7 +87,20 @@ public sealed class HistoryViewModel : ObservableObject
     public Choice Tab
     {
         get => _tab;
-        set { if (value is not null && Set(ref _tab, value)) { OnPropertyChanged(nameof(IsUsage)); OnPropertyChanged(nameof(IsDisks)); OnPropertyChanged(nameof(IsBattery)); } }
+        set
+        {
+            if (value is null || !Set(ref _tab, value)) return;
+            OnPropertyChanged(nameof(IsUsage)); OnPropertyChanged(nameof(IsDisks)); OnPropertyChanged(nameof(IsBattery)); OnPropertyChanged(nameof(IsMonth));
+            if (IsMonth) Monthly.Reload();
+        }
+    }
+    public bool IsMonth => Tab.Value == 3;
+
+    /// <summary>Abre el resumen de un mes.</summary>
+    public void ShowMonth(DateTime month)
+    {
+        Monthly.Show(month);
+        Tab = Tabs[3];
     }
     public bool IsUsage => Tab.Value == 0;
     public bool IsDisks => Tab.Value == 1;
@@ -128,6 +144,7 @@ public sealed class HistoryViewModel : ObservableObject
 
     private async void Reload()
     {
+        if (IsMonth) Monthly.Reload();
         int generation = ++_loading;
         var now = DateTime.Now;
         var from = Range.Value == 0 ? now.Date : now.AddDays(-Range.Value);

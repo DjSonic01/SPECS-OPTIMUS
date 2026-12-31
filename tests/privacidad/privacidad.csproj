@@ -4,10 +4,16 @@
     <Compile Include="../../src/SPECS/Core/PrivacyRules.cs" />
     <Compile Include="../../src/SPECS/Core/PrivacyReport.cs" />
     <Compile Include="../../src/SPECS/Core/PreferencesPortability.cs" />
+    <Compile Include="../../src/SPECS/Core/DashboardRules.cs" />
+    <Compile Include="../../src/SPECS/Core/NavRules.cs" />
     <Compile Include="../../src/SPECS/Core/IssueLink.cs" />
     <Compile Include="../../src/SPECS/Core/NoticeRules.cs" />
     <Compile Include="../../src/SPECS/Core/AppSettings.cs" />
     <Compile Include="../../src/SPECS/Core/WidgetConfig.cs" />
+    <Compile Include="../../src/SPECS/Core/ProfileRules.cs" />
+    <Compile Include="../../src/SPECS/Core/SkinRules.cs" />
+    <Compile Include="../../src/SPECS/Core/SkinScheduleRules.cs" />
+    <Compile Include="../../src/SPECS/Core/PowerPlanRules.cs" />
     <Compile Include="../../src/SPECS/Core/AppInfo.cs" />
     <Compile Include="../../src/SPECS/Core/SafeMode.cs" />
     <Compile Include="../../src/SPECS/Core/Log.cs" />

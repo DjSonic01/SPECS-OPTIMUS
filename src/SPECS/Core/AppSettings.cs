@@ -201,6 +201,38 @@ public sealed class AppSettings : IWidgetConfig
     public bool ReportHidePersonal { get; set; } = true;
     public string ReportFormat { get; set; } = "html";
 
+    // 3.4 · resumen del mes, antes y después, Panel
+    /// <summary>Avisar en la campana cuando está el resumen del mes anterior.</summary>
+    public bool MonthlyNotice { get; set; } = true;
+    /// <summary>Último mes anunciado ("aaaa-MM").</summary>
+    public string MonthlyNoticeLast { get; set; } = "";
+    /// <summary>Panel: orden de los bloques y cuáles están ocultos (ver <see cref="DashboardRules"/>).</summary>
+    public List<string> DashboardOrder { get; set; } = new();
+    public List<string> DashboardHidden { get; set; } = new();
+    // 3.4 · apariencia y perfiles
+    public List<string> FavoriteSkins { get; set; } = new();
+    /// <summary>Cambiar de tema o skin según la hora.</summary>
+    public bool SkinSchedule { get; set; }
+    public string SkinDay { get; set; } = "Claro";
+    public string SkinDayAt { get; set; } = "07:00";
+    public string SkinNight { get; set; } = "Medianoche";
+    public string SkinNightAt { get; set; } = "20:00";
+    /// <summary>Perfiles guardados (vacío = los tres de fábrica sin cambios).</summary>
+    public List<Profile> Profiles { get; set; } = new();
+    /// <summary>Perfil elegido a mano ("" = ninguno).</summary>
+    public string ActiveProfile { get; set; } = "";
+    /// <summary>Lo que había antes del perfil activo, hasta restaurarlo.</summary>
+    public List<BackupEntry> ProfileBackup { get; set; } = new();
+    // 3.4 · ventana y menú
+    /// <summary>Última versión nueva anotada en la campana: cada una se anota una sola vez.</summary>
+    public string UpdateBellVersion { get; set; } = "";
+    /// <summary>La bienvenida ya se vio (o se saltó).</summary>
+    public bool WelcomeDone { get; set; }
+    /// <summary>Se pueden plegar las secciones del menú.</summary>
+    public bool NavFolding { get; set; } = true;
+    /// <summary>Secciones plegadas (nombres de <see cref="NavRules.Groups"/>).</summary>
+    public List<string> NavFolded { get; set; } = new();
+
     /// <summary>
     /// Opciones JSON: se permiten NaN/Infinity (la posición del widget sin definir es NaN; sin esto
     /// System.Text.Json fallaba y no se guardaba ninguna preferencia).
@@ -219,6 +251,9 @@ public sealed class AppSettings : IWidgetConfig
 
     public static AppSettings Current { get; } = Load();
 
+    /// <summary>true si al arrancar no había archivo de preferencias: instalación nueva.</summary>
+    public static bool IsNew { get; private set; }
+
     /// <summary>Procesos cortos (apagado programado): leen las preferencias pero nunca las guardan.</summary>
     public static bool ReadOnly { get; set; }
 
@@ -227,7 +262,11 @@ public sealed class AppSettings : IWidgetConfig
 
     private static AppSettings Load()
     {
-        if (!File.Exists(FilePath)) return new AppSettings();
+        if (!File.Exists(FilePath))
+        {
+            IsNew = true;
+            return new AppSettings();
+        }
         // Reintentos: al reiniciar, la instancia anterior puede estar terminando de guardar el archivo.
         for (int attempt = 0; attempt < 10; attempt++)
         {
@@ -242,7 +281,7 @@ public sealed class AppSettings : IWidgetConfig
             {
                 Log.Warn($"Settings load: {ex.Message}");
                 // archivo dañado: se guarda una copia antes de que se escriba uno nuevo
-                try { File.Copy(FilePath, FilePath + ".danado", overwrite: true); } catch { }
+                try { File.Copy(FilePath, FilePath + ".danado", overwrite: true); } catch (Exception copy) { Log.Warn($"Settings: no se pudo copiar el archivo dañado: {Log.Cause(copy)}"); }
                 break;
             }
         }

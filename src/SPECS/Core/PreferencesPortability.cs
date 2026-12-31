@@ -60,6 +60,9 @@ public static partial class PreferencesPortability
         "AlertsEnabled", "AlertCpuTemp", "AlertCpuTempLimit", "AlertGpuTemp", "AlertGpuTempLimit", "AlertDiskHealth", "AlertLowSpace", "AlertLowSpacePercent",
         "Hotkeys",
         "CleanScheduleTargets",
+        "MonthlyNotice", "DashboardOrder", "DashboardHidden",
+        "FavoriteSkins", "SkinSchedule", "SkinDay", "SkinDayAt", "SkinNight", "SkinNightAt", "Profiles",
+        "NavFolding", "NavFolded",
     };
 
     /// <summary>
@@ -80,7 +83,9 @@ public static partial class PreferencesPortability
         "MonSensors", "MonNetwork", "MonDiskActivity", "SpeedTestShort", "SpeedPlanDown", "SpeedPlanUp",
         "RamWorkingSets", "RamSystemCache", "RamStandbyLow", "RamStandby", "RamModified", "RamCombine", "RamAutoEnabled",
         "RamAutoThreshold", "RamAutoIntervalMin", "StorageSort",
-        "ReportHidePersonal", "ReportFormat", "HistoryEnabled",
+        "ReportHidePersonal", "ReportFormat", "HistoryEnabled", "MonthlyNoticeLast",
+        "ActiveProfile", "ProfileBackup",   // lo que está puesto ahora en este equipo
+        "UpdateBellVersion", "WelcomeDone",
     };
 
     /// <summary>Atajos que se aceptan de un archivo: ninguno borra, libera memoria ni toca apagados.</summary>
@@ -107,6 +112,7 @@ public static partial class PreferencesPortability
         foreach (var name in Allowed)
             data[name] = typeof(AppSettings).GetProperty(name)!.GetValue(s);
         data["Hotkeys"] = s.Hotkeys.Where(h => SafeHotkeys.Contains(h.Key)).ToDictionary(h => h.Key, h => h.Value);
+        data["Profiles"] = ProfileRules.Portable(s.Profiles);
         return JsonSerializer.Serialize(data, Options);
     }
 
@@ -242,6 +248,8 @@ public static partial class PreferencesPortability
             bool ok = name.StartsWith("Custom", StringComparison.Ordinal) ? Color().IsMatch(s)
                     : name == "Language" ? s is "" or "es" or "en" or "pt"
                     : name.Contains("Font", StringComparison.Ordinal) ? FontName().IsMatch(s)
+                    : name is "SkinDay" or "SkinNight" ? SafeText().IsMatch(s) && SkinRules.IsKnownTheme(s)
+                    : name is "SkinDayAt" or "SkinNightAt" ? SkinScheduleRules.TryTime(s, out _)
                     : SafeText().IsMatch(s);
             if (ok) value = s;
             return ok;
@@ -251,9 +259,12 @@ public static partial class PreferencesPortability
             if (e.ValueKind != JsonValueKind.Array || e.GetArrayLength() > MaxList) return false;
             var list = new List<string>();
             foreach (var x in e.EnumerateArray())
-                if (x.ValueKind == JsonValueKind.String && SafeText().IsMatch(x.GetString()!)) list.Add(x.GetString()!);
+                if (x.ValueKind == JsonValueKind.String && SafeText().IsMatch(x.GetString()!)
+                    && (name != "FavoriteSkins" || SkinRules.IsKnownTheme(x.GetString()!))) list.Add(x.GetString()!);
                 else ignored++;
-            value = list.Distinct().ToList();
+            // el Panel solo conoce sus propios bloques
+            if (name.StartsWith("Dashboard", StringComparison.Ordinal)) ignored += list.RemoveAll(x => !DashboardRules.Blocks.Contains(x));
+            value = name == "NavFolded" ? NavRules.Clean(list) : list.Distinct().ToList();
             return true;
         }
         if (type == typeof(Dictionary<string, string>) || type == typeof(Dictionary<string, double>))
@@ -278,6 +289,38 @@ public static partial class PreferencesPortability
             value = type == typeof(Dictionary<string, double>) ? numbers : texts;
             return true;
         }
+        if (type == typeof(List<Profile>))
+        {
+            if (e.ValueKind != JsonValueKind.Array || e.GetArrayLength() > MaxList) return false;
+            var list = new List<Profile>();
+            foreach (var x in e.EnumerateArray())
+            {
+                if (x.ValueKind != JsonValueKind.Object || list.Count >= ProfileRules.MaxUser + 3) { ignored++; continue; }
+                var profile = new Profile();
+                foreach (var p in x.EnumerateObject())
+                {
+                    // los disparadores y la energía no se leen de un archivo
+                    if (p.Name is "OnSchedule" or "OnGame" or "Days" or "From" or "To" or "Power") continue;
+                    var v = p.Value;
+                    string? text = v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+                    bool? flag = v.ValueKind is JsonValueKind.True or JsonValueKind.False ? v.GetBoolean() : null;
+                    bool safe = text is not null && SafeText().IsMatch(text);
+                    bool nothing = v.ValueKind == JsonValueKind.Null;
+                    if (p.Name == "Id" && safe) profile.Id = text!;
+                    else if (p.Name == "Name" && safe) profile.Name = text!;
+                    else if (p.Name == "Theme" && safe && (text!.Length == 0 || SkinRules.IsKnownTheme(text))) profile.Theme = text!;
+                    else if (p.Name == "Accent" && safe) profile.Accent = text!;
+                    else if (p.Name == "Animate" && (flag is not null || nothing)) profile.Animate = flag;
+                    else if (p.Name == "Widgets" && (flag is not null || nothing)) profile.Widgets = flag;
+                    else if (p.Name == "Fps" && (flag is not null || nothing)) profile.Fps = flag;
+                    else if (p.Name == "Alerts" && (flag is not null || nothing)) profile.Alerts = flag;
+                    else ignored++;
+                }
+                list.Add(profile);
+            }
+            value = list;
+            return true;
+        }
         if (type == typeof(List<WidgetConfig>))
         {
             if (e.ValueKind != JsonValueKind.Array) return false;
@@ -300,7 +343,8 @@ public static partial class PreferencesPortability
     // ------------------------------------------------------------ aplicar
 
     /// <summary>Pone los valores validados sobre las preferencias actuales; lo demás queda como está.</summary>
-    public static void Apply(AppSettings s, PreferencesPackage package)
+    /// <param name="exact">Se vuelve a una copia anterior: los perfiles quedan como estaban en ella.</param>
+    public static void Apply(AppSettings s, PreferencesPackage package, bool exact = false)
     {
         foreach (var (name, value) in package.Values)
         {
@@ -311,6 +355,12 @@ public static partial class PreferencesPortability
             }
             // Con la limpieza programada encendida, un archivo no puede cambiar qué se borra.
             if (name == "CleanScheduleTargets" && s.CleanScheduleEnabled) continue;
+            if (name == "Profiles")
+            {
+                var profiles = (List<Profile>)value!;
+                if (profiles.Count > 0 || exact) s.Profiles = ProfileRules.Merge(s.Profiles, profiles, exact);
+                continue;
+            }
             typeof(AppSettings).GetProperty(name)!.SetValue(s, value);
         }
     }

@@ -4,6 +4,31 @@
 
 SPECS OPTIMUS is based on [SPECS — System Insight](https://github.com/unupunct/SPECS) by unupunct (MIT license). Up to 2.9 the program was called SPECS, "Dj Sonic Edition".
 
+## 3.4 — 2026-12-31
+
+### New
+- **New version notice in its own window:** it shows when the program opens, with what's new and the options to update, read more, leave it for later or skip that version.
+- **Profiles** for Gaming, Work and Night, plus your own: they change skin, accent, widgets, FPS counter, alerts and power at once, by hand, on a schedule or when a game opens.
+- **Monthly summary** in plain words, inside History.
+- **Before and after** (Benchmarks): compares how your PC was and how it is after a change.
+- **Customizable Dashboard:** choose what you see and in what order.
+- **Folding menu:** a click on GENERAL, HARDWARE, SYSTEM or TOOLS hides its options. It can be turned off in Settings.
+- **Optional password** for Scheduled shutdown.
+- **Three-step welcome** on new installations.
+- **Five animated skins** (42 in total): Green Rig, Red Rig, Game Library, Golden Age Comic and Modern Comic.
+- **Skins by category**, with search, favorites and automatic change by time of day.
+- **Measure usage** of the skins, to know how much each one uses on your computer.
+
+### Improvements
+- The program looks for new versions when it opens and every 6 hours; it used to be once a day.
+- Safer: web pages open without administrator rights, cleanup checks where each file really is before deleting it, and the program folder is protected even when installed outside "Program Files".
+- Internal errors that used to leave no trace are now written to the log.
+
+### Fixed
+- Last Night and Midnight Mansion: characters no longer appear or vanish in the middle of the scene.
+- On slow computers, animated skins no longer hold back data reading or notices.
+- In the comic skins, the knob of options that are off can now be seen.
+
 ## 3.3 — 2026-12-30
 
 ### New

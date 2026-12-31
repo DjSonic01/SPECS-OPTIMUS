@@ -19,8 +19,8 @@ public sealed class GameModeService
     [DllImport("user32.dll")] private static extern IntPtr GetDesktopWindow();
     [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr hWnd, int index);
     private const int GWL_STYLE = -16, WS_CAPTION = 0x00C00000;
-    [DllImport("powrprof.dll")] private static extern uint PowerGetEffectiveOverlayScheme(out Guid overlay);
-    [DllImport("powrprof.dll")] private static extern uint PowerSetActiveOverlayScheme(Guid overlay);
+    [DllImport("powrprof.dll")] internal static extern uint PowerGetEffectiveOverlayScheme(out Guid overlay);
+    [DllImport("powrprof.dll")] internal static extern uint PowerSetActiveOverlayScheme(Guid overlay);
     [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
 
     private static readonly Guid HighPerf = new("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c");
@@ -42,9 +42,17 @@ public sealed class GameModeService
     private string _gameName = "";
     private DateTime _lastSeen;
     private bool _recovered;
+    /// <summary>El modo juego hizo sus cambios para el juego en curso (si no, solo se lo detectó).</summary>
+    private bool _acting;
 
     public static GameModeService? Instance { get; private set; }
     public bool IsActive => _gamePid != 0;
+    /// <summary>El modo juego está manejando la energía: los perfiles no la tocan.</summary>
+    public bool OwnsPower => _acting && AppSettings.Current.GameModePower;
+    /// <summary>Un perfil necesita saber si hay un juego, aunque el modo juego esté apagado.</summary>
+    public Func<bool>? DetectionNeeded { get; set; }
+    /// <summary>Empezó o terminó un juego.</summary>
+    public event Action? GameChanged;
     public string Status { get; private set; } = SafeMode.Active ? "No disponible en modo seguro." : "Esperando un juego…";
     public event Action? StatusChanged;
 
@@ -59,11 +67,18 @@ public sealed class GameModeService
         if (SafeMode.Active) return;
         // Si la sesión anterior se cortó durante un juego, el plan de energía quedó cambiado.
         if (!_recovered) { _recovered = true; if (!IsActive) RestorePower(); }
-        if (AppSettings.Current.GameModeEnabled) { _timer.Start(); SetStatus(IsActive ? Status : "Activado: esperando un juego en pantalla completa."); }
+        bool enabled = AppSettings.Current.GameModeEnabled, detect = DetectionNeeded?.Invoke() == true;
+        if (enabled)
+        {
+            _timer.Start();
+            if (IsActive && !_acting) Act(_gamePid, _gameName);
+            else SetStatus(IsActive ? Status : "Activado: esperando un juego en pantalla completa.");
+        }
         else
         {
-            _timer.Stop();
-            if (IsActive) End("Modo juego desactivado");
+            if (_acting) Undo("Modo juego desactivado");
+            if (detect) _timer.Start();
+            else { _timer.Stop(); if (IsActive) Forget(); }
             SetStatus("Desactivado.");
         }
     }
@@ -116,8 +131,15 @@ public sealed class GameModeService
 
     private void Begin(int pid, string name)
     {
-        var s = AppSettings.Current;
         _gamePid = pid; _gameName = name; _lastSeen = DateTime.Now;
+        if (AppSettings.Current.GameModeEnabled) Act(pid, name);
+        GameChanged?.Invoke();
+    }
+
+    private void Act(int pid, string name)
+    {
+        var s = AppSettings.Current;
+        _acting = true;
         var done = new List<string>();
         if (s.GameModePower && SetPerformancePower()) done.Add(L.T("máximo rendimiento"));
         if (s.GameModeRam)
@@ -143,11 +165,23 @@ public sealed class GameModeService
 
     private void End(string why)
     {
+        if (_acting) Undo(why);
+        Forget();
+        SetStatus(AppSettings.Current.GameModeEnabled ? L.F("{0}. Esperando el próximo juego…", why) : "Desactivado.");
+    }
+
+    private void Undo(string why)
+    {
+        _acting = false;
         RestorePower();
         Log.Info($"Game mode OFF: {why}");
         if (AppSettings.Current.GameModeNotify) App.Tray?.Notify("Modo juego terminado", L.F("{0}. Se restauró el plan de energía.", why));
+    }
+
+    private void Forget()
+    {
         _gamePid = 0; _gameName = ""; _candidatePid = 0; _candidateHits = 0;
-        SetStatus(AppSettings.Current.GameModeEnabled ? L.F("{0}. Esperando el próximo juego…", why) : "Desactivado.");
+        GameChanged?.Invoke();
     }
 
     // ---------- energía ----------
@@ -208,13 +242,13 @@ public sealed class GameModeService
         st.SaveNow();
     }
 
-    private static Guid? ParseGuid(string text)
+    internal static Guid? ParseGuid(string text)
     {
         var m = System.Text.RegularExpressions.Regex.Match(text, "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
         return m.Success ? Guid.Parse(m.Value) : null;
     }
 
-    private static string Powercfg(string args)
+    internal static string Powercfg(string args)
     {
         var psi = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "powercfg.exe"), args)
         { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };

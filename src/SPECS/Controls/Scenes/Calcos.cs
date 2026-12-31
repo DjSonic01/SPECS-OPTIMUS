@@ -23,11 +23,11 @@ internal sealed class Calcos
     /// (<paramref name="ox"/>, <paramref name="oy"/>). <paramref name="escala"/> es la ampliación con la que se va a ver
     /// (sin contar los ppp, que se suman acá); tiene que ser fija mientras no cambie el tamaño. Lo que solo se traslada,
     /// con escala 1, se puede copiar sin suavizar (<paramref name="suave"/> en false), que cuesta bastante menos.</summary>
-    public void Draw(Lienzo c, string key, double w, double h, double ox, double oy, double escala, Action<Lienzo> paint, bool suave = true)
+    public void Draw(Lienzo c, string key, double w, double h, double ox, double oy, double escala, Action<Lienzo> paint, bool suave = true, double alpha = 1)
     {
         double z = Math.Clamp(escala * c.Dpi, .25, MaxSide / Math.Max(1, Math.Max(w, h)));
         if (!_items.TryGetValue(key, out var k) || k.Z != z) _items[key] = k = Make(w, h, ox, oy, z, paint, suave);
-        c.drawImage(k.Image, -ox, -oy, k.W, k.H);
+        c.drawImage(k.Image, -ox, -oy, k.W, k.H, alpha);
     }
 
     private Calco Make(double w, double h, double ox, double oy, double z, Action<Lienzo> paint, bool suave)

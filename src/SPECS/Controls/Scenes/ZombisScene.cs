@@ -1,3 +1,4 @@
+using Specs.Core;
 namespace Specs.Controls;
 
 /// <summary>
@@ -49,7 +50,7 @@ internal sealed partial class ZombisScene : ILoadScene
         return g;
     }
 
-    private struct Walker { public int Kind, X, Y, Order; public double V, Phase; }
+    private struct Walker { public int Kind, Y, Order; public double X, V, Phase; }
 
     private double _w, _h, _dpi;
     private int _scale, W, H, Gy, Vx;
@@ -59,6 +60,9 @@ internal sealed partial class ZombisScene : ILoadScene
     private (int X, int Y) _barrel;
     private readonly PixelLienzo[][] _kinds = new PixelLienzo[22][];
     private Walker[] _crowd = null!;
+    private Crowd _inside = new(40);
+    private readonly Fader _horde = new(23);
+    private double _nextEntry;
     private readonly (int X, double Phase, int Size)[] _smoke = new (int, double, int)[26];
     private readonly (int X, int Y, int V, int I)[] _birds = new (int, int, int, int)[9], _papers = new (int, int, int, int)[7];
     private SceneLoad _load = SceneLoad.Empty;
@@ -573,6 +577,8 @@ internal sealed partial class ZombisScene : ILoadScene
 
         for (int k = 0; k < _kinds.Length; k++) _kinds[k] = WalkerFrames(k);
         var crowd = new Walker[40];
+        _inside = new Crowd(crowd.Length);
+        _nextEntry = 0;
         for (int i = 0; i < crowd.Length; i++)
         {
             int x = r.Next(0, W + 60);

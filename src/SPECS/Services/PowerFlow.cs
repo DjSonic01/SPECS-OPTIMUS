@@ -36,6 +36,17 @@ internal static class PowerFlow
     /// <summary>Hay algún aviso abierto en este proceso.</summary>
     public static bool AnyOpen => Open.Count > 0;
 
+    /// <summary>
+    /// Cierra o reinicia SPECS OPTIMUS a pedido del usuario. Con una cuenta regresiva abierta eso la cancela: si cancelar
+    /// pide contraseña, salir también. El cierre de la sesión de Windows y las actualizaciones no pasan por acá.
+    /// </summary>
+    public static void Leave(Action then)
+    {
+        if (LeavingAsks) PowerLock.Require(then); else then();
+    }
+
+    public static bool LeavingAsks => AnyOpen && PowerLock.AlsoCountdown;
+
     /// <summary>Se abrió o se cerró un aviso de este proceso.</summary>
     public static event Action? OpenChanged;
 

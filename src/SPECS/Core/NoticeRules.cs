@@ -45,7 +45,7 @@ public static class NoticeRules
                 result.Add(n);
             }
         }
-        catch (JsonException) { }
+        catch (JsonException) { /* archivo dañado: sale lo que se pudo leer; lo anota quien lo carga */ }
         return result;
     }
 

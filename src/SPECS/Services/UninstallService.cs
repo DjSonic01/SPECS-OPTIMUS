@@ -109,7 +109,7 @@ public static class UninstallService
                         KeyName = sub, Hive = hive, View = view, KeyPath = UninstallKey + "\\" + sub,
                     });
                 }
-                catch { }
+                catch (Exception ex) { Log.Once("Installed program entry", ex); }
             }
         }
         catch (Exception ex) { Log.Warn($"Uninstall list {hive}/{view}: {ex.Message}"); }
@@ -165,7 +165,7 @@ public static class UninstallService
                 if (!TailNames.Any(n.Contains)) continue;
                 if (pr.StartTime >= since.AddSeconds(-2)) return true;
             }
-            catch { }
+            catch { /* proceso del sistema o que ya terminó: no es el desinstalador */ }
             finally { pr.Dispose(); }
         }
         return false;
@@ -225,7 +225,7 @@ public static class UninstallService
             if (!seen.Add(path) || !Safe(path)) return;
             long size = 0;
             if (kind == "Carpeta") size = FolderSize(path, ct);
-            else try { size = new FileInfo(path).Length; } catch { }
+            else try { size = new FileInfo(path).Length; } catch { /* el resto se lista igual, sin tamaño */ }
             found.Add(new Leftover { Kind = kind, Path = path, Confidence = c, Reason = reason, SizeBytes = size, IsChecked = c >= Confidence.Media });
         }
 
@@ -298,7 +298,7 @@ public static class UninstallService
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Log.Once("Leftovers: registry", ex); }
         }
 
         // 5) la propia entrada de «Agregar o quitar programas», si quedó y la carpeta ya no existe
@@ -349,11 +349,11 @@ public static class UninstallService
             {
                 if (++n > 200_000) break;
                 if ((n & 1023) == 0) ct.ThrowIfCancellationRequested();
-                try { total += f.Length; } catch { }
+                try { total += f.Length; } catch { /* desapareció mientras se sumaba */ }
             }
         }
         catch (OperationCanceledException) { throw; }
-        catch { }
+        catch (Exception ex) { Log.Once("Folder size", ex); }
         return total;
     }
 

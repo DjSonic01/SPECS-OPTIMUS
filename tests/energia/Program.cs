@@ -19,6 +19,7 @@ static partial class P
         Horarios(); Comandos(); Palabras(); Validacion(); Condiciones(); Xml(); Arranque(); Argumentos(); Datos(); Muestreo(); Palabreo(); Revision();
         Huecos();
         Fallas();
+        Clave();
         Console.WriteLine($"\n{total - fails}/{total} pruebas OK");
         return fails == 0 ? 0 : 1;
     }

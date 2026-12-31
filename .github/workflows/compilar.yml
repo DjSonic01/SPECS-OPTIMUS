@@ -60,6 +60,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas: $($p.BaseName)" }
           }
           python tests/traducciones/faltan.py; if ($LASTEXITCODE -ne 0) { throw 'Hay textos sin traducir' }
+          python tests/silencio.py; if ($LASTEXITCODE -ne 0) { throw 'Hay catch vacíos sin comentario' }
           python tests/contraste.py; if ($LASTEXITCODE -ne 0) { throw 'Falló el contraste' }
 
       - name: Compilar

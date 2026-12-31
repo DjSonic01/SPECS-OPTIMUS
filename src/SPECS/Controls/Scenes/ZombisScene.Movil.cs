@@ -15,10 +15,13 @@ internal sealed partial class ZombisScene
 
         // avenida al fondo: siluetas lejanas
         byte far = Fog[1];
-        for (int i = 0; i < 9 + Floor(_load.Cpu * 14); i++)
+        _horde.Step(t, 9 + _load.Cpu * 14, 3);   // asoman y se hunden en la niebla
+        for (int i = 0; i < _horde.Length; i++)
         {
+            if (_horde[i] <= 0) continue;
             int x = vx + Floor(Math.Sin(i * 7.3) * 34 + Math.Sin(t * .22 + i) * 4), y = gy - 12 + i * 5 % 9;
-            int a = Floor(t * 2 + i) % 2, hh = 7 + i * 3 % 4 + Floor((y - gy + 14) * .5);
+            int a = Floor(t * 2 + i) % 2, hh = Floor((7 + i * 3 % 4 + Floor((y - gy + 14) * .5)) * _horde[i]);
+            if (hh < 2) continue;
             q.Rect(x, y - hh, 2, 2, far);
             q.Rect(x - 1, y - hh + 2, 4, Floor(hh * .5), far);
             q.Rect(x - 1 + a, y - Floor(hh * .4), 1, Floor(hh * .4), far);
@@ -56,18 +59,30 @@ internal sealed partial class ZombisScene
         }
 
         // multitud: cuanto más trabaja la PC, más son
-        int n = 13 + Floor(_load.Cpu * 27);
+        double wanted = 13 + _load.Cpu * 27;
+        _inside.Start(wanted);
         bool freeze = e > 1.4 && e < 9;
         double tt = e > 1.4 ? t - Math.Min(7.6, e - 1.4) : t;
         int tc = Floor(t / 46), span = W + 60;
-        foreach (ref readonly var z in _crowd.AsSpan())
+        if (t < _nextEntry - 2) _nextEntry = 0;   // el tiempo volvió atrás
+        foreach (ref var z in _crowd.AsSpan())
         {
-            if (z.Order >= n) continue;
-            double x = ((z.X - (tt - tc * 7.6) * z.V) % span + span) % span - 40;
+            double x = Cross(z.X, z.V);
+            // Se suman de a uno, caminando desde el borde, y se van solo cuando ya salieron de la vista.
+            if (_inside.Wants(z.Order, wanted) && !freeze && t >= _nextEntry)
+            {
+                z.X += (z.V < 0 ? -39.9 : W + 1) - x;
+                x = Cross(z.X, z.V);
+                _inside.Enter(z.Order);
+                _nextEntry = t + .9;
+            }
+            else if (x >= W && _inside.ShouldLeave(z.Order, wanted)) _inside.Leave(z.Order);
+            if (!_inside[z.Order]) continue;
             var im = _kinds[z.Kind][freeze ? 4 : Floor(tt * 2.4 + z.Phase) % 4];
             q.Shade(Floor(x) + 10, z.Y - 1, 22, 3, Ink, .7);
             q.Draw(im, Floor(x), z.Y - 47 + (freeze ? Floor(Math.Sin(t * 5 + z.Phase) * 1.2) : 0), z.V < 0);
         }
+        double Cross(double x0, double v) => ((x0 - (tt - tc * 7.6) * v) % span + span) % span - 40;
         foreach (var (x, y, v, i) in _papers)
         {
             int px = Floor((x + t * v) % (W + 20)) - 10, py = gy + 6 + Floor(Math.Abs(Math.Sin(t * 1.4 + i)) * -16) + Floor(y * .5);

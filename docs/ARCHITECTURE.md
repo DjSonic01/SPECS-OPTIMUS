@@ -18,7 +18,7 @@ SPECS.sln
     ├── Themes/Dark.xaml       palette + control templates (buttons, combo, meter, nav, scrollbar)
     └── Assets/                optimus.ico, logo.png, Fonts/, Lang/strings.tsv
 installer/                     NSIS script and licenses
-tests/                         energia, traducciones, escenas, extremo, instalador, contraste.py
+tests/                         one console project per area, plus escenas, extremo, instalador and the Python checks
 ```
 
 ## Design decisions
@@ -100,7 +100,23 @@ services (widgets, FPS, alerts, drivers, schedules).
 ## Skin scenes
 
 Each scene implements `ISkinScene` (a cached still layer plus a moving layer at 20 fps) and is registered in
-`Controls/Scenes/SceneCatalog.cs`.
+`Controls/Scenes/SceneCatalog.cs`. `HistorietaScene` is the base of the three comics and `EquipoScene` of the two PC
+interiors. `Core/StageRules.cs` decides how characters enter and leave, so nobody pops up in the middle of a scene.
+
+## Profiles, history and comparisons (3.4)
+
+- `ProfileRules` works out what a profile changes and what to put back; `ProfileService` applies it and keeps the
+  original values until they are restored. A profile's skin wins over the change by time of day (`SkinScheduleService`).
+- `HistoryService` keeps one line per minute for 30 days and one per hour for a year, only on the PC. `MonthlyRules` and
+  `CompareRules` build the monthly summary and the before and after comparison from it.
+
+## Security notes
+
+- `Links.Open` is the only way to open pages and folders: with administrator rights it goes through Explorer, so the
+  browser doesn't inherit them.
+- `SafeDelete` opens each file without following links, checks where it really is and deletes that same file.
+- Outside Program Files the installer restricts write access to the program folder to administrators.
+- Errors are never dropped in silence: `tests/silencio.py` fails on an empty `catch` without a reason.
 
 ## Installer
 

@@ -59,7 +59,8 @@ static class P
 
     static int Main()
     {
-        Releases(); Versions(); Notes(); When(); Gates(); Automatic(); Paths(); Translations();
+        Releases(); Versions(); Notes(); When();
+        Notices(); Gates(); Automatic(); Paths(); Translations();
         Console.WriteLine($"\n{total - fails}/{total} pruebas OK");
         return fails == 0 ? 0 : 1;
     }
@@ -191,11 +192,18 @@ static class P
     static void When()
     {
         var now = new DateTime(2026, 12, 28, 12, 0, 0);
-        Check(UpdateRules.ShouldCheck(UpdateMode.Notify, default, now), "nunca se consultó");
-        Check(!UpdateRules.ShouldCheck(UpdateMode.Notify, now.AddHours(-23), now), "hace 23 h");
-        Check(UpdateRules.ShouldCheck(UpdateMode.Auto, now.AddDays(-1), now), "hace un día");
-        Check(UpdateRules.ShouldCheck(UpdateMode.Download, now.AddDays(3), now), "fecha en el futuro: no cuenta");
-        Check(!UpdateRules.ShouldCheck(UpdateMode.Off, default, now), "apagado");
+        Check(UpdateRules.ShouldCheck(UpdateMode.Notify, default, now, true), "nunca se consultó");
+        Check(UpdateRules.ShouldCheck(UpdateMode.Notify, now.AddHours(-1), now, true), "recién consultado y se abre");
+        Check(UpdateRules.ShouldCheck(UpdateMode.Notify, now.AddMinutes(-2), now, true), "se abre a los 2 minutos");
+        Check(!UpdateRules.ShouldCheck(UpdateMode.Notify, now.AddSeconds(-90), now, true), "reinicio en cadena: no insiste");
+        Check(!UpdateRules.ShouldCheck(UpdateMode.Notify, now.AddHours(-5), now, false), "abierto: a las 5 h no");
+        Check(UpdateRules.ShouldCheck(UpdateMode.Auto, now.AddHours(-6), now, false), "abierto: a las 6 h sí");
+        Check(UpdateRules.ShouldCheck(UpdateMode.Download, now.AddDays(3), now, false), "fecha en el futuro: no cuenta");
+        Check(UpdateRules.ShouldCheck(UpdateMode.Download, now.AddMinutes(1), now, true), "reloj corrido al abrir");
+        Check(!UpdateRules.ShouldCheck(UpdateMode.Off, default, now, true), "apagado, al abrir");
+        Check(!UpdateRules.ShouldCheck(UpdateMode.Off, default, now, false), "apagado, abierto");
+        Eq(UpdateRules.FirstCheck, TimeSpan.FromSeconds(8), "primera consulta a los 8 s");
+        Eq(UpdateRules.LookEvery, TimeSpan.FromMinutes(30), "el reloj mira cada 30 min");
 
         var i = UpdateRules.Parse(Real)!;
         Check(UpdateRules.ShouldOffer(i, "", default, now), "se ofrece");
@@ -211,6 +219,37 @@ static class P
         Eq(UpdateRules.ModeFrom("Auto", false), UpdateMode.Auto, "guardado");
         Eq(UpdateRules.ModeFrom("7", true), UpdateMode.Notify, "valor ajeno");
         Eq(UpdateRules.ModeFrom("cualquiera", true), UpdateMode.Notify, "texto ajeno");
+    }
+
+    static void Notices()
+    {
+        var now = new DateTime(2026, 12, 28, 12, 0, 0);
+        var s = new NoticeState { Mode = UpdateMode.Notify, Version = new Version(9, 9, 0), Now = now };
+        Eq(UpdateRules.NoticeAction(s), NoticeStep.Window, "solo avisar: ventana");
+        Eq(UpdateRules.NoticeAction(s with { Mode = UpdateMode.Download }), NoticeStep.Window, "descargar y preguntar: ventana");
+        Eq(UpdateRules.NoticeAction(s with { Mode = UpdateMode.Off }), NoticeStep.None, "no buscar");
+        Eq(UpdateRules.NoticeAction(s with { Mode = UpdateMode.Auto }), NoticeStep.None, "automático que instala: no avisa");
+        Eq(UpdateRules.NoticeAction(s with { Mode = UpdateMode.Auto, CanInstall = false }), NoticeStep.Window, "automático sin instalador: ventana");
+        Eq(UpdateRules.NoticeAction(s with { Mode = UpdateRules.Effective(UpdateMode.Auto, false, s.Version, "") }), NoticeStep.Window, "automático sin administrador: ventana");
+        Eq(UpdateRules.NoticeAction(s with { Mode = UpdateRules.Effective(UpdateMode.Auto, true, s.Version, "9.9.0") }), NoticeStep.Window, "automático que ya falló: ventana");
+        Eq(UpdateRules.NoticeAction(s with { Skipped = "9.9.0" }), NoticeStep.None, "omitida");
+        Eq(UpdateRules.NoticeAction(s with { Skipped = "9.8.0" }), NoticeStep.Window, "omitida una anterior");
+        Eq(UpdateRules.NoticeAction(s with { RemindFrom = now.AddHours(3) }), NoticeStep.None, "más tarde");
+        Eq(UpdateRules.NoticeAction(s with { RemindFrom = now.AddMinutes(-1) }), NoticeStep.Window, "pasó el «más tarde»");
+        Eq(UpdateRules.NoticeAction(s with { RemindFrom = now.AddDays(9) }), NoticeStep.Window, "«más tarde» con el reloj corrido");
+        Eq(UpdateRules.NoticeAction(s with { Shown = "9.9.0" }), NoticeStep.None, "dos veces en la misma sesión");
+        Eq(UpdateRules.NoticeAction(s with { Shown = "9.8.0" }), NoticeStep.Window, "otra versión en la misma sesión");
+        Eq(UpdateRules.NoticeAction(s with { WindowHidden = true }), NoticeStep.Tray, "escondida: junto al reloj");
+        Eq(UpdateRules.NoticeAction(s with { FullScreen = true }), NoticeStep.Wait, "pantalla completa: espera");
+        Eq(UpdateRules.NoticeAction(s with { FullScreen = true, WindowHidden = true }), NoticeStep.Wait, "pantalla completa y escondida: espera");
+        Eq(UpdateRules.NoticeAction(s with { FullScreen = true, Skipped = "9.9.0" }), NoticeStep.None, "omitida no espera");
+        // Sin internet al abrir: alcanza con la versión anotada en una consulta anterior.
+        Check(Version.TryParse("9.9.0", out var seen) && UpdateRules.IsNewer(new Version(3, 4), seen), "UpdateSeen es más nueva");
+        Eq(UpdateRules.NoticeAction(s with { Version = seen! }), NoticeStep.Window, "sin internet con UpdateSeen: avisa");
+
+        Eq(UpdateRules.FirstLines("a\n\nb\nc", 2), "a\nb\n…", "primeras líneas, recortadas");
+        Eq(UpdateRules.FirstLines("a\n\nb", 2), "a\nb", "primeras líneas, enteras");
+        Eq(UpdateRules.FirstLines("", 3), "", "sin notas");
     }
 
     static void Gates()

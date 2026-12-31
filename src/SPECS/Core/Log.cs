@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.RegularExpressions;
 
 namespace Specs.Core;
 
@@ -56,14 +57,41 @@ public static class Log
     {
         var files = new List<(string name, long length)>();
         try { foreach (var f in new DirectoryInfo(dir).GetFiles("specs-*.log")) files.Add((f.Name, f.Length)); }
-        catch { }
+        catch { /* sin la lista no se descartan viejos; anotar acá volvería a entrar en LogPath */ }
         foreach (var name in LogRules.ToDelete(files, now))
-            try { File.Delete(Path.Combine(dir, name)); } catch { }
+            try { File.Delete(Path.Combine(dir, name)); } catch { /* en uso: se borra otro día */ }
         return Path.Combine(dir, LogRules.FileName(now, LogRules.CurrentPart(files, now)));
     }
 
     public static void Info(string message) => WriteLine("INFO ", message);
     public static void Warn(string message) => WriteLine("WARN ", message);
+
+    private const int MaxCauses = 200;
+    private static readonly HashSet<string> Said = new(StringComparer.Ordinal);
+
+    /// <summary>Aviso que se anota una sola vez por clave, para lo que se repite (lecturas cada segundo, recorridos).</summary>
+    public static void Once(string key, string message)
+    {
+        // con la lista llena no se anota nada más: el registro nunca crece sin límite
+        lock (Gate) if (Said.Count >= MaxCauses || !Said.Add(key)) return;
+        Warn(message);
+    }
+
+    /// <summary>Una vez por cada lugar y clase de error.</summary>
+    public static void Once(string what, Exception ex)
+        => Once($"{what}|{ex.GetType().Name}|{ex.HResult}", $"{what}: {Cause(ex)}");
+
+    /// <summary>Limpieza de datos personales; la pone la aplicación al arrancar (este archivo no depende de ella).</summary>
+    public static Func<string, string>? Cleaner { get; set; }
+
+    /// <summary>El error en una línea, sin las rutas que trae entre comillas ni la carpeta del usuario.</summary>
+    public static string Cause(Exception ex)
+    {
+        var text = Regex.Replace(ex.Message, @"'[^'\r\n]*[\\/][^'\r\n]*'", "'…'");
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (home.Length > 3) text = text.Replace(home, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
+        return $"{ex.GetType().Name}: {Cleaner?.Invoke(text) ?? text}";
+    }
 
     public static void Error(string message, Exception? ex = null)
         => WriteLine("ERROR", ex is null ? message : $"{message}: {ex}");

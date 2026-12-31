@@ -65,7 +65,9 @@ public sealed class SafeModeViewModel : ObservableObject
         else Note = "";
     }
 
-    private void ReturnToNormal()
+    private void ReturnToNormal() => PowerLock.Require(ReturnUnlocked);
+
+    private void ReturnUnlocked()
     {
         if (Msg.Show("¿Volver al modo normal?\n\nSi Windows quedó configurado para arrancar siempre en modo seguro, se quita esa marca (puede pedir permiso de administrador). Después se reinicia el equipo: guardá antes tu trabajo.",
                 "SPECS OPTIMUS", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;

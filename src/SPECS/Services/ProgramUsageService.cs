@@ -199,7 +199,7 @@ public sealed class ProgramUsageService : IDisposable
             if (Descriptions.TryGetValue(path, out var cached)) return cached;
         string description = "";
         try { if (File.Exists(path)) description = FileVersionInfo.GetVersionInfo(path).FileDescription?.Trim() ?? ""; }
-        catch { }
+        catch { /* sin descripción se muestra el nombre del programa */ }
         lock (CacheGate) Descriptions[path] = description;
         return description;
     }

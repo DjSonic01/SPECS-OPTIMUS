@@ -45,7 +45,7 @@ public static class ReportService
             if (leaks.Count == 0) File.Copy(temp, path, overwrite: true);
             return leaks;
         }
-        finally { try { File.Delete(temp); } catch { } }
+        finally { try { File.Delete(temp); } catch (Exception ex) { Log.Warn($"Report: quedó un archivo temporal sin borrar: {Log.Cause(ex)}"); } }
     }
 
     // ---------- TXT ----------
@@ -331,7 +331,7 @@ public static class ReportService
                     string label = d.HidePersonal ? dr.Name.TrimEnd('\\') : $"{dr.Name.TrimEnd('\\')} {dr.VolumeLabel}".Trim();
                     drives.Add((label, used, L.F("{0:0} % · libre {1}", used * 100, Format.Bytes((ulong)dr.AvailableFreeSpace)), used < 0.75 ? Green : used < 0.9 ? Amber : Red));
                 }
-                catch { }
+                catch (Exception ex) { Log.Once("Report: drive", ex); }
             }
             pdf.BarChart("Espacio usado en las unidades", drives);
             var health = d.Storage.Where(s => s.HealthPercent >= 0).Select(s => (s.Model, s.HealthPercent / 100, $"{s.HealthPercent:0} % ({T(s.HealthLabel)})", ColorFor(s.HealthPercent))).ToList();

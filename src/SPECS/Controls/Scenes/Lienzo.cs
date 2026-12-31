@@ -299,9 +299,9 @@ internal sealed class Lienzo : IDisposable
     public double Dpi { get; set; } = 1;
 
     /// <summary>Dibuja una imagen sin suavizarla (píxel art).</summary>
-    public void drawImage(ImageSource image, double x, double y, double w, double h)
+    public void drawImage(ImageSource image, double x, double y, double w, double h, double alpha = 1)
     {
-        var group = new DrawingGroup();
+        var group = new DrawingGroup { Opacity = alpha };
         RenderOptions.SetBitmapScalingMode(group, BitmapScalingMode.NearestNeighbor);
         group.Children.Add(new ImageDrawing(image, new Rect(x, y, w, h)));
         SetXf(_s.M);

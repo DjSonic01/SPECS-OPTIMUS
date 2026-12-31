@@ -21,6 +21,8 @@ public static class FontCatalog
         // títulos de las skins de historieta y de máquinas
         ("Bangers", true, 1.1), ("Rye", true, 0.85),
         ("Jersey 15", true, 1.3), ("IM Fell English SC", true, 1.0),
+        // skins de la 3.4
+        ("Ranchers", true, 1.1), ("Knewave", true, 0.95), ("Comic Neue", true, 1.0), ("Poppins", true, 0.92), ("Bowlby One", true, 0.78),
     };
 
     public const string ThemeDefault = "Del tema";

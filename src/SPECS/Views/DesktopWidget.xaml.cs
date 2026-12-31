@@ -251,7 +251,7 @@ public partial class DesktopWidget : Window
     private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (Vm is { IsLocked: true } || e.OriginalSource is System.Windows.Controls.Primitives.Thumb) return;
-        try { DragMove(); } catch { }
+        try { DragMove(); } catch (InvalidOperationException) { /* el botón ya se había soltado */ }
         ClampToScreen();
     }
 

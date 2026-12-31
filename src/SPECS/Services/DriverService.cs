@@ -135,8 +135,10 @@ public static class DriverService
         return "https://www.google.com/search?q=" + Uri.EscapeDataString($"driver {device} {mfr}");
     }
 
+    /// <summary>Páginas y Configuración, sin permisos de administrador; las consolas de Windows (.msc) los necesitan.</summary>
     public static void Open(string url)
     {
+        if (!url.EndsWith(".msc", StringComparison.OrdinalIgnoreCase)) { Links.Open(url); return; }
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
         catch (Exception ex) { Log.Warn($"Open {url}: {ex.Message}"); }
     }

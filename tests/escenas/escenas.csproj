@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="../../src/SPECS/Controls/Scenes/*.cs" />
     <Compile Include="../../src/SPECS/Core/FontCatalog.cs" />
+    <Compile Include="../../src/SPECS/Core/StageRules.cs" />
     <!-- las escenas con textos usan la tabla de traducción; ESCENAS_IDIOMA elige el idioma (ver Textos.cs) -->
     <Compile Include="../../src/SPECS/Core/Loc.cs" />
     <EmbeddedResource Include="../../src/SPECS/Assets/Lang/strings.tsv" LogicalName="Specs.Assets.Lang.strings.tsv" />

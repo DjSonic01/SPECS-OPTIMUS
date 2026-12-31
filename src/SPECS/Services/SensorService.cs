@@ -109,7 +109,7 @@ public sealed class SensorService : IDisposable
                 if (s.Value is { } v && !float.IsNaN(v)) return v;
             }
         }
-        catch { }
+        catch (Exception ex) { Log.Once("Sensors: value", ex); }
         return null;
     }
 
@@ -164,7 +164,7 @@ public sealed class SensorService : IDisposable
                     if (t.name.Contains(n, StringComparison.OrdinalIgnoreCase)) return t;
             return temps.MaxBy(t => t.value);   // núcleos sueltos: el más caliente
         }
-        catch { return null; }
+        catch (Exception ex) { Log.Once("Sensors: CPU temperature", ex); return null; }
     }
 
     private static readonly System.Text.RegularExpressions.Regex CoreRx =
@@ -199,7 +199,7 @@ public sealed class SensorService : IDisposable
                     list.Add(($"CCD {c.Groups["n"].Value}", v, 2000 + int.Parse(c.Groups["n"].Value)));
             }
         }
-        catch { }
+        catch (Exception ex) { Log.Once("Sensors: CCD temperatures", ex); }
         // sin lecturas propias: las de Core Temp, si está abierto (núcleo 1, 2, 3… en el mismo orden)
         if (list.Count == 0 && CoreTempReader.Read() is { } ct)
             for (int i = 0; i < ct.Cores.Count; i++) list.Add((L.F("Núcleo {0}", i + 1), ct.Cores[i], i + 1));
@@ -240,7 +240,7 @@ public sealed class SensorService : IDisposable
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { Log.Once("Sensors: cores", ex); }
         var cores = map.Values.OrderBy(c => c.Kind == "E" ? 1000 + c.Number : c.Number).ToList();
         // sin temperaturas propias: las de Core Temp, núcleo por núcleo, si coincide la cantidad de núcleos
         if (cores.Count > 0 && cores.All(c => c.Temp is null) && CoreTempReader.Read() is { } ct && ct.Cores.Count == cores.Count)
@@ -276,7 +276,7 @@ public sealed class SensorService : IDisposable
                 foreach (var t in temps)
                     if (t.name.Contains(n, StringComparison.OrdinalIgnoreCase)) return t;
         }
-        catch { }
+        catch (Exception ex) { Log.Once("Sensors: motherboard temperature", ex); }
         return null;
     }
 
@@ -337,7 +337,7 @@ public sealed class SensorService : IDisposable
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { Log.Once("Sensors: thermal zone", ex); }
         _zoneValue = best;
         _zoneMisses = best is null ? _zoneMisses + 1 : 0;
         if (best is { } b)
@@ -371,7 +371,7 @@ public sealed class SensorService : IDisposable
                 if (s.Value is { } v && !float.IsNaN(v)) return v;
             }
         }
-        catch { }
+        catch (Exception ex) { Log.Once("Sensors: GPU value", ex); }
         return null;
     }
 
@@ -639,7 +639,7 @@ public sealed class SensorService : IDisposable
     {
         lock (_gate)
         {
-            try { _computer?.Close(); } catch { }
+            try { _computer?.Close(); } catch (Exception ex) { Log.Warn($"Sensors close: {Log.Cause(ex)}"); }
             _computer = null;
         }
     }

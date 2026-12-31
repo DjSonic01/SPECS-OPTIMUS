@@ -1,11 +1,12 @@
 **English** · [Español](COMPILAR.md)
 
-# Building SPECS OPTIMUS 3.3
+# Building SPECS OPTIMUS 3.4
 
 > The delivered product is the **installer** (self-contained folder publish packaged with NSIS): see
-> "Building" and "Testing" in `README.md`. Output: `installer/SPECS-OPTIMUS-3.3-Instalador.exe`.
+> "Building" and "Testing" in `README.md`. Output: `installer/SPECS-OPTIMUS-3.4-Instalador.exe`.
 > The version is set in `src/SPECS/SPECS.csproj` and `installer/SPECS.nsi` (`makensis -DVERSION=x.y.z` overrides the latter).
-> Tests: `tests/energia`, `tests/actualizacion`, `tests/traducciones`, `tests/contraste.py`, `tests/escenas`, `tests/extremo`, `tests/instalador`.
+> Tests: `tests/actualizacion`, `tests/borrado`, `tests/datos`, `tests/diagnostico`, `tests/energia`, `tests/historial`, `tests/perfiles`, `tests/privacidad`,
+> `tests/skins`, `tests/traducciones`, `tests/ventana`, `tests/contraste.py`, `tests/silencio.py`, `tests/escenas`, `tests/extremo`, `tests/instalador`.
 > `-p:Pruebas=true` enables test-only behavior such as the environment variables `SPECS_ENERGIA_PRUEBA` and `SPECS_MODO_SEGURO`;
 > never ship that build.
 
@@ -14,7 +15,7 @@
 - Windows 10/11 x64
 - [.NET SDK 10.0](https://dotnet.microsoft.com/download/dotnet/10.0) (any 10.0.x)
 - [NSIS 3](https://nsis.sourceforge.io/) to build the installer
-- Internet access **only for the first restore** (NuGet packages: `LibreHardwareMonitorLib`, `Microsoft.Diagnostics.Tracing.TraceEvent`, `System.Management`, `System.Diagnostics.PerformanceCounter`)
+- Internet access **only for the first restore** (NuGet packages: `LibreHardwareMonitorLib`, `Microsoft.Diagnostics.Tracing.TraceEvent`, `System.Management`)
 
 Visual Studio 2026 with the ".NET desktop development" workload also works, but is not required.
 
